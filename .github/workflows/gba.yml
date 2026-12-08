@@ -12,6 +12,18 @@ permissions:
   contents: read
 
 jobs:
+  test-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Picross core
+        run: |
+          set -euo pipefail
+          gcc -std=c11 -Wall -Wextra -Werror -Igba/source \
+            gba/tests/picross_test.c gba/source/picross.c \
+            -o /tmp/picross-tests
+          /tmp/picross-tests
+
   build:
     runs-on: ubuntu-latest
     container:

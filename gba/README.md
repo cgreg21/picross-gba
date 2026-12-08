@@ -4,7 +4,8 @@ Native Game Boy Advance version of Picross.
 
 ## Build
 
-Install devkitPro with the Game Boy Advance development tools (`gba-dev`), then:
+Install devkitPro with the Game Boy Advance development tools (`gba-dev`), Python 3
+and Pillow, then:
 
 ```sh
 cd gba
@@ -67,6 +68,8 @@ The original UI textures from `cgreg21/picross` are preserved in `assets/`:
 - `dwarf-iron-button.png`: iron button source (1024 × 1024).
 - `dwarf-gold-button.png`: gold call-to-action source (1024 × 1024).
 
-These are source textures only at this stage. They are not yet converted to GBA-sized
-sprites or rendered by the game. The existing cell sprites remain the only imported
-original graphics currently used at runtime.
+The build converts each source with its original 9-slice border into a 96 × 96
+RGB555 sprite. The stone panel is rendered behind the board and title screen;
+bronze and iron textures mark the selected grid size and difficulty; the gold
+texture is used for the title action and pause/victory overlays. The four generated
+sprites occupy 36 KiB in the ROM. Python 3 and Pillow are required at build time.

@@ -26,8 +26,8 @@ export OUTPUT := $(CURDIR)/$(TARGET)
 export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
 export DEPSDIR := $(CURDIR)/$(BUILD)
 
-CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c))) \
-          picross_cell_filled.c picross_cell_filled_solved.c \
+CFILES := $(filter-out dwarf_ui_assets.c,$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))) \
+          dwarf_ui_assets.c picross_cell_filled.c picross_cell_filled_solved.c \
           picross_cell_cross.c picross_cell_cross_error.c
 OFILES_SOURCES := $(CFILES:.c=.o)
 export OFILES := $(OFILES_SOURCES)
@@ -44,7 +44,8 @@ export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 all: $(BUILD)
 
 ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.c \
-                 source/picross_cell_cross.c source/picross_cell_cross_error.c
+                 source/picross_cell_cross.c source/picross_cell_cross_error.c \
+                 source/dwarf_ui_assets.c
 
 $(BUILD): $(ASSET_SOURCES)
 	@mkdir -p $@
@@ -62,10 +63,16 @@ source/picross_cell_cross.c: assets/picross-cell-cross.png
 source/picross_cell_cross_error.c: assets/picross-cell-cross-error.png
 	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_cross_error -s picross_cell_cross_error
 
+source/dwarf_ui_assets.c: assets/dwarf-stone-panel.png assets/dwarf-bronze-active.png \
+                          assets/dwarf-iron-button.png assets/dwarf-gold-button.png \
+                          tools/generate_ui_assets.py
+	python3 tools/generate_ui_assets.py
+
 clean:
 	@rm -rf $(BUILD) $(TARGET).elf $(TARGET).gba $(ASSET_SOURCES) \
 	 source/picross_cell_filled.h source/picross_cell_filled_solved.h \
-	 source/picross_cell_cross.h source/picross_cell_cross_error.h
+	 source/picross_cell_cross.h source/picross_cell_cross_error.h \
+	 source/dwarf_ui_assets.h
 
 else
 

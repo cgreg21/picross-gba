@@ -30,6 +30,11 @@ jobs:
       image: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install image converter
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --break-system-packages Pillow
       - name: Build ROM
         shell: bash
         run: |
@@ -45,6 +50,8 @@ jobs:
           test -s gba/picross-gba.gba
           test "$(od -An -tx1 -j 0xb2 -N1 gba/picross-gba.gba | tr -d '[:space:]')" = "96"
           test "$(wc -c < gba/picross-gba.gba)" -ge 192
+          test -s gba/source/dwarf_ui_assets.c
+          test "$(grep -c '^const uint16_t dwarf_' gba/source/dwarf_ui_assets.c)" -eq 4
       - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:

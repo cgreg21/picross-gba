@@ -82,17 +82,26 @@ static void test_solve_grid(void) {
 static void test_generate_solvable_sizes(void) {
     const uint8_t sizes[] = {5, 10, 15, 20};
     for (uint8_t s = 0; s < 4; s++) {
-        uint32_t rows[PICROSS_MAX_SIZE] = {0};
-        uint8_t row_counts[PICROSS_MAX_SIZE], col_counts[PICROSS_MAX_SIZE];
-        uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
-        uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
-        int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
-        uint8_t passes, first_pass_percent; bool solved;
-        assert(picross_generate_puzzle(sizes[s], 1234u + s, (PicrossDifficulty)(s % 3), rows));
-        picross_extract_clues(rows, sizes[s], row_counts, row_clues, col_counts, col_clues);
-        assert(picross_solve_grid(sizes[s], row_counts, row_clues, col_counts,
-                                  col_clues, grid, &passes, &first_pass_percent, &solved));
-        assert(solved);
+        for (uint8_t d = PICROSS_EASY; d <= PICROSS_HARD; d++) {
+            uint32_t rows[PICROSS_MAX_SIZE] = {0};
+            uint32_t repeated[PICROSS_MAX_SIZE] = {0};
+            uint8_t row_counts[PICROSS_MAX_SIZE], col_counts[PICROSS_MAX_SIZE];
+            uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
+            uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
+            int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
+            uint8_t passes, first_pass_percent;
+            bool solved;
+
+            assert(picross_generate_puzzle(sizes[s], 1234u + s, (PicrossDifficulty)d, rows));
+            assert(picross_generate_puzzle(sizes[s], 1234u + s, (PicrossDifficulty)d, repeated));
+            for (uint8_t row = 0; row < sizes[s]; row++)
+                assert(rows[row] == repeated[row]);
+
+            picross_extract_clues(rows, sizes[s], row_counts, row_clues, col_counts, col_clues);
+            assert(picross_solve_grid(sizes[s], row_counts, row_clues, col_counts,
+                                      col_clues, grid, &passes, &first_pass_percent, &solved));
+            assert(solved && passes > 0);
+        }
     }
 }
 

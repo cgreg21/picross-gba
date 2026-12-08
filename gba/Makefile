@@ -14,7 +14,7 @@ SOURCES := source
 INCLUDES := include
 
 ARCH := -mthumb -mthumb-interwork
-CFLAGS := -g -Wall -Wextra -O2 -std=gnu11 -mcpu=arm7tdmi -mtune=arm7tdmi $(ARCH)
+CFLAGS := -g -Wall -Wextra -O2 -std=gnu11 -mcpu=arm7tdmi -mtune=arm7tdmi $(ARCH) -I$(DEVKITPRO)/libgba/include
 LDFLAGS := -g $(ARCH)
 LIBS := -lgba
 LIBDIRS := $(LIBGBA)

@@ -31,6 +31,7 @@ typedef enum { TITLE, PLAY, PAUSE, WIN } Screen;
 static const uint8_t grid_sizes[] = {5, 10, 15, 20};
 static uint8_t size_index = 1;
 static uint8_t grid_size = 10;
+static PicrossDifficulty difficulty = PICROSS_MEDIUM;
 static uint32_t puzzle[MAX_GRID];
 static const uint8_t font[36][5] = {
     {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},
@@ -150,8 +151,12 @@ static void draw_title(void) {
     rect(48,84,144,1,LINE);
     text(62,96,"GRID SIZE",TEXT,1);
     number(101,96,grid_size,GOLD);
-    text(62,114,"LEFT RIGHT SELECT",GREEN,1);
-    text(62,128,"START TO PLAY",MUTED,1);
+    text(62,108,"RANK",TEXT,1);
+    if(difficulty==PICROSS_EASY)text(101,108,"EASY",GREEN,1);
+    else if(difficulty==PICROSS_MEDIUM)text(101,108,"MEDIUM",GREEN,1);
+    else text(101,108,"HARD",GREEN,1);
+    text(62,120,"LEFT RIGHT SIZE",GREEN,1);
+    text(62,132,"UP DOWN RANK START",MUTED,1);
 }
 static void draw_overlay(const char *heading,const char *hint) {
     draw_game();rect(43,58,154,46,PANEL);frame(43,58,154,46,GOLD);
@@ -200,8 +205,8 @@ static void reset_board(void) {
     cx=cy=mistakes=0;save();
 }
 static void prepare_puzzle(void) {
-    uint32_t seed = 0x50494352u + (uint32_t)completed * 7919u + grid_size;
-    picross_generate_puzzle(grid_size, seed, puzzle);
+    uint32_t seed = 0x50494352u + (uint32_t)completed * 7919u + grid_size * 31u + (uint32_t)difficulty * 997u;
+    picross_generate_puzzle(grid_size, seed, difficulty, puzzle);
     picross_extract_clues(puzzle,grid_size,row_counts,row_clues,col_counts,col_clues);
 }
 static void next_puzzle(void) {
@@ -231,6 +236,14 @@ int main(void) {
             if(keys&KEY_RIGHT)size_index=(size_index+1)%4;
             if(keys&(KEY_LEFT|KEY_RIGHT)){
                 grid_size=grid_sizes[size_index];
+                prepare_puzzle();
+            }
+            if(keys&KEY_UP) {
+                difficulty=(PicrossDifficulty)((difficulty+2)%3);
+                prepare_puzzle();
+            }
+            if(keys&KEY_DOWN) {
+                difficulty=(PicrossDifficulty)((difficulty+1)%3);
                 prepare_puzzle();
             }
             if(keys&KEY_START){

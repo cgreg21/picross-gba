@@ -51,16 +51,16 @@ $(BUILD): $(ASSET_SOURCES)
 	@$(MAKE) --no-print-directory -C $@ -f $(CURDIR)/Makefile
 
 source/picross_cell_filled.c: assets/picross-cell-filled.png
-	grit $< -gb -gB16 -gT FF00FF -ftc -o source/picross_cell_filled -s picross_cell_filled
+	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_filled -s picross_cell_filled
 
 source/picross_cell_filled_solved.c: assets/picross-cell-filled-solved.png
-	grit $< -gb -gB16 -gT FF00FF -ftc -o source/picross_cell_filled_solved -s picross_cell_filled_solved
+	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_filled_solved -s picross_cell_filled_solved
 
 source/picross_cell_cross.c: assets/picross-cell-cross.png
-	grit $< -gb -gB16 -gT FF00FF -ftc -o source/picross_cell_cross -s picross_cell_cross
+	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_cross -s picross_cell_cross
 
 source/picross_cell_cross_error.c: assets/picross-cell-cross-error.png
-	grit $< -gb -gB16 -gT FF00FF -ftc -o source/picross_cell_cross_error -s picross_cell_cross_error
+	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_cross_error -s picross_cell_cross_error
 
 clean:
 	@rm -rf $(BUILD) $(TARGET).elf $(TARGET).gba $(ASSET_SOURCES) \

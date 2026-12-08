@@ -26,5 +26,7 @@ bool picross_solve_grid(uint8_t size,
                         const uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
                         int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
                         uint8_t *passes, bool *solved);
+bool picross_generate_puzzle(uint8_t size, uint32_t seed,
+                             uint32_t rows[PICROSS_MAX_SIZE]);
 
 #endif

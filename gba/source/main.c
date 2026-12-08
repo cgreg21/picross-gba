@@ -59,6 +59,7 @@ static uint8_t undo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID];
 static uint8_t redo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID];
 static uint8_t undo_count, redo_count;
 
+static void save(void);
 static void copy_board(uint8_t target[MAX_GRID][MAX_GRID]) {
     for(int row=0;row<grid_size;row++)
         for(int col=0;col<grid_size;col++)
@@ -69,8 +70,9 @@ static void restore_board(const uint8_t source[MAX_GRID][MAX_GRID]) {
         for(int col=0;col<grid_size;col++)
             board[row][col]=(Cell)source[row][col];
 }
-static void push_history(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID],
-                         uint8_t *count) {
+static void push_snapshot(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID],
+                          uint8_t *count,
+                          const uint8_t snapshot[MAX_GRID][MAX_GRID]) {
     if(*count==HISTORY_LIMIT) {
         for(int i=1;i<HISTORY_LIMIT;i++)
             for(int row=0;row<grid_size;row++)
@@ -78,8 +80,16 @@ static void push_history(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID],
                     history[i-1][row][col]=history[i][row][col];
         (*count)--;
     }
-    copy_board(history[*count]);
+    for(int row=0;row<grid_size;row++)
+        for(int col=0;col<grid_size;col++)
+            history[*count][row][col]=snapshot[row][col];
     (*count)++;
+}
+static void push_history(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID],
+                         uint8_t *count) {
+    uint8_t snapshot[MAX_GRID][MAX_GRID]={{0}};
+    copy_board(snapshot);
+    push_snapshot(history,count,snapshot);
 }
 static void clear_history(void) {
     undo_count=redo_count=0;
@@ -277,6 +287,8 @@ static void input_game(uint16_t keys) {
     if(keys&KEY_L)undo_move();
     if(keys&KEY_R)redo_move();
     if(keys&(KEY_A|KEY_B)) {
+        uint8_t before[MAX_GRID][MAX_GRID]={{0}};
+        copy_board(before);
         Cell previous=board[cy][cx];
         if(keys&KEY_A) {
             if(previous==UNKNOWN) {
@@ -287,11 +299,7 @@ static void input_game(uint16_t keys) {
             }
         } else if(previous!=EMPTY) board[cy][cx]=EMPTY;
         if(board[cy][cx]!=previous) {
-            push_history(undo_history,&undo_count);
-            /* Store the state before this move, not the updated board. */
-            for(int row=0;row<grid_size;row++)
-                for(int col=0;col<grid_size;col++)
-                    undo_history[undo_count-1][row][col]=(uint8_t)board[row][col];
+            push_snapshot(undo_history,&undo_count,before);
             redo_count=0;
         }
     }

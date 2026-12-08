@@ -2,6 +2,10 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "picross.h"
+#include "picross_cell_filled.h"
+#include "picross_cell_filled_solved.h"
+#include "picross_cell_cross.h"
+#include "picross_cell_cross_error.h"
 
 #define WIDTH 240
 #define HEIGHT 160
@@ -53,6 +57,7 @@ static uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
 static Screen screen = TITLE;
 static int cx, cy, mistakes, completed;
 static bool saved;
+static int error_x = -1, error_y = -1;
 
 #define HISTORY_LIMIT 16
 static uint8_t undo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID];
@@ -184,21 +189,38 @@ static void draw_clues(void) {
             number(GRID_X+col*cell+(cell-3)/2,y+i*6,col_clues[col][i],color);
     }
 }
+static void draw_asset(int x, int y, int width, int height,
+                       const uint16_t *pixels) {
+    for(int dy=0;dy<height;dy++) {
+        int sy=dy*96/height;
+        for(int dx=0;dx<width;dx++) {
+            uint16_t color=pixels[sy*96+dx*96/width];
+            if(color!=RGB(255,0,255))
+                FRAMEBUFFER[(y+dy)*WIDTH+x+dx]=color;
+        }
+    }
+}
 static void draw_board(void) {
     int cell=cell_size();
+    bool row_solved[MAX_GRID], col_solved[MAX_GRID];
+    for(int i=0;i<grid_size;i++) {
+        row_solved[i]=picross_line_matches(player_row(i),grid_size,row_clues[i],row_counts[i]);
+        col_solved[i]=picross_line_matches(player_column(i),grid_size,col_clues[i],col_counts[i]);
+    }
     rect(GRID_X-1,GRID_Y-1,BOARD_PIXELS+2,BOARD_PIXELS+2,LINE);
     rect(GRID_X,GRID_Y,BOARD_PIXELS,BOARD_PIXELS,STONE);
     for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
         int x=GRID_X+col*cell+1,y=GRID_Y+row*cell+1;
-        rect(x,y,cell-1,cell-1,PANEL);
-        if(board[row][col]==MARKED){
-            rect(x,y,cell-1,cell-1,FILLED);
-            if(cell>=8)rect(x+2,y+2,2,2,GOLD);
-        }else if(board[row][col]==EMPTY && cell>=5){
-            rect(x+1,y+1,1,1,CROSSED);
-            rect(x+cell-3,y+cell-3,1,1,CROSSED);
-            rect(x+cell-3,y+1,1,1,CROSSED);
-            rect(x+1,y+cell-3,1,1,CROSSED);
+        int width=cell-1,height=cell-1;
+        rect(x,y,width,height,PANEL);
+        if(board[row][col]==MARKED) {
+            const uint16_t *sprite=(row_solved[row]&&col_solved[col])
+                ? picross_cell_filled_solvedBitmap : picross_cell_filledBitmap;
+            draw_asset(x,y,width,height,sprite);
+        } else if(board[row][col]==EMPTY) {
+            const uint16_t *sprite=(error_x==col&&error_y==row)
+                ? picross_cell_cross_errorBitmap : picross_cell_crossBitmap;
+            draw_asset(x,y,width,height,sprite);
         }
     }
     frame(GRID_X+cx*cell,GRID_Y+cy*cell,cell,cell,CURSOR);
@@ -312,10 +334,10 @@ static void mark_completed_lines(void) {
     }
 }
 static void input_game(uint16_t keys) {
-    if(keys&KEY_UP)cy=(cy+grid_size-1)%grid_size;
-    if(keys&KEY_DOWN)cy=(cy+1)%grid_size;
-    if(keys&KEY_LEFT)cx=(cx+grid_size-1)%grid_size;
-    if(keys&KEY_RIGHT)cx=(cx+1)%grid_size;
+    if(keys&KEY_UP){cy=(cy+grid_size-1)%grid_size;error_x=error_y=-1;}
+    if(keys&KEY_DOWN){cy=(cy+1)%grid_size;error_x=error_y=-1;}
+    if(keys&KEY_LEFT){cx=(cx+grid_size-1)%grid_size;error_x=error_y=-1;}
+    if(keys&KEY_RIGHT){cx=(cx+1)%grid_size;error_x=error_y=-1;}
     if(keys&KEY_L)undo_move();
     if(keys&KEY_R)redo_move();
     if(keys&(KEY_A|KEY_B)) {
@@ -327,6 +349,7 @@ static void input_game(uint16_t keys) {
                 if(!(puzzle[cy]&(1u<<(grid_size-1-cx)))) {
                     board[cy][cx]=EMPTY;
                     mistakes++;
+                    error_x=cx;error_y=cy;
                 } else board[cy][cx]=MARKED;
             }
         } else if(previous!=EMPTY) board[cy][cx]=EMPTY;

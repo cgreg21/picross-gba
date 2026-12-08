@@ -191,11 +191,22 @@ static void draw_board(void) {
     frame(GRID_X+cx*cell,GRID_Y+cy*cell,cell,cell,CURSOR);
 }
 static void draw_game(void) {
-    clear(BG);rect(0,0,WIDTH,12,PANEL);
-    text(7,3,"PICROSS",GOLD,1);text(177,3,"MINE 01",TEXT,1);
-    draw_clues();draw_board();rect(5,145,230,13,PANEL);
-    text(9,149,"L UNDO R REDO A FILL B CROSS",TEXT,1);
-    number(216,149,mistakes,GOLD);
+    clear(BG);
+    rect(0,0,WIDTH,12,PANEL);
+    frame(0,0,WIDTH,12,LINE);
+    text(7,3,"THE FORGE",GOLD,1);
+    text(160,3,"FLOOR",TEXT,1);
+    number(190,3,completed+1,GOLD);
+
+    draw_clues();
+    draw_board();
+
+    rect(5,145,230,13,PANEL);
+    frame(5,145,230,13,LINE);
+    text(9,149,"L UNDO R REDO",TEXT,1);
+    text(68,149,"A FILL B CROSS",TEXT,1);
+    text(180,149,"ERR",MUTED,1);
+    number(204,149,mistakes,GOLD);
 }
 static void draw_title(void) {
     clear(BG);rect(18,19,204,121,PANEL);frame(18,19,204,121,LINE);

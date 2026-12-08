@@ -2,7 +2,7 @@
 
 static bool block_is_clear(const int8_t *line, uint8_t start, uint8_t length) {
     for (uint8_t i = start; i < start + length; i++) {
-        if (line[i] == 1) return false;
+        if (line[i] == -1) return false;
     }
     return true;
 }

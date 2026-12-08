@@ -45,6 +45,10 @@ static const uint8_t font[36][5] = {
     {5,5,2,2,2},{7,1,2,4,7}
 };
 static Cell board[GRID][GRID];
+static uint8_t row_counts[PICROSS_MAX_SIZE];
+static uint8_t col_counts[PICROSS_MAX_SIZE];
+static uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
+static uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
 static Screen screen = TITLE;
 static int cx, cy, mistakes, completed;
 static bool saved;
@@ -81,12 +85,6 @@ static void number(int x,int y,int n,uint16_t color) {
     while(n>0&&count<7){digits[count++]=(char)('0'+n%10);n/=10;}
     for(int i=count-1;i>=0;i--){char s[2]={digits[i],0};text(x,y,s,color,1);x+=4;}
 }
-static uint32_t column(int col) {
-    uint32_t bits=0;
-    for(int row=0;row<GRID;row++)
-        if(puzzle[row]&(1u<<(GRID-1-col)))bits|=(uint32_t)(1u<<(GRID-1-row));
-    return bits;
-}
 static uint32_t player_row(int row) {
     uint32_t bits=0;
     for(int col=0;col<GRID;col++)
@@ -100,14 +98,17 @@ static uint32_t player_column(int col) {
     return bits;
 }
 static void draw_clues(void) {
-    uint8_t values[PICROSS_MAX_SIZE];
     for(int row=0;row<GRID;row++){
-        int n=picross_compute_clues(puzzle[row],GRID,values),x=43;
-        for(int i=0;i<n;i++){number(x,GRID_Y+row*CELL+2,values[i],TEXT);x+=7;}
+        int x=43;
+        for(int i=0;i<row_counts[row];i++){
+            number(x,GRID_Y+row*CELL+2,row_clues[row][i],TEXT);
+            x+=7;
+        }
     }
     for(int col=0;col<GRID;col++){
-        int n=picross_compute_clues(column(col),GRID,values),y=GRID_Y-n*6-2;
-        for(int i=0;i<n;i++)number(GRID_X+col*CELL+2,y+i*6,values[i],TEXT);
+        int y=GRID_Y-col_counts[col]*6-2;
+        for(int i=0;i<col_counts[col];i++)
+            number(GRID_X+col*CELL+2,y+i*6,col_clues[col][i],TEXT);
     }
 }
 static void draw_board(void) {
@@ -147,15 +148,12 @@ static void draw_overlay(const char *heading,const char *hint) {
     text(81,67,heading,GREEN,2);text(64,88,hint,TEXT,1);
 }
 static bool complete(void) {
-    uint8_t clues[PICROSS_MAX_SIZE];
-    for(int row=0;row<GRID;row++){
-        uint8_t count=picross_compute_clues(puzzle[row],GRID,clues);
-        if(!picross_line_matches(player_row(row),GRID,clues,count))return false;
-    }
-    for(int col=0;col<GRID;col++){
-        uint8_t count=picross_compute_clues(column(col),GRID,clues);
-        if(!picross_line_matches(player_column(col),GRID,clues,count))return false;
-    }
+    for(int row=0;row<GRID;row++)
+        if(!picross_line_matches(player_row(row),GRID,row_clues[row],row_counts[row]))
+            return false;
+    for(int col=0;col<GRID;col++)
+        if(!picross_line_matches(player_column(col),GRID,col_clues[col],col_counts[col]))
+            return false;
     return true;
 }
 static void save(void) {
@@ -196,6 +194,7 @@ static void input_game(uint16_t keys) {
     save();
 }
 int main(void) {
+    picross_extract_clues(puzzle,GRID,row_counts,row_clues,col_counts,col_clues);
     irqInit();irqEnable(IRQ_VBLANK);SetMode(MODE_3|BG2_ENABLE);load();
     while(1){
         VBlankIntrWait();uint16_t keys=keysDown();

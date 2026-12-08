@@ -26,8 +26,8 @@ export OUTPUT := $(CURDIR)/$(TARGET)
 export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
 export DEPSDIR := $(CURDIR)/$(BUILD)
 
-CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c))) \\
-          picross_cell_filled.c picross_cell_filled_solved.c \\
+CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c))) \
+          picross_cell_filled.c picross_cell_filled_solved.c \
           picross_cell_cross.c picross_cell_cross_error.c
 OFILES_SOURCES := $(CFILES:.c=.o)
 export OFILES := $(OFILES_SOURCES)
@@ -43,7 +43,7 @@ export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
 all: $(BUILD)
 
-ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.c \\
+ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.c \
                  source/picross_cell_cross.c source/picross_cell_cross_error.c
 
 $(BUILD): $(ASSET_SOURCES)
@@ -63,8 +63,8 @@ source/picross_cell_cross_error.c: assets/picross-cell-cross-error.png
 	grit $< -gb -gB16 -gT FF00FF -ftc -o source/picross_cell_cross_error -s picross_cell_cross_error
 
 clean:
-	@rm -rf $(BUILD) $(TARGET).elf $(TARGET).gba $(ASSET_SOURCES) \\
-	 source/picross_cell_filled.h source/picross_cell_filled_solved.h \\
+	@rm -rf $(BUILD) $(TARGET).elf $(TARGET).gba $(ASSET_SOURCES) \
+	 source/picross_cell_filled.h source/picross_cell_filled_solved.h \
 	 source/picross_cell_cross.h source/picross_cell_cross_error.h
 
 else

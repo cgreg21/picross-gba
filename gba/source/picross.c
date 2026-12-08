@@ -96,6 +96,15 @@ bool picross_solve_line(const int8_t *line, const uint8_t *raw_clues,
         }
     }
     for (uint8_t start = 0; start < size; start++) {
+        for (uint8_t j = 0; j + 1 < count; j++) {
+            uint8_t end = start + clues[j];
+            if (forward[start][j] && end < size && line[end] != 1 &&
+                block_is_clear(line, start, clues[j]) &&
+                backward[end + 1][j + 1])
+                can_empty[end] = 1;
+        }
+    }
+    for (uint8_t start = 0; start < size; start++) {
         for (uint8_t j = 0; j < count; j++) {
             uint8_t end = start + clues[j];
             if (!forward[start][j] || end > size ||

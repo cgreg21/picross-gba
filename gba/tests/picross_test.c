@@ -67,12 +67,12 @@ static void test_solve_grid(void) {
     uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
     uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
     int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
-    uint8_t passes; bool solved;
+    uint8_t passes, first_pass_percent; bool solved;
     row_clues[0][0] = 5;
     for (int i = 1; i < 5; i++) row_clues[i][0] = 0;
     for (int i = 0; i < 5; i++) col_clues[i][0] = 1;
     assert(picross_solve_grid(5, row_counts, row_clues, col_counts,
-                              col_clues, grid, &passes, &solved));
+                              col_clues, grid, &passes, &first_pass_percent, &solved));
     assert(solved && passes > 0);
     for (int col = 0; col < 5; col++) assert(grid[0][col] == 1);
     for (int row = 1; row < 5; row++)
@@ -88,7 +88,7 @@ static void test_generate_solvable_sizes(void) {
         uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
         int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
         uint8_t passes; bool solved;
-        assert(picross_generate_puzzle(sizes[s], 1234u + s, rows));
+        assert(picross_generate_puzzle(sizes[s], 1234u + s, (PicrossDifficulty)(s % 3), rows));
         picross_extract_clues(rows, sizes[s], row_counts, row_clues, col_counts, col_clues);
         assert(picross_solve_grid(sizes[s], row_counts, row_clues, col_counts,
                                   col_clues, grid, &passes, &solved));

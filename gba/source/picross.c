@@ -77,10 +77,8 @@ bool picross_solve_line(const int8_t *line, const uint8_t *raw_clues,
     backward[size][count] = 1;
     for (int i = size - 1; i >= 0; i--) {
         for (int j = count; j >= 0; j--) {
-            if (line[i] != 1 && backward[i + 1][j]) {
+            if (line[i] != 1 && backward[i + 1][j])
                 backward[i][j] = 1;
-                continue;
-            }
             if (j < count) {
                 uint8_t length = clues[j], end = (uint8_t)i + length;
                 if (end > size || !block_is_clear(line, (uint8_t)i, length)) continue;

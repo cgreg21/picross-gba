@@ -19,7 +19,6 @@ LDFLAGS := -g $(ARCH)
 LIBS := -lgba
 LIBDIRS := $(LIBGBA)
 
-CFLAGS += $(INCLUDE)
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 
@@ -34,6 +33,7 @@ export OFILES := $(OFILES_SOURCES)
 export INCLUDE := $(foreach dir,$(INCLUDES),-iquote $(CURDIR)/$(dir)) \
                   $(foreach dir,$(LIBDIRS),-I$(dir)/include) \
                   -I$(CURDIR)/$(BUILD)
+CFLAGS += $(INCLUDE)
 export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
 .PHONY: all $(BUILD) clean

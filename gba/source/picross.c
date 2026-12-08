@@ -1,5 +1,12 @@
 #include "picross.h"
 
+static bool block_is_clear(const int8_t *line, uint8_t start, uint8_t length) {
+    for (uint8_t i = start; i < start + length; i++) {
+        if (line[i] == 1) return false;
+    }
+    return true;
+}
+
 uint8_t picross_compute_clues(uint32_t filled, uint8_t size,
                               uint8_t clues[PICROSS_MAX_SIZE]) {
     uint8_t count = 0;
@@ -28,6 +35,127 @@ bool picross_line_matches(uint32_t filled, uint8_t size,
 
     for (uint8_t i = 0; i < count; i++) {
         if (expected[i] != clues[i]) return false;
+    }
+
+    return true;
+}
+
+bool picross_solve_line(const int8_t *line, const uint8_t *raw_clues,
+                        uint8_t clue_count, uint8_t size,
+                        int8_t *next_line, bool *changed) {
+    uint8_t clues[PICROSS_MAX_SIZE];
+    uint8_t count = clue_count;
+    uint8_t forward[PICROSS_MAX_SIZE + 1][PICROSS_MAX_SIZE + 1] = {{0}};
+    uint8_t backward[PICROSS_MAX_SIZE + 1][PICROSS_MAX_SIZE + 1] = {{0}};
+    uint8_t can_fill[PICROSS_MAX_SIZE] = {0};
+    uint8_t can_empty[PICROSS_MAX_SIZE] = {0};
+
+    if (size == 0 || size > PICROSS_MAX_SIZE) return false;
+    if (count == 1 && raw_clues[0] == 0) count = 0;
+    for (uint8_t i = 0; i < count; i++) clues[i] = raw_clues[i];
+
+    for (uint8_t i = 0; i < size; i++) next_line[i] = line[i];
+    *changed = false;
+
+    if (count == 0) {
+        for (uint8_t i = 0; i < size; i++) {
+            if (line[i] == 1) return false;
+            if (line[i] == 0) {
+                next_line[i] = -1;
+                *changed = true;
+            }
+        }
+        return true;
+    }
+
+    forward[0][0] = 1;
+    for (uint8_t i = 0; i < size; i++) {
+        for (uint8_t j = 0; j <= count; j++) {
+            if (!forward[i][j]) continue;
+
+            if (line[i] != 1) forward[i + 1][j] = 1;
+
+            if (j < count) {
+                uint8_t length = clues[j];
+                uint8_t end = i + length;
+                if (end > size || !block_is_clear(line, i, length)) continue;
+
+                if (j + 1 < count) {
+                    if (end < size && line[end] != 1)
+                        forward[end + 1][j + 1] = 1;
+                } else {
+                    forward[end][count] = 1;
+                }
+            }
+        }
+    }
+
+    if (!forward[size][count]) return false;
+
+    backward[size][count] = 1;
+    for (int i = size - 1; i >= 0; i--) {
+        for (int j = count; j >= 0; j--) {
+            if (line[i] != 1 && backward[i + 1][j]) {
+                backward[i][j] = 1;
+                continue;
+            }
+
+            if (j < count) {
+                uint8_t length = clues[j];
+                uint8_t end = (uint8_t)i + length;
+                if (end > size || !block_is_clear(line, (uint8_t)i, length))
+                    continue;
+
+                if (j + 1 < count) {
+                    if (end < size && line[end] != 1 && backward[end + 1][j + 1])
+                        backward[i][j] = 1;
+                } else if (backward[end][count]) {
+                    backward[i][j] = 1;
+                }
+            }
+        }
+    }
+
+    for (uint8_t i = 0; i < size; i++) {
+        if (line[i] != 1) {
+            for (uint8_t j = 0; j <= count; j++) {
+                if (forward[i][j] && backward[i + 1][j]) {
+                    can_empty[i] = 1;
+                    break;
+                }
+            }
+        }
+    }
+
+    for (uint8_t start = 0; start < size; start++) {
+        for (uint8_t j = 0; j < count; j++) {
+            uint8_t length = clues[j];
+            uint8_t end = start + length;
+            if (!forward[start][j] || end > size ||
+                !block_is_clear(line, start, length)) continue;
+
+            if (j + 1 < count) {
+                if (end >= size || line[end] == 1 ||
+                    !backward[end + 1][j + 1]) continue;
+            } else if (!backward[end][count]) {
+                continue;
+            }
+
+            for (uint8_t cell = start; cell < end; cell++)
+                can_fill[cell] = 1;
+        }
+    }
+
+    for (uint8_t i = 0; i < size; i++) {
+        if (line[i] != 0) continue;
+        if (!can_fill[i] && !can_empty[i]) return false;
+        if (can_fill[i] && !can_empty[i]) {
+            next_line[i] = 1;
+            *changed = true;
+        } else if (can_empty[i] && !can_fill[i]) {
+            next_line[i] = -1;
+            *changed = true;
+        }
     }
 
     return true;

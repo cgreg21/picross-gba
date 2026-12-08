@@ -212,15 +212,37 @@ static void prepare_puzzle(void) {
 static void next_puzzle(void) {
     completed++;reset_board();screen=PLAY;
 }
+static void mark_completed_lines(void) {
+    for(int row=0;row<grid_size;row++) {
+        if(!picross_line_matches(player_row(row),grid_size,
+                                 row_clues[row],row_counts[row])) continue;
+        for(int col=0;col<grid_size;col++)
+            if(board[row][col]==UNKNOWN)board[row][col]=EMPTY;
+    }
+    for(int col=0;col<grid_size;col++) {
+        if(!picross_line_matches(player_column(col),grid_size,
+                                 col_clues[col],col_counts[col])) continue;
+        for(int row=0;row<grid_size;row++)
+            if(board[row][col]==UNKNOWN)board[row][col]=EMPTY;
+    }
+}
 static void input_game(uint16_t keys) {
     if(keys&KEY_UP)cy=(cy+grid_size-1)%grid_size;
     if(keys&KEY_DOWN)cy=(cy+1)%grid_size;
     if(keys&KEY_LEFT)cx=(cx+grid_size-1)%grid_size;
     if(keys&KEY_RIGHT)cx=(cx+1)%grid_size;
-    if(keys&KEY_A)board[cy][cx]=MARKED;
+    if(keys&KEY_A) {
+        if(board[cy][cx]!=MARKED) {
+            if(!(puzzle[cy]&(1u<<(grid_size-1-cx)))) {
+                board[cy][cx]=EMPTY;
+                mistakes++;
+            } else board[cy][cx]=MARKED;
+        }
+    }
     if(keys&KEY_B)board[cy][cx]=EMPTY;
     if(keys&KEY_START)screen=PAUSE;
     if(keys&KEY_SELECT)reset_board();
+    mark_completed_lines();
     if(complete())screen=WIN;
     save();
 }

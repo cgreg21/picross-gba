@@ -67,13 +67,48 @@ static void test_invalid_line(void) {
     assert(!picross_solve_line(line, clues, 1, 5, next, &changed));
 }
 
+static void test_extract_clues(void) {
+    const uint32_t rows[] = {0x1Fu, 0u, 0u, 0u, 0u};
+    uint8_t row_counts[PICROSS_MAX_SIZE] = {0};
+    uint8_t col_counts[PICROSS_MAX_SIZE] = {0};
+    uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+
+    picross_extract_clues(rows, 5, row_counts, row_clues, col_counts, col_clues);
+    assert(row_counts[0] == 1 && row_clues[0][0] == 5);
+    for (int i = 1; i < 5; i++) assert(row_clues[i][0] == 0);
+    for (int i = 0; i < 5; i++) assert(col_counts[i] == 1 && col_clues[i][0] == 1);
+}
+
+static void test_solve_grid(void) {
+    uint8_t row_counts[PICROSS_MAX_SIZE] = {1, 1, 1, 1, 1};
+    uint8_t col_counts[PICROSS_MAX_SIZE] = {1, 1, 1, 1, 1};
+    uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
+    uint8_t passes;
+    bool solved;
+
+    row_clues[0][0] = 5;
+    for (int i = 1; i < 5; i++) row_clues[i][0] = 0;
+    for (int i = 0; i < 5; i++) col_clues[i][0] = 1;
+
+    assert(picross_solve_grid(5, row_counts, row_clues, col_counts,
+                              col_clues, grid, &passes, &solved));
+    assert(solved);
+    assert(passes > 0);
+    for (int col = 0; col < 5; col++) assert(grid[0][col] == 1);
+    for (int row = 1; row < 5; row++)
+        for (int col = 0; col < 5; col++) assert(grid[row][col] == -1);
+}
+
 int main(void) {
     test_compute_clues();
     test_line_matches();
     test_forced_middle_cell();
     test_propagate_known_cell();
     test_empty_line();
-    test_invalid_line();
+    test_invalid_line();\n    test_extract_clues();\n    test_solve_grid();
     puts("Picross core tests passed.");
     return 0;
 }

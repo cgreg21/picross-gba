@@ -194,7 +194,7 @@ static void draw_game(void) {
     clear(BG);rect(0,0,WIDTH,12,PANEL);
     text(7,3,"PICROSS",GOLD,1);text(177,3,"MINE 01",TEXT,1);
     draw_clues();draw_board();rect(5,145,230,13,PANEL);
-    text(9,149,"A FILL B CROSS START MENU",TEXT,1);
+    text(9,149,"L UNDO R REDO A FILL B CROSS",TEXT,1);
     number(216,149,mistakes,GOLD);
 }
 static void draw_title(void) {

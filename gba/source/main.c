@@ -365,16 +365,23 @@ static void input_game(uint16_t keys) {
     save();
 }
 int main(void) {
-    irqInit();irqEnable(IRQ_VBLANK);SetMode(MODE_3|BG2_ENABLE);load();
+    bool redraw = true;
+    irqInit();
+    irqEnable(IRQ_VBLANK);
+    SetMode(MODE_3|BG2_ENABLE);
+    load();
     prepare_puzzle();
-    while(1){
-        VBlankIntrWait();uint16_t keys=keysDown();
-        switch(screen){
+
+    while(1) {
+        VBlankIntrWait();
+        uint16_t keys=keysDown();
+        Screen previous_screen=screen;
+
+        switch(screen) {
         case TITLE:
-            draw_title();
             if(keys&KEY_LEFT)size_index=(size_index+3)%4;
             if(keys&KEY_RIGHT)size_index=(size_index+1)%4;
-            if(keys&(KEY_LEFT|KEY_RIGHT)){
+            if(keys&(KEY_LEFT|KEY_RIGHT)) {
                 grid_size=grid_sizes[size_index];
                 prepare_puzzle();
             }
@@ -386,31 +393,46 @@ int main(void) {
                 difficulty=(PicrossDifficulty)((difficulty+1)%3);
                 prepare_puzzle();
             }
-            if((keys&KEY_A)&&saved){
+            if((keys&KEY_A)&&saved) {
                 clear_history();
                 load();
                 prepare_puzzle();
                 screen=PLAY;
             }
-            if(keys&KEY_START){
+            if(keys&KEY_START) {
                 clear_history();
                 grid_size=grid_sizes[size_index];
                 prepare_puzzle();
                 reset_board();
                 screen=PLAY;
             }
+            if(keys)redraw=true;
             break;
-        case PLAY:input_game(keys);draw_game();break;
+        case PLAY:
+            if(keys) {
+                input_game(keys);
+                redraw=true;
+            }
+            break;
         case PAUSE:
-            draw_overlay("PAUSED","START RESUME");
             if(keys&KEY_START)screen=PLAY;
             if(keys&KEY_B)screen=TITLE;
             break;
         case WIN:
-            draw_overlay("WELL DONE","START NEXT FLOOR");
             if(keys&(KEY_START|KEY_A))next_puzzle();
             if(keys&KEY_B)screen=TITLE;
             break;
+        }
+
+        if(screen!=previous_screen)redraw=true;
+        if(redraw) {
+            switch(screen) {
+            case TITLE: draw_title(); break;
+            case PLAY: draw_game(); break;
+            case PAUSE: draw_overlay("PAUSED","START RESUME"); break;
+            case WIN: draw_overlay("WELL DONE","START NEXT FLOOR"); break;
+            }
+            redraw=false;
         }
     }
     return 0;

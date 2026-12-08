@@ -56,12 +56,13 @@ static void test_reject_invalid_solver_inputs(void) {
     const uint8_t too_many_clues[PICROSS_MAX_SIZE + 1] = {1};
     const uint8_t zero_in_sequence[] = {2, 0};
     int8_t next[PICROSS_MAX_SIZE];
+    uint8_t computed[PICROSS_MAX_SIZE];
     bool changed = false;
 
     assert(!picross_solve_line(line, too_many_clues, PICROSS_MAX_SIZE + 1,
                                5, next, &changed));
     assert(!picross_solve_line(line, zero_in_sequence, 2, 5, next, &changed));
-    assert(picross_compute_clues(0, 0, next) == 0);
+    assert(picross_compute_clues(0, 0, computed) == 0);
     assert(!picross_line_matches(0, 0, zero_in_sequence, 1));
 }
 

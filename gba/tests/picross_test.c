@@ -95,15 +95,15 @@ static void test_exhaustive_line_solver(void) {
             for (uint32_t state = 0; state < line_states; state++) {
                 int8_t line[PICROSS_MAX_SIZE], next[PICROSS_MAX_SIZE];
                 int8_t expected[PICROSS_MAX_SIZE];
-                uint32_t encoded = state;
+                uint32_t encoded = state, solution_count = 0;
+                uint32_t filled_count[PICROSS_MAX_SIZE] = {0};
                 bool changed = false, expected_changed = false;
-                bool has_solution = false;
-                uint32_t possible_fill[PICROSS_MAX_SIZE] = {0};
 
                 for (uint8_t i = 0; i < size; i++) {
                     uint8_t cell = encoded % 3;
                     encoded /= 3;
                     line[i] = cell == 0 ? 0 : (cell == 1 ? -1 : 1);
+                    expected[i] = line[i];
                 }
 
                 for (uint32_t candidate = 0; candidate < patterns; candidate++) {
@@ -117,43 +117,19 @@ static void test_exhaustive_line_solver(void) {
                     }
                     if (!compatible || !brute_line_matches(candidate, size, clues, clue_count))
                         continue;
-                    has_solution = true;
+                    solution_count++;
                     for (uint8_t i = 0; i < size; i++)
-                        if (candidate & (1u << (size - 1u - i))) possible_fill[i]++;
+                        if (candidate & (1u << (size - 1u - i))) filled_count[i]++;
                 }
 
                 assert(picross_solve_line(line, clues, clue_count, size, next, &changed)
-                       == has_solution);
-                if (!has_solution) continue;
-
-                for (uint8_t i = 0; i < size; i++) {
-                    expected[i] = line[i];
-                    if (line[i] != 0) continue;
-                    if (possible_fill[i] == 0) expected[i] = -1;
-                    else if (possible_fill[i] == (uint32_t)0 + 1) {
-                        /* Recount below: one solution does not imply a forced cell. */
-                    }
-                }
+                       == (solution_count != 0));
+                if (solution_count == 0) continue;
 
                 for (uint8_t i = 0; i < size; i++) {
                     if (line[i] != 0) continue;
-                    uint32_t solution_count = 0, filled_count = 0;
-                    for (uint32_t candidate = 0; candidate < patterns; candidate++) {
-                        bool compatible = true;
-                        for (uint8_t j = 0; j < size; j++) {
-                            bool filled = (candidate & (1u << (size - 1u - j))) != 0;
-                            if ((line[j] == 1 && !filled) || (line[j] == -1 && filled)) {
-                                compatible = false;
-                                break;
-                            }
-                        }
-                        if (compatible && brute_line_matches(candidate, size, clues, clue_count)) {
-                            solution_count++;
-                            if (candidate & (1u << (size - 1u - i))) filled_count++;
-                        }
-                    }
-                    if (filled_count == solution_count) expected[i] = 1;
-                    else if (filled_count == 0) expected[i] = -1;
+                    if (filled_count[i] == solution_count) expected[i] = 1;
+                    else if (filled_count[i] == 0) expected[i] = -1;
                     if (expected[i] != 0) expected_changed = true;
                 }
                 assert(changed == expected_changed);

@@ -122,8 +122,15 @@ static void test_exhaustive_line_solver(void) {
                         if (candidate & (1u << (size - 1u - i))) filled_count[i]++;
                 }
 
-                assert(picross_solve_line(line, clues, clue_count, size, next, &changed)
-                       == (solution_count != 0));
+                bool solver_ok = picross_solve_line(line, clues, clue_count, size, next, &changed);
+                if (solver_ok != (solution_count != 0)) {
+                    fprintf(stderr, "solver mismatch: size=%u target=%lu state=%lu solutions=%lu clues=",
+                            size, (unsigned long)target, (unsigned long)state,
+                            (unsigned long)solution_count);
+                    for (uint8_t i = 0; i < clue_count; i++) fprintf(stderr, "%u,", clues[i]);
+                    fputc('\\n', stderr);
+                }
+                assert(solver_ok == (solution_count != 0));
                 if (solution_count == 0) continue;
 
                 for (uint8_t i = 0; i < size; i++) {

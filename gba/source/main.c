@@ -33,7 +33,7 @@ static const uint16_t base_puzzle[10] = {
     0x3FFC,0x7FFE,0x7FFE,0x3FFC,0x1FF8
 };
 static const uint8_t grid_sizes[] = {5, 10, 15, 20};
-static uint8_t size_index;
+static uint8_t size_index = 1;
 static uint8_t grid_size = 10;
 static uint32_t puzzle[MAX_GRID];
 static const uint8_t font[36][5] = {

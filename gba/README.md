@@ -37,7 +37,8 @@ The ROM is generated at `gba/picross-gba.gba`. Run it in a GBA emulator or on co
 - Selectable 5 × 5, 10 × 10, 15 × 15 and 20 × 20 grids.
 - Three heuristic puzzle difficulty levels.
 - Automatic error marking and completed-line crossing.
-- Forge-themed HUD showing the current floor and mistake count.
+- Forge-themed HUD showing the current floor, resolved-cell percentage and mistake count.
+- Selected row and column clues are highlighted; completed clues turn green.
 - 16-step undo and redo history for board edits.
 - Title, pause and victory screens.
 - SRAM persistence for the board, mistakes and progress counter.

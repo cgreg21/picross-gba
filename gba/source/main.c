@@ -365,6 +365,7 @@ int main(void) {
             }
             if((keys&KEY_A)&&saved){
                 clear_history();
+                load();
                 prepare_puzzle();
                 screen=PLAY;
             }

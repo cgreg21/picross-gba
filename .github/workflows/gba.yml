@@ -19,17 +19,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build ROM
-        working-directory: gba
+        shell: bash
         run: |
+          set -euo pipefail
           test -n "$DEVKITPRO"
           test -n "$DEVKITARM"
+          cd gba
           make clean
           make
       - name: Verify ROM
-        working-directory: gba
+        shell: bash
         run: |
-          test -s picross-gba.gba
-          file picross-gba.gba
+          set -euo pipefail
+          test -s gba/picross-gba.gba
+          file gba/picross-gba.gba
+          arm-none-eabi-objdump -h gba/picross-gba.elf
       - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:

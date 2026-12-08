@@ -151,6 +151,13 @@ static uint32_t player_column(int col) {
         if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(grid_size-1-row));
     return bits;
 }
+static int progress_percent(void) {
+    int resolved=0;
+    for(int row=0;row<grid_size;row++)
+        for(int col=0;col<grid_size;col++)
+            if(board[row][col]!=UNKNOWN)resolved++;
+    return resolved*100/(grid_size*grid_size);
+}
 static int cell_size(void) {
     return BOARD_PIXELS / grid_size;
 }
@@ -201,6 +208,9 @@ static void draw_game(void) {
     rect(0,0,WIDTH,12,PANEL);
     frame(0,0,WIDTH,12,LINE);
     text(7,3,"THE FORGE",GOLD,1);
+    text(65,3,"PROG",MUTED,1);
+    number(85,3,progress_percent(),GOLD);
+    text(99,3,"%",GOLD,1);
     text(160,3,"FLOOR",TEXT,1);
     number(190,3,completed+1,GOLD);
 

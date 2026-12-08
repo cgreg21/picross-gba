@@ -25,12 +25,19 @@ The ROM is generated at `gba/picross-gba.gba`. Run it in a GBA emulator or on co
 | Start | Pause / resume |
 | Select | Restart board |
 
+## Title screen
+
+- Left / Right: select grid size.
+- Up / Down: select puzzle difficulty.
+- Start: begin a puzzle.
+
 ## Current implementation
 
 - Native 240 × 160 display using GBA Mode 3.
 - Selectable 5 × 5, 10 × 10, 15 × 15 and 20 × 20 grids.
 - Three heuristic puzzle difficulty levels.
 - Automatic error marking and completed-line crossing.
+- Forge-themed HUD showing the current floor and mistake count.
 - 16-step undo and redo history for board edits.
 - Title, pause and victory screens.
 - SRAM persistence for the board, mistakes and progress counter.

@@ -108,7 +108,9 @@ int main(void) {
     test_forced_middle_cell();
     test_propagate_known_cell();
     test_empty_line();
-    test_invalid_line();\n    test_extract_clues();\n    test_solve_grid();
+    test_invalid_line();
+    test_extract_clues();
+    test_solve_grid();
     puts("Picross core tests passed.");
     return 0;
 }

@@ -57,3 +57,16 @@ GBA build with grit into native 16-bit bitmap data:
 - `picross-cell-cross-error.png`: incorrect fill feedback
 
 The renderer scales these source sprites to the current GBA grid cell size.
+
+## Original dwarf UI textures
+
+The original UI textures from `cgreg21/picross` are preserved in `assets/`:
+
+- `dwarf-stone-panel.png`: stone panel source (1024 × 1024).
+- `dwarf-bronze-active.png`: active bronze frame source (1024 × 1024).
+- `dwarf-iron-button.png`: iron button source (1024 × 1024).
+- `dwarf-gold-button.png`: gold call-to-action source (1024 × 1024).
+
+These are source textures only at this stage. They are not yet converted to GBA-sized
+sprites or rendered by the game. The existing cell sprites remain the only imported
+original graphics currently used at runtime.

@@ -19,6 +19,8 @@ LDFLAGS := -g $(ARCH)
 LIBS := -lgba
 LIBDIRS := $(LIBGBA)
 
+CFLAGS += $(INCLUDE)
+
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 
 export OUTPUT := $(CURDIR)/$(TARGET)

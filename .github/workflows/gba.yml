@@ -25,7 +25,6 @@ jobs:
           test -n "$DEVKITPRO"
           test -n "$DEVKITARM"
           cd gba
-          make clean
           make
       - name: Verify ROM
         shell: bash

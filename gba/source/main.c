@@ -226,7 +226,8 @@ static void draw_board(void) {
     frame(GRID_X+cx*cell,GRID_Y+cy*cell,cell,cell,CURSOR);
 }
 static void draw_game(void) {
-    clear(BG);
+    /* Remove a possible pause/victory panel without clearing the whole frame. */
+    rect(43,58,154,46,BG);
     rect(0,0,WIDTH,12,PANEL);
     frame(0,0,WIDTH,12,LINE);
     text(7,3,"THE FORGE",GOLD,1);
@@ -429,7 +430,10 @@ int main(void) {
         if(redraw) {
             switch(screen) {
             case TITLE: draw_title(); break;
-            case PLAY: draw_game(); break;
+            case PLAY:
+                if(previous_screen==TITLE)clear(BG);
+                draw_game();
+                break;
             case PAUSE: draw_overlay("PAUSED","START RESUME"); break;
             case WIN: draw_overlay("WELL DONE","START NEXT FLOOR"); break;
             }

@@ -54,6 +54,49 @@ static Screen screen = TITLE;
 static int cx, cy, mistakes, completed;
 static bool saved;
 
+#define HISTORY_LIMIT 16
+static uint8_t undo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID];
+static uint8_t redo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID];
+static uint8_t undo_count, redo_count;
+
+static void copy_board(uint8_t target[MAX_GRID][MAX_GRID]) {
+    for(int row=0;row<grid_size;row++)
+        for(int col=0;col<grid_size;col++)
+            target[row][col]=(uint8_t)board[row][col];
+}
+static void restore_board(const uint8_t source[MAX_GRID][MAX_GRID]) {
+    for(int row=0;row<grid_size;row++)
+        for(int col=0;col<grid_size;col++)
+            board[row][col]=(Cell)source[row][col];
+}
+static void push_history(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID],
+                         uint8_t *count) {
+    if(*count==HISTORY_LIMIT) {
+        for(int i=1;i<HISTORY_LIMIT;i++)
+            for(int row=0;row<grid_size;row++)
+                for(int col=0;col<grid_size;col++)
+                    history[i-1][row][col]=history[i][row][col];
+        (*count)--;
+    }
+    copy_board(history[*count]);
+    (*count)++;
+}
+static void clear_history(void) {
+    undo_count=redo_count=0;
+}
+static void undo_move(void) {
+    if(!undo_count)return;
+    push_history(redo_history,&redo_count);
+    restore_board(undo_history[--undo_count]);
+    save();
+}
+static void redo_move(void) {
+    if(!redo_count)return;
+    push_history(undo_history,&undo_count);
+    restore_board(redo_history[--redo_count]);
+    save();
+}
+
 static void clear(uint16_t color) {
     for (int i=0;i<WIDTH*HEIGHT;i++) FRAMEBUFFER[i]=color;
 }
@@ -231,17 +274,29 @@ static void input_game(uint16_t keys) {
     if(keys&KEY_DOWN)cy=(cy+1)%grid_size;
     if(keys&KEY_LEFT)cx=(cx+grid_size-1)%grid_size;
     if(keys&KEY_RIGHT)cx=(cx+1)%grid_size;
-    if(keys&KEY_A) {
-        if(board[cy][cx]!=MARKED) {
-            if(!(puzzle[cy]&(1u<<(grid_size-1-cx)))) {
-                board[cy][cx]=EMPTY;
-                mistakes++;
-            } else board[cy][cx]=MARKED;
+    if(keys&KEY_L)undo_move();
+    if(keys&KEY_R)redo_move();
+    if(keys&(KEY_A|KEY_B)) {
+        Cell previous=board[cy][cx];
+        if(keys&KEY_A) {
+            if(previous==UNKNOWN) {
+                if(!(puzzle[cy]&(1u<<(grid_size-1-cx)))) {
+                    board[cy][cx]=EMPTY;
+                    mistakes++;
+                } else board[cy][cx]=MARKED;
+            }
+        } else if(previous!=EMPTY) board[cy][cx]=EMPTY;
+        if(board[cy][cx]!=previous) {
+            push_history(undo_history,&undo_count);
+            /* Store the state before this move, not the updated board. */
+            for(int row=0;row<grid_size;row++)
+                for(int col=0;col<grid_size;col++)
+                    undo_history[undo_count-1][row][col]=(uint8_t)board[row][col];
+            redo_count=0;
         }
     }
-    if(keys&KEY_B)board[cy][cx]=EMPTY;
     if(keys&KEY_START)screen=PAUSE;
-    if(keys&KEY_SELECT)reset_board();
+    if(keys&KEY_SELECT){clear_history();reset_board();}
     mark_completed_lines();
     if(complete())screen=WIN;
     save();
@@ -269,6 +324,7 @@ int main(void) {
                 prepare_puzzle();
             }
             if(keys&KEY_START){
+                clear_history();
                 grid_size=grid_sizes[size_index];
                 prepare_puzzle();
                 reset_board();

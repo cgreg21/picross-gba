@@ -28,10 +28,6 @@
 typedef enum { UNKNOWN, MARKED, EMPTY } Cell;
 typedef enum { TITLE, PLAY, PAUSE, WIN } Screen;
 
-static const uint16_t base_puzzle[10] = {
-    0x0180,0x03C0,0x07E0,0x0FF0,0x1FF8,
-    0x3FFC,0x7FFE,0x7FFE,0x3FFC,0x1FF8
-};
 static const uint8_t grid_sizes[] = {5, 10, 15, 20};
 static uint8_t size_index = 1;
 static uint8_t grid_size = 10;
@@ -204,16 +200,8 @@ static void reset_board(void) {
     cx=cy=mistakes=0;save();
 }
 static void prepare_puzzle(void) {
-    for(int row=0;row<grid_size;row++){
-        uint32_t bits=0;
-        for(int col=0;col<grid_size;col++){
-            int source_row=row*10/grid_size;
-            int source_col=col*10/grid_size;
-            if(base_puzzle[source_row]&(1u<<(9-source_col)))
-                bits|=1u<<(grid_size-1-col);
-        }
-        puzzle[row]=bits;
-    }
+    uint32_t seed = 0x50494352u + (uint32_t)completed * 7919u + grid_size;
+    picross_generate_puzzle(grid_size, seed, puzzle);
     picross_extract_clues(puzzle,grid_size,row_counts,row_clues,col_counts,col_clues);
 }
 static void next_puzzle(void) {

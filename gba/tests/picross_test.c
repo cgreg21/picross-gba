@@ -50,6 +50,21 @@ static void test_invalid_line(void) {
     assert(!picross_solve_line(line, clues, 1, 5, next, &changed));
 }
 
+
+static void test_reject_invalid_solver_inputs(void) {
+    const int8_t line[] = {0, 0, 0, 0, 0};
+    const uint8_t too_many_clues[PICROSS_MAX_SIZE + 1] = {1};
+    const uint8_t zero_in_sequence[] = {2, 0};
+    int8_t next[PICROSS_MAX_SIZE];
+    bool changed = false;
+
+    assert(!picross_solve_line(line, too_many_clues, PICROSS_MAX_SIZE + 1,
+                               5, next, &changed));
+    assert(!picross_solve_line(line, zero_in_sequence, 2, 5, next, &changed));
+    assert(picross_compute_clues(0, 0, next) == 0);
+    assert(!picross_line_matches(0, 0, zero_in_sequence, 1));
+}
+
 static void test_extract_clues(void) {
     const uint32_t rows[] = {0x1Fu, 0u, 0u, 0u, 0u};
     uint8_t row_counts[PICROSS_MAX_SIZE] = {0}, col_counts[PICROSS_MAX_SIZE] = {0};
@@ -112,6 +127,7 @@ int main(void) {
     test_propagate_known_cell();
     test_empty_line();
     test_invalid_line();
+    test_reject_invalid_solver_inputs();
     test_extract_clues();
     test_solve_grid();
     test_generate_solvable_sizes();

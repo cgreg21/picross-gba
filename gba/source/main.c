@@ -4,8 +4,8 @@
 
 #define WIDTH 240
 #define HEIGHT 160
-#define VRAM ((volatile uint16_t *)0x06000000)
-#define SRAM ((volatile uint8_t *)0x0E000000)
+#define FRAMEBUFFER ((volatile uint16_t *)0x06000000)
+#define SAVE_MEMORY ((volatile uint8_t *)0x0E000000)
 #define SAVE_MAGIC 0x4B
 #define GRID 10
 #define CELL 9
@@ -49,13 +49,13 @@ static int cx, cy, mistakes, completed;
 static bool saved;
 
 static void clear(uint16_t color) {
-    for (int i=0;i<WIDTH*HEIGHT;i++) VRAM[i]=color;
+    for (int i=0;i<WIDTH*HEIGHT;i++) FRAMEBUFFER[i]=color;
 }
 static void rect(int x,int y,int w,int h,uint16_t color) {
     if(w<=0||h<=0)return;
     for(int j=0;j<h;j++) for(int i=0;i<w;i++)
         if(x+i>=0&&x+i<WIDTH&&y+j>=0&&y+j<HEIGHT)
-            VRAM[(y+j)*WIDTH+x+i]=color;
+            FRAMEBUFFER[(y+j)*WIDTH+x+i]=color;
 }
 static void frame(int x,int y,int w,int h,uint16_t c) {
     rect(x,y,w,1,c); rect(x,y+h-1,w,1,c);
@@ -153,20 +153,20 @@ static bool complete(void) {
     return true;
 }
 static void save(void) {
-    SRAM[0]=SAVE_MAGIC;SRAM[1]=(uint8_t)completed;SRAM[2]=(uint8_t)mistakes;
+    SAVE_MEMORY[0]=SAVE_MAGIC;SAVE_MEMORY[1]=(uint8_t)completed;SAVE_MEMORY[2]=(uint8_t)mistakes;
     for(int row=0;row<GRID;row++)for(int col=0;col<GRID;col++){
         int offset=3+row*3+col/4,shift=(col%4)*2;
-        uint8_t value=SRAM[offset];
-        SRAM[offset]=(uint8_t)((value&~(3u<<shift))|((uint8_t)board[row][col]<<shift));
+        uint8_t value=SAVE_MEMORY[offset];
+        SAVE_MEMORY[offset]=(uint8_t)((value&~(3u<<shift))|((uint8_t)board[row][col]<<shift));
     }
     saved=true;
 }
 static void load(void) {
-    if(SRAM[0]!=SAVE_MAGIC)return;
-    saved=true;completed=SRAM[1];mistakes=SRAM[2];
+    if(SAVE_MEMORY[0]!=SAVE_MAGIC)return;
+    saved=true;completed=SAVE_MEMORY[1];mistakes=SAVE_MEMORY[2];
     for(int row=0;row<GRID;row++)for(int col=0;col<GRID;col++){
         int offset=3+row*3+col/4,shift=(col%4)*2;
-        board[row][col]=(Cell)((SRAM[offset]>>shift)&3);
+        board[row][col]=(Cell)((SAVE_MEMORY[offset]>>shift)&3);
         if(board[row][col]>EMPTY)board[row][col]=UNKNOWN;
     }
 }

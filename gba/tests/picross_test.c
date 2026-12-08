@@ -87,11 +87,11 @@ static void test_generate_solvable_sizes(void) {
         uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
         uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
         int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
-        uint8_t passes; bool solved;
+        uint8_t passes, first_pass_percent; bool solved;
         assert(picross_generate_puzzle(sizes[s], 1234u + s, (PicrossDifficulty)(s % 3), rows));
         picross_extract_clues(rows, sizes[s], row_counts, row_clues, col_counts, col_clues);
         assert(picross_solve_grid(sizes[s], row_counts, row_clues, col_counts,
-                                  col_clues, grid, &passes, &solved));
+                                  col_clues, grid, &passes, &first_pass_percent, &solved));
         assert(solved);
     }
 }

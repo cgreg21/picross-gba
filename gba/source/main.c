@@ -263,6 +263,7 @@ static void prepare_puzzle(void) {
     picross_extract_clues(puzzle,grid_size,row_counts,row_clues,col_counts,col_clues);
 }
 static void next_puzzle(void) {
+    clear_history();
     completed++;reset_board();screen=PLAY;
 }
 static void mark_completed_lines(void) {

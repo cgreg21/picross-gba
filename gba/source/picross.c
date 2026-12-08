@@ -160,3 +160,77 @@ bool picross_solve_line(const int8_t *line, const uint8_t *raw_clues,
 
     return true;
 }
+
+
+void picross_extract_clues(const uint32_t *rows, uint8_t size,
+                           uint8_t row_counts[PICROSS_MAX_SIZE],
+                           uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                           uint8_t col_counts[PICROSS_MAX_SIZE],
+                           uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]) {
+    uint32_t columns[PICROSS_MAX_SIZE] = {0};
+
+    for (uint8_t row = 0; row < size; row++) {
+        row_counts[row] = picross_compute_clues(rows[row], size, row_clues[row]);
+        for (uint8_t col = 0; col < size; col++) {
+            if (rows[row] & (1u << (size - 1u - col)))
+                columns[col] |= 1u << (size - 1u - row);
+        }
+    }
+
+    for (uint8_t col = 0; col < size; col++)
+        col_counts[col] = picross_compute_clues(columns[col], size, col_clues[col]);
+}
+
+bool picross_solve_grid(uint8_t size,
+                        const uint8_t row_counts[PICROSS_MAX_SIZE],
+                        const uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                        const uint8_t col_counts[PICROSS_MAX_SIZE],
+                        const uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                        int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                        uint8_t *passes, bool *solved) {
+    if (size == 0 || size > PICROSS_MAX_SIZE) return false;
+
+    for (uint8_t row = 0; row < size; row++)
+        for (uint8_t col = 0; col < size; col++)
+            grid[row][col] = 0;
+
+    *passes = 0;
+    *solved = false;
+
+    bool progress = true;
+    while (progress && *passes < size * 4u) {
+        progress = false;
+        (*passes)++;
+
+        for (uint8_t row = 0; row < size; row++) {
+            int8_t next[PICROSS_MAX_SIZE];
+            bool changed;
+            if (!picross_solve_line(grid[row], row_clues[row], row_counts[row],
+                                    size, next, &changed)) return false;
+            if (changed) {
+                for (uint8_t col = 0; col < size; col++) grid[row][col] = next[col];
+                progress = true;
+            }
+        }
+
+        for (uint8_t col = 0; col < size; col++) {
+            int8_t line[PICROSS_MAX_SIZE];
+            int8_t next[PICROSS_MAX_SIZE];
+            bool changed;
+            for (uint8_t row = 0; row < size; row++) line[row] = grid[row][col];
+            if (!picross_solve_line(line, col_clues[col], col_counts[col],
+                                    size, next, &changed)) return false;
+            if (changed) {
+                for (uint8_t row = 0; row < size; row++) grid[row][col] = next[row];
+                progress = true;
+            }
+        }
+    }
+
+    *solved = true;
+    for (uint8_t row = 0; row < size; row++)
+        for (uint8_t col = 0; col < size; col++)
+            if (grid[row][col] == 0) *solved = false;
+
+    return true;
+}

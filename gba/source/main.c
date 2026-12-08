@@ -10,8 +10,8 @@
 #define SAVE_MAGIC 0x52
 #define MAX_GRID PICROSS_MAX_SIZE
 #define GRID_X 105
-#define GRID_Y 42
-#define BOARD_PIXELS 100
+#define GRID_Y 62
+#define BOARD_PIXELS 80
 #define RGB(r,g,b) ((uint16_t)(((r)>>3) | (((g)>>3)<<5) | (((b)>>3)<<10)))
 #define BG RGB(19,17,26)
 #define PANEL RGB(48,39,43)
@@ -115,10 +115,10 @@ static void draw_clues(void) {
         }
     }
     for(int col=0;col<grid_size;col++){
-        int y=GRID_Y-6;
         int count=col_counts[col];
+        int y=GRID_Y-count*6-2;
         for(int i=0;i<count;i++)
-            number(GRID_X+col*cell+(cell-3)/2-count*4+i*4,y,col_clues[col][i],TEXT);
+            number(GRID_X+col*cell+(cell-3)/2,y+i*6,col_clues[col][i],TEXT);
     }
 }
 static void draw_board(void) {

@@ -20,15 +20,19 @@ The ROM is generated at `gba/picross-gba.gba`. Run it in a GBA emulator or on co
 | D-pad | Move cursor |
 | A | Fill cell |
 | B | Mark cell empty |
+| L | Undo last move |
+| R | Redo last move |
 | Start | Pause / resume |
 | Select | Restart board |
 
 ## Current implementation
 
 - Native 240 × 160 display using GBA Mode 3.
-- 10 × 10 Picross grid with row and column clues.
-- D-pad and hardware-button input.
+- Selectable 5 × 5, 10 × 10, 15 × 15 and 20 × 20 grids.
+- Three heuristic puzzle difficulty levels.
+- Automatic error marking and completed-line crossing.
+- 16-step undo and redo history for board edits.
 - Title, pause and victory screens.
-- SRAM persistence for the board and progress counter.
+- SRAM persistence for the board, mistakes and progress counter.
 
 This is an independent native port. The original browser project is not modified.

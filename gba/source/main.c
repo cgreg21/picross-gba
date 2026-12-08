@@ -99,12 +99,6 @@ static uint32_t player_column(int col) {
         if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(GRID-1-row));
     return bits;
 }
-static bool line_matches_puzzle(uint32_t player, uint32_t target) {
-    uint8_t expected[PICROSS_MAX_SIZE], actual[PICROSS_MAX_SIZE];
-    uint8_t expected_count=picross_compute_clues(target,GRID,expected);
-    return picross_line_matches(player,GRID,expected,expected_count) &&
-           picross_compute_clues(player,GRID,actual)==expected_count;
-}
 static void draw_clues(void) {
     uint8_t values[PICROSS_MAX_SIZE];
     for(int row=0;row<GRID;row++){

@@ -131,11 +131,13 @@ bool picross_solve_grid(uint8_t size,
                         const uint8_t col_counts[PICROSS_MAX_SIZE],
                         const uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
                         int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
-                        uint8_t *passes, bool *solved) {
+                        uint8_t *passes, uint8_t *first_pass_percent,
+                        bool *solved) {
     if (size == 0 || size > PICROSS_MAX_SIZE) return false;
     for (uint8_t row = 0; row < size; row++)
         for (uint8_t col = 0; col < size; col++) grid[row][col] = 0;
     *passes = 0;
+    *first_pass_percent = 0;
     *solved = false;
     bool progress = true;
     while (progress && *passes < size * 4u) {
@@ -160,6 +162,13 @@ bool picross_solve_grid(uint8_t size,
                 progress = true;
             }
         }
+        if (*passes == 1) {
+            uint16_t determined = 0;
+            for (uint8_t row = 0; row < size; row++)
+                for (uint8_t col = 0; col < size; col++)
+                    if (grid[row][col] != 0) determined++;
+            *first_pass_percent = (uint8_t)(determined * 100u / (size * size));
+        }
     }
     *solved = true;
     for (uint8_t row = 0; row < size; row++)
@@ -173,38 +182,103 @@ static uint32_t random_next(uint32_t *state) {
     return *state;
 }
 
+static uint32_t random_below(uint32_t *state, uint32_t limit) {
+    return (random_next(state) >> 8) % limit;
+}
+
+static void generate_candidate(uint8_t size, PicrossDifficulty difficulty,
+                               uint32_t *state, uint32_t *rows) {
+    for (uint8_t row = 0; row < size; row++) {
+        uint32_t bits = 0;
+        if (difficulty == PICROSS_EASY || difficulty == PICROSS_MEDIUM) {
+            uint8_t chance = difficulty == PICROSS_EASY ? 47 : 40;
+            uint8_t max_run = difficulty == PICROSS_EASY
+                ? (size * 55u / 100u) : (size * 35u / 100u);
+            if (max_run < 2) max_run = 2;
+            uint8_t col = 0;
+            while (col < size) {
+                if (random_below(state, 100) < chance) {
+                    uint8_t run = (uint8_t)(random_below(state, max_run) + 1);
+                    if (difficulty == PICROSS_EASY && run < 2) run = 2;
+                    if (run > size - col) run = size - col;
+                    for (uint8_t i = 0; i < run; i++)
+                        bits |= 1u << (size - 1u - (col + i));
+                    col = (uint8_t)(col + run + 1u);
+                } else col++;
+            }
+        } else {
+            for (uint8_t col = 0; col < size; col++) {
+                uint8_t chance = 37;
+                if (col > 0 && (bits & (1u << (size - col)))) chance += 12;
+                if (row > 0 && (rows[row - 1] & (1u << (size - 1u - col)))) chance += 12;
+                if (random_below(state, 100) < chance)
+                    bits |= 1u << (size - 1u - col);
+            }
+        }
+        rows[row] = bits;
+    }
+}
+
 bool picross_generate_puzzle(uint8_t size, uint32_t seed,
+                             PicrossDifficulty difficulty,
                              uint32_t rows[PICROSS_MAX_SIZE]) {
     uint8_t row_counts[PICROSS_MAX_SIZE], col_counts[PICROSS_MAX_SIZE];
     uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
     uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
     int8_t solved_grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
-    uint8_t passes;
+    uint8_t passes, first_pass_percent;
     bool solved;
-    if (size == 0 || size > PICROSS_MAX_SIZE) return false;
+    if (size == 0 || size > PICROSS_MAX_SIZE || difficulty > PICROSS_HARD) return false;
+
     uint32_t state = seed ? seed : 1;
     uint32_t mask = (1u << size) - 1u;
+    int32_t best_score = -32768;
+    uint32_t best_rows[PICROSS_MAX_SIZE] = {0};
+    bool found = false;
+    uint8_t max_attempts = size == 20 ? 110 : 85;
 
-    for (uint8_t attempt = 0; attempt < 120; attempt++) {
+    for (uint8_t attempt = 0; attempt < max_attempts; attempt++) {
         uint16_t filled = 0;
+        generate_candidate(size, difficulty, &state, rows);
         for (uint8_t row = 0; row < size; row++) {
-            uint32_t bits = 0;
-            for (uint8_t col = 0; col < size; col++) {
-                uint32_t roll = random_next(&state) >> 24;
-                uint8_t chance = 112;
-                if (col > 0 && (bits & (1u << (size - col)))) chance += 28;
-                if (row > 0 && (rows[row - 1] & (1u << (size - 1u - col)))) chance += 20;
-                if (roll < chance) bits |= 1u << (size - 1u - col);
-            }
-            rows[row] = bits & mask;
+            rows[row] &= mask;
             for (uint8_t col = 0; col < size; col++)
                 if (rows[row] & (1u << (size - 1u - col))) filled++;
         }
-        if (filled < size * size / 4u || filled > size * size * 84u / 100u) continue;
+        uint16_t total = size * size;
+        if (filled * 100u < total * 24u || filled * 100u > total * 84u) continue;
+
         picross_extract_clues(rows, size, row_counts, row_clues, col_counts, col_clues);
         if (!picross_solve_grid(size, row_counts, row_clues, col_counts, col_clues,
-                                solved_grid, &passes, &solved)) continue;
-        if (solved) return true;
+                                solved_grid, &passes, &first_pass_percent, &solved) || !solved)
+            continue;
+
+        int32_t score;
+        bool exact = false;
+        if (difficulty == PICROSS_EASY) {
+            score = first_pass_percent * 10 - passes * 60;
+            exact = passes <= 3 && first_pass_percent >= 48;
+        } else if (difficulty == PICROSS_MEDIUM) {
+            int32_t delta = (int32_t)first_pass_percent - 35;
+            if (delta < 0) delta = -delta;
+            score = 1000 - delta * 14 + (passes < 6 ? passes : 6) * 40;
+            exact = passes >= 2 && first_pass_percent >= 16 && first_pass_percent <= 56;
+        } else {
+            score = (100 - first_pass_percent) * 10 + (passes < 12 ? passes : 12) * 90;
+            exact = passes >= (size == 5 ? 2 : 4) && first_pass_percent <= 32;
+        }
+
+        if (!found || score > best_score) {
+            for (uint8_t row = 0; row < size; row++) best_rows[row] = rows[row];
+            best_score = score;
+            found = true;
+        }
+        if (exact) return true;
+    }
+
+    if (found) {
+        for (uint8_t row = 0; row < size; row++) rows[row] = best_rows[row];
+        return true;
     }
 
     for (uint8_t row = 0; row < size; row++)

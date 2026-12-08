@@ -1,0 +1,39 @@
+name: Build GBA ROM
+
+on:
+  push:
+    branches: [main]
+    paths: ["gba/**", ".github/workflows/gba.yml"]
+  pull_request:
+    paths: ["gba/**", ".github/workflows/gba.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ROM
+        working-directory: gba
+        run: |
+          test -n "$DEVKITPRO"
+          test -n "$DEVKITARM"
+          make clean
+          make
+      - name: Verify ROM
+        working-directory: gba
+        run: |
+          test -s picross-gba.gba
+          file picross-gba.gba
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: picross-gba
+          path: gba/picross-gba.gba
+          if-no-files-found: error
+          retention-days: 30

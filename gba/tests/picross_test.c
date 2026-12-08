@@ -64,6 +64,12 @@ static void test_reject_invalid_solver_inputs(void) {
     assert(!picross_solve_line(line, zero_in_sequence, 2, 5, next, &changed));
     assert(picross_compute_clues(0, 0, computed) == 0);
     assert(!picross_line_matches(0, 0, zero_in_sequence, 1));
+    assert(picross_compute_clues(0, 5, NULL) == 0);
+    assert(!picross_line_matches(0, 5, NULL, 1));
+    assert(!picross_solve_line(NULL, zero_in_sequence, 2, 5, next, &changed));
+    assert(!picross_solve_line(line, NULL, 2, 5, next, &changed));
+    assert(!picross_solve_line(line, zero_in_sequence, 2, 5, NULL, &changed));
+    assert(!picross_solve_line(line, zero_in_sequence, 2, 5, next, NULL));
 }
 
 static void test_extract_clues(void) {

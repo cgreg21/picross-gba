@@ -44,3 +44,16 @@ The ROM is generated at `gba/picross-gba.gba`. Run it in a GBA emulator or on co
 - SRAM persistence for the board, mistakes and progress counter.
 
 This is an independent native port. The original browser project is not modified.
+
+
+## Original Picross graphics
+
+The four original cell sprites are kept in `assets/` and converted during the
+GBA build with grit into native 16-bit bitmap data:
+
+- `picross-cell-filled.png`: filled cell
+- `picross-cell-filled-solved.png`: filled cell on completed lines
+- `picross-cell-cross.png`: empty/crossed cell
+- `picross-cell-cross-error.png`: incorrect fill feedback
+
+The renderer scales these source sprites to the current GBA grid cell size.

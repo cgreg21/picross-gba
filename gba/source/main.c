@@ -1,6 +1,7 @@
 #include <gba.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include "picross.h"
 
 #define WIDTH 240
 #define HEIGHT 160
@@ -80,31 +81,38 @@ static void number(int x,int y,int n,uint16_t color) {
     while(n>0&&count<7){digits[count++]=(char)('0'+n%10);n/=10;}
     for(int i=count-1;i>=0;i--){char s[2]={digits[i],0};text(x,y,s,color,1);x+=4;}
 }
-static int clues(uint16_t bits,int out[GRID]) {
-    int count=0,run=0;
-    for(int i=0;i<GRID;i++){
-        bool on=(bits&(1u<<(GRID-1-i)))!=0;
-        if(on)run++;
-        else if(run){out[count++]=run;run=0;}
-    }
-    if(run)out[count++]=run;
-    if(!count)out[count++]=0;
-    return count;
-}
-static uint16_t column(int col) {
-    uint16_t bits=0;
+static uint32_t column(int col) {
+    uint32_t bits=0;
     for(int row=0;row<GRID;row++)
-        if(puzzle[row]&(1u<<(GRID-1-col)))bits|=(uint16_t)(1u<<(GRID-1-row));
+        if(puzzle[row]&(1u<<(GRID-1-col)))bits|=(uint32_t)(1u<<(GRID-1-row));
     return bits;
 }
+static uint32_t player_row(int row) {
+    uint32_t bits=0;
+    for(int col=0;col<GRID;col++)
+        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(GRID-1-col));
+    return bits;
+}
+static uint32_t player_column(int col) {
+    uint32_t bits=0;
+    for(int row=0;row<GRID;row++)
+        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(GRID-1-row));
+    return bits;
+}
+static bool line_matches_puzzle(uint32_t player, uint32_t target) {
+    uint8_t expected[PICROSS_MAX_SIZE], actual[PICROSS_MAX_SIZE];
+    uint8_t expected_count=picross_compute_clues(target,GRID,expected);
+    return picross_line_matches(player,GRID,expected,expected_count) &&
+           picross_compute_clues(player,GRID,actual)==expected_count;
+}
 static void draw_clues(void) {
-    int values[GRID];
+    uint8_t values[PICROSS_MAX_SIZE];
     for(int row=0;row<GRID;row++){
-        int n=clues(puzzle[row],values),x=43;
+        int n=picross_compute_clues(puzzle[row],GRID,values),x=43;
         for(int i=0;i<n;i++){number(x,GRID_Y+row*CELL+2,values[i],TEXT);x+=7;}
     }
     for(int col=0;col<GRID;col++){
-        int n=clues(column(col),values),y=GRID_Y-n*6-2;
+        int n=picross_compute_clues(column(col),GRID,values),y=GRID_Y-n*6-2;
         for(int i=0;i<n;i++)number(GRID_X+col*CELL+2,y+i*6,values[i],TEXT);
     }
 }
@@ -145,10 +153,14 @@ static void draw_overlay(const char *heading,const char *hint) {
     text(81,67,heading,GREEN,2);text(64,88,hint,TEXT,1);
 }
 static bool complete(void) {
-    for(int row=0;row<GRID;row++)for(int col=0;col<GRID;col++){
-        if(board[row][col]==UNKNOWN)return false;
-        bool expected=(puzzle[row]&(1u<<(GRID-1-col)))!=0;
-        if((board[row][col]==MARKED)!=expected)return false;
+    uint8_t clues[PICROSS_MAX_SIZE];
+    for(int row=0;row<GRID;row++){
+        uint8_t count=picross_compute_clues(puzzle[row],GRID,clues);
+        if(!picross_line_matches(player_row(row),GRID,clues,count))return false;
+    }
+    for(int col=0;col<GRID;col++){
+        uint8_t count=picross_compute_clues(column(col),GRID,clues);
+        if(!picross_line_matches(player_column(col),GRID,clues,count))return false;
     }
     return true;
 }
@@ -182,9 +194,8 @@ static void input_game(uint16_t keys) {
     if(keys&KEY_DOWN)cy=(cy+1)%GRID;
     if(keys&KEY_LEFT)cx=(cx+GRID-1)%GRID;
     if(keys&KEY_RIGHT)cx=(cx+1)%GRID;
-    bool expected=(puzzle[cy]&(1u<<(GRID-1-cx)))!=0;
-    if(keys&KEY_A){board[cy][cx]=MARKED;if(!expected)mistakes++;}
-    if(keys&KEY_B){board[cy][cx]=EMPTY;if(expected)mistakes++;}
+    if(keys&KEY_A)board[cy][cx]=MARKED;
+    if(keys&KEY_B)board[cy][cx]=EMPTY;
     if(keys&KEY_START)screen=PAUSE;
     if(keys&KEY_SELECT)reset_board();
     if(complete())screen=WIN;

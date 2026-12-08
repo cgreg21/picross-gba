@@ -41,12 +41,29 @@ export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
 all: $(BUILD)
 
-$(BUILD):
+ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.c \\
+                 source/picross_cell_cross.c source/picross_cell_cross_error.c
+
+$(BUILD): $(ASSET_SOURCES)
 	@mkdir -p $@
 	@$(MAKE) --no-print-directory -C $@ -f $(CURDIR)/Makefile
 
+source/picross_cell_filled.c: assets/picross-cell-filled.png
+	grit $< -gb -gB16 -gT FF00FF -ftc -o source/picross_cell_filled -s picross_cell_filled
+
+source/picross_cell_filled_solved.c: assets/picross-cell-filled-solved.png
+	grit $< -gb -gB16 -gT FF00FF -ftc -o source/picross_cell_filled_solved -s picross_cell_filled_solved
+
+source/picross_cell_cross.c: assets/picross-cell-cross.png
+	grit $< -gb -gB16 -gT FF00FF -ftc -o source/picross_cell_cross -s picross_cell_cross
+
+source/picross_cell_cross_error.c: assets/picross-cell-cross-error.png
+	grit $< -gb -gB16 -gT FF00FF -ftc -o source/picross_cell_cross_error -s picross_cell_cross_error
+
 clean:
-	@rm -rf $(BUILD) $(TARGET).elf $(TARGET).gba
+	@rm -rf $(BUILD) $(TARGET).elf $(TARGET).gba $(ASSET_SOURCES) \\
+	 source/picross_cell_filled.h source/picross_cell_filled_solved.h \\
+	 source/picross_cell_cross.h source/picross_cell_cross_error.h
 
 else
 

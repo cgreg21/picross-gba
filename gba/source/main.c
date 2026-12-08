@@ -374,6 +374,7 @@ int main(void) {
 
     while(1) {
         VBlankIntrWait();
+        scanKeys();
         uint16_t keys=keysDown();
         Screen previous_screen=screen;
 

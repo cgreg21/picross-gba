@@ -194,7 +194,9 @@ static void input_game(uint16_t keys) {
     save();
 }
 int main(void) {
-    picross_extract_clues(puzzle,GRID,row_counts,row_clues,col_counts,col_clues);
+    uint32_t puzzle_rows[GRID];
+    for(int row=0;row<GRID;row++)puzzle_rows[row]=puzzle[row];
+    picross_extract_clues(puzzle_rows,GRID,row_counts,row_clues,col_counts,col_clues);
     irqInit();irqEnable(IRQ_VBLANK);SetMode(MODE_3|BG2_ENABLE);load();
     while(1){
         VBlankIntrWait();uint16_t keys=keysDown();

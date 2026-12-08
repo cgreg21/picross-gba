@@ -7,11 +7,11 @@
 #define HEIGHT 160
 #define FRAMEBUFFER ((volatile uint16_t *)0x06000000)
 #define SAVE_MEMORY ((volatile uint8_t *)0x0E000000)
-#define SAVE_MAGIC 0x4B
-#define GRID 10
-#define CELL 9
-#define GRID_X 78
-#define GRID_Y 48
+#define SAVE_MAGIC 0x52
+#define MAX_GRID PICROSS_MAX_SIZE
+#define GRID_X 105
+#define GRID_Y 42
+#define BOARD_PIXELS 100
 #define RGB(r,g,b) ((uint16_t)(((r)>>3) | (((g)>>3)<<5) | (((b)>>3)<<10)))
 #define BG RGB(19,17,26)
 #define PANEL RGB(48,39,43)
@@ -28,10 +28,14 @@
 typedef enum { UNKNOWN, MARKED, EMPTY } Cell;
 typedef enum { TITLE, PLAY, PAUSE, WIN } Screen;
 
-static const uint16_t puzzle[GRID] = {
+static const uint16_t base_puzzle[10] = {
     0x0180,0x03C0,0x07E0,0x0FF0,0x1FF8,
     0x3FFC,0x7FFE,0x7FFE,0x3FFC,0x1FF8
 };
+static const uint8_t grid_sizes[] = {5, 10, 15, 20};
+static uint8_t size_index;
+static uint8_t grid_size = 10;
+static uint32_t puzzle[MAX_GRID];
 static const uint8_t font[36][5] = {
     {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},
     {5,5,7,1,1},{7,4,7,1,7},{7,4,7,5,7},{7,1,1,1,1},
@@ -44,7 +48,7 @@ static const uint8_t font[36][5] = {
     {5,5,5,5,7},{5,5,5,5,2},{5,5,7,7,5},{5,5,2,5,5},
     {5,5,2,2,2},{7,1,2,4,7}
 };
-static Cell board[GRID][GRID];
+static Cell board[MAX_GRID][MAX_GRID];
 static uint8_t row_counts[PICROSS_MAX_SIZE];
 static uint8_t col_counts[PICROSS_MAX_SIZE];
 static uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
@@ -87,47 +91,54 @@ static void number(int x,int y,int n,uint16_t color) {
 }
 static uint32_t player_row(int row) {
     uint32_t bits=0;
-    for(int col=0;col<GRID;col++)
-        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(GRID-1-col));
+    for(int col=0;col<grid_size;col++)
+        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(grid_size-1-col));
     return bits;
 }
 static uint32_t player_column(int col) {
     uint32_t bits=0;
-    for(int row=0;row<GRID;row++)
-        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(GRID-1-row));
+    for(int row=0;row<grid_size;row++)
+        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(grid_size-1-row));
     return bits;
 }
+static int cell_size(void) {
+    return BOARD_PIXELS / grid_size;
+}
 static void draw_clues(void) {
-    for(int row=0;row<GRID;row++){
-        int x=43;
+    int cell = cell_size();
+    for(int row=0;row<grid_size;row++){
+        int x=GRID_X-5-row_counts[row]*7;
+        int y=GRID_Y+row*cell+(cell-5)/2;
         for(int i=0;i<row_counts[row];i++){
-            number(x,GRID_Y+row*CELL+2,row_clues[row][i],TEXT);
+            number(x,y,row_clues[row][i],TEXT);
             x+=7;
         }
     }
-    for(int col=0;col<GRID;col++){
-        int y=GRID_Y-col_counts[col]*6-2;
-        for(int i=0;i<col_counts[col];i++)
-            number(GRID_X+col*CELL+2,y+i*6,col_clues[col][i],TEXT);
+    for(int col=0;col<grid_size;col++){
+        int y=GRID_Y-6;
+        int count=col_counts[col];
+        for(int i=0;i<count;i++)
+            number(GRID_X+col*cell+(cell-3)/2-count*4+i*4,y,col_clues[col][i],TEXT);
     }
 }
 static void draw_board(void) {
-    rect(GRID_X-2,GRID_Y-2,GRID*CELL+4,GRID*CELL+4,LINE);
-    rect(GRID_X,GRID_Y,GRID*CELL,GRID*CELL,STONE);
-    for(int row=0;row<GRID;row++)for(int col=0;col<GRID;col++){
-        int x=GRID_X+col*CELL+1,y=GRID_Y+row*CELL+1;
-        rect(x,y,CELL-2,CELL-2,PANEL);
+    int cell=cell_size();
+    rect(GRID_X-1,GRID_Y-1,BOARD_PIXELS+2,BOARD_PIXELS+2,LINE);
+    rect(GRID_X,GRID_Y,BOARD_PIXELS,BOARD_PIXELS,STONE);
+    for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
+        int x=GRID_X+col*cell+1,y=GRID_Y+row*cell+1;
+        rect(x,y,cell-1,cell-1,PANEL);
         if(board[row][col]==MARKED){
-            rect(x+1,y+1,CELL-4,CELL-4,FILLED);
-            rect(x+2,y+2,2,2,GOLD);
-        }else if(board[row][col]==EMPTY){
-            for(int k=1;k<CELL-2;k++){
-                rect(x+k,y+k,1,1,CROSSED);
-                rect(x+CELL-3-k,y+k,1,1,CROSSED);
-            }
+            rect(x,y,cell-1,cell-1,FILLED);
+            if(cell>=8)rect(x+2,y+2,2,2,GOLD);
+        }else if(board[row][col]==EMPTY && cell>=5){
+            rect(x+1,y+1,1,1,CROSSED);
+            rect(x+cell-3,y+cell-3,1,1,CROSSED);
+            rect(x+cell-3,y+1,1,1,CROSSED);
+            rect(x+1,y+cell-3,1,1,CROSSED);
         }
     }
-    frame(GRID_X+cx*CELL,GRID_Y+cy*CELL,CELL,CELL,CURSOR);
+    frame(GRID_X+cx*cell,GRID_Y+cy*cell,cell,cell,CURSOR);
 }
 static void draw_game(void) {
     clear(BG);rect(0,0,WIDTH,12,PANEL);
@@ -140,26 +151,33 @@ static void draw_title(void) {
     clear(BG);rect(18,19,204,121,PANEL);frame(18,19,204,121,LINE);
     text(69,37,"DWARF PICROSS",GOLD,2);
     text(65,63,"THE FORGE OF LOGIC",TEXT,1);
-    rect(48,84,144,1,LINE);text(62,101,"PRESS START",GREEN,1);
-    text(72,119,"A NEW ADVENTURE",MUTED,1);
+    rect(48,84,144,1,LINE);
+    text(62,96,"GRID SIZE",TEXT,1);
+    number(101,96,grid_size,GOLD);
+    text(62,114,"LEFT RIGHT SELECT",GREEN,1);
+    text(62,128,"START TO PLAY",MUTED,1);
 }
 static void draw_overlay(const char *heading,const char *hint) {
     draw_game();rect(43,58,154,46,PANEL);frame(43,58,154,46,GOLD);
     text(81,67,heading,GREEN,2);text(64,88,hint,TEXT,1);
 }
 static bool complete(void) {
-    for(int row=0;row<GRID;row++)
-        if(!picross_line_matches(player_row(row),GRID,row_clues[row],row_counts[row]))
+    for(int row=0;row<grid_size;row++)
+        if(!picross_line_matches(player_row(row),grid_size,row_clues[row],row_counts[row]))
             return false;
-    for(int col=0;col<GRID;col++)
-        if(!picross_line_matches(player_column(col),GRID,col_clues[col],col_counts[col]))
+    for(int col=0;col<grid_size;col++)
+        if(!picross_line_matches(player_column(col),grid_size,col_clues[col],col_counts[col]))
             return false;
     return true;
 }
 static void save(void) {
-    SAVE_MEMORY[0]=SAVE_MAGIC;SAVE_MEMORY[1]=(uint8_t)completed;SAVE_MEMORY[2]=(uint8_t)mistakes;
-    for(int row=0;row<GRID;row++)for(int col=0;col<GRID;col++){
-        int offset=3+row*3+col/4,shift=(col%4)*2;
+    SAVE_MEMORY[0]=SAVE_MAGIC;
+    SAVE_MEMORY[1]=(uint8_t)completed;
+    SAVE_MEMORY[2]=(uint8_t)mistakes;
+    SAVE_MEMORY[3]=grid_size;
+    for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
+        int index=row*grid_size+col;
+        int offset=4+index/4,shift=(index%4)*2;
         uint8_t value=SAVE_MEMORY[offset];
         SAVE_MEMORY[offset]=(uint8_t)((value&~(3u<<shift))|((uint8_t)board[row][col]<<shift));
     }
@@ -167,25 +185,45 @@ static void save(void) {
 }
 static void load(void) {
     if(SAVE_MEMORY[0]!=SAVE_MAGIC)return;
+    uint8_t stored_size=SAVE_MEMORY[3];
+    for(size_index=0;size_index<sizeof(grid_sizes);size_index++)
+        if(grid_sizes[size_index]==stored_size)break;
+    if(size_index>=sizeof(grid_sizes))return;
+    grid_size=stored_size;
     saved=true;completed=SAVE_MEMORY[1];mistakes=SAVE_MEMORY[2];
-    for(int row=0;row<GRID;row++)for(int col=0;col<GRID;col++){
-        int offset=3+row*3+col/4,shift=(col%4)*2;
+    for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
+        int index=row*grid_size+col;
+        int offset=4+index/4,shift=(index%4)*2;
         board[row][col]=(Cell)((SAVE_MEMORY[offset]>>shift)&3);
         if(board[row][col]>EMPTY)board[row][col]=UNKNOWN;
     }
 }
 static void reset_board(void) {
-    for(int row=0;row<GRID;row++)for(int col=0;col<GRID;col++)board[row][col]=UNKNOWN;
+    for(int row=0;row<grid_size;row++)
+        for(int col=0;col<grid_size;col++)board[row][col]=UNKNOWN;
     cx=cy=mistakes=0;save();
+}
+static void prepare_puzzle(void) {
+    for(int row=0;row<grid_size;row++){
+        uint32_t bits=0;
+        for(int col=0;col<grid_size;col++){
+            int source_row=row*10/grid_size;
+            int source_col=col*10/grid_size;
+            if(base_puzzle[source_row]&(1u<<(9-source_col)))
+                bits|=1u<<(grid_size-1-col);
+        }
+        puzzle[row]=bits;
+    }
+    picross_extract_clues(puzzle,grid_size,row_counts,row_clues,col_counts,col_clues);
 }
 static void next_puzzle(void) {
     completed++;reset_board();screen=PLAY;
 }
 static void input_game(uint16_t keys) {
-    if(keys&KEY_UP)cy=(cy+GRID-1)%GRID;
-    if(keys&KEY_DOWN)cy=(cy+1)%GRID;
-    if(keys&KEY_LEFT)cx=(cx+GRID-1)%GRID;
-    if(keys&KEY_RIGHT)cx=(cx+1)%GRID;
+    if(keys&KEY_UP)cy=(cy+grid_size-1)%grid_size;
+    if(keys&KEY_DOWN)cy=(cy+1)%grid_size;
+    if(keys&KEY_LEFT)cx=(cx+grid_size-1)%grid_size;
+    if(keys&KEY_RIGHT)cx=(cx+1)%grid_size;
     if(keys&KEY_A)board[cy][cx]=MARKED;
     if(keys&KEY_B)board[cy][cx]=EMPTY;
     if(keys&KEY_START)screen=PAUSE;
@@ -194,16 +232,25 @@ static void input_game(uint16_t keys) {
     save();
 }
 int main(void) {
-    uint32_t puzzle_rows[GRID];
-    for(int row=0;row<GRID;row++)puzzle_rows[row]=puzzle[row];
-    picross_extract_clues(puzzle_rows,GRID,row_counts,row_clues,col_counts,col_clues);
     irqInit();irqEnable(IRQ_VBLANK);SetMode(MODE_3|BG2_ENABLE);load();
+    prepare_puzzle();
     while(1){
         VBlankIntrWait();uint16_t keys=keysDown();
         switch(screen){
         case TITLE:
             draw_title();
-            if(keys&KEY_START){screen=PLAY;if(!saved)reset_board();}
+            if(keys&KEY_LEFT)size_index=(size_index+3)%4;
+            if(keys&KEY_RIGHT)size_index=(size_index+1)%4;
+            if(keys&(KEY_LEFT|KEY_RIGHT)){
+                grid_size=grid_sizes[size_index];
+                prepare_puzzle();
+            }
+            if(keys&KEY_START){
+                grid_size=grid_sizes[size_index];
+                prepare_puzzle();
+                reset_board();
+                screen=PLAY;
+            }
             break;
         case PLAY:input_game(keys);draw_game();break;
         case PAUSE:

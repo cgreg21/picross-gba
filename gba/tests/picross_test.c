@@ -128,7 +128,7 @@ static void test_exhaustive_line_solver(void) {
                             size, (unsigned long)target, (unsigned long)state,
                             (unsigned long)solution_count);
                     for (uint8_t i = 0; i < clue_count; i++) fprintf(stderr, "%u,", clues[i]);
-                    fputc('\\n', stderr);
+                    fputc('\n', stderr);
                 }
                 assert(solver_ok == (solution_count != 0));
                 if (solution_count == 0) continue;

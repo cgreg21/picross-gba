@@ -11,6 +11,7 @@ uint8_t picross_compute_clues(uint32_t filled, uint8_t size,
                               uint8_t clues[PICROSS_MAX_SIZE]) {
     uint8_t count = 0;
     uint8_t run = 0;
+    if (size == 0 || size > PICROSS_MAX_SIZE) return 0;
     for (uint8_t i = 0; i < size; i++) {
         if (filled & (1u << (size - 1u - i))) run++;
         else if (run > 0) { clues[count++] = run; run = 0; }
@@ -23,6 +24,8 @@ uint8_t picross_compute_clues(uint32_t filled, uint8_t size,
 bool picross_line_matches(uint32_t filled, uint8_t size,
                           const uint8_t *clues, uint8_t clue_count) {
     uint8_t expected[PICROSS_MAX_SIZE];
+    if (size == 0 || size > PICROSS_MAX_SIZE ||
+        clue_count == 0 || clue_count > size) return false;
     uint8_t count = picross_compute_clues(filled, size, expected);
     if (count != clue_count) return false;
     for (uint8_t i = 0; i < count; i++)
@@ -39,9 +42,13 @@ bool picross_solve_line(const int8_t *line, const uint8_t *raw_clues,
     uint8_t backward[PICROSS_MAX_SIZE + 1][PICROSS_MAX_SIZE + 1] = {{0}};
     uint8_t can_fill[PICROSS_MAX_SIZE] = {0};
     uint8_t can_empty[PICROSS_MAX_SIZE] = {0};
-    if (size == 0 || size > PICROSS_MAX_SIZE) return false;
+    if (size == 0 || size > PICROSS_MAX_SIZE || count == 0 || count > size)
+        return false;
     if (count == 1 && raw_clues[0] == 0) count = 0;
-    for (uint8_t i = 0; i < count; i++) clues[i] = raw_clues[i];
+    for (uint8_t i = 0; i < count; i++) {
+        if (raw_clues[i] == 0 || raw_clues[i] > size) return false;
+        clues[i] = raw_clues[i];
+    }
     for (uint8_t i = 0; i < size; i++) next_line[i] = line[i];
     *changed = false;
     if (count == 0) {
@@ -115,6 +122,7 @@ void picross_extract_clues(const uint32_t *rows, uint8_t size,
                            uint8_t col_counts[PICROSS_MAX_SIZE],
                            uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]) {
     uint32_t columns[PICROSS_MAX_SIZE] = {0};
+    if (size == 0 || size > PICROSS_MAX_SIZE) return;
     for (uint8_t row = 0; row < size; row++) {
         row_counts[row] = picross_compute_clues(rows[row], size, row_clues[row]);
         for (uint8_t col = 0; col < size; col++)

@@ -159,16 +159,18 @@ static void draw_clues(void) {
     for(int row=0;row<grid_size;row++){
         int x=GRID_X-5-row_counts[row]*7;
         int y=GRID_Y+row*cell+(cell-5)/2;
+        uint16_t color=row==cy?GOLD:TEXT;
         for(int i=0;i<row_counts[row];i++){
-            number(x,y,row_clues[row][i],TEXT);
+            number(x,y,row_clues[row][i],color);
             x+=7;
         }
     }
     for(int col=0;col<grid_size;col++){
         int count=col_counts[col];
         int y=GRID_Y-count*6-2;
+        uint16_t color=col==cx?GOLD:TEXT;
         for(int i=0;i<count;i++)
-            number(GRID_X+col*cell+(cell-3)/2,y+i*6,col_clues[col][i],TEXT);
+            number(GRID_X+col*cell+(cell-3)/2,y+i*6,col_clues[col][i],color);
     }
 }
 static void draw_board(void) {

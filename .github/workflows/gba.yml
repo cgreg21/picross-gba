@@ -34,7 +34,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m pip install --break-system-packages Pillow
+          apt-get update
+          apt-get install -y python3-pil
       - name: Build ROM
         shell: bash
         run: |

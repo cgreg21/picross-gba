@@ -5,7 +5,7 @@ Native Game Boy Advance version of Picross.
 ## Build
 
 Install devkitPro with the Game Boy Advance development tools (`gba-dev`), Python 3
-and Pillow, then:
+and Pillow (`python3-pil` on Debian/Ubuntu), then:
 
 ```sh
 cd gba

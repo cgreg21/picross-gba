@@ -311,15 +311,14 @@ void PicrossGame::input_game(uint16_t keys) {
         uint8_t before[MAX_GRID][MAX_GRID]={{0}};
         copy_board(before);
         Cell previous=board[cy][cx];
-        if(keys&KEY_A) {
-            if(previous==UNKNOWN) {
-                if(!picross::core::picross_solution_cell(puzzle[cy], grid_size, cx)) {
-                    board[cy][cx]=EMPTY;
-                    mistakes++;
-                    error_x=cx;error_y=cy;
-                } else board[cy][cx]=MARKED;
-            }
-        } else if(previous!=EMPTY) board[cy][cx]=EMPTY;
+        bool mistake = picross::core::picross_apply_cell_action(
+            (uint8_t *)&board[cy][cx], (keys & KEY_A) != 0,
+            picross::core::picross_solution_cell(puzzle[cy], grid_size, cx),
+            UNKNOWN, MARKED, EMPTY);
+        if(mistake) {
+            mistakes++;
+            error_x=cx;error_y=cy;
+        }
         if(board[cy][cx]!=previous) {
             push_snapshot(undo_history,&undo_count,before);
             redo_count=0;

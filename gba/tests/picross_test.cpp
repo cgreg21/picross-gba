@@ -4,6 +4,28 @@
 #include <stdio.h>
 
 
+static void test_apply_cell_action(void) {
+    uint8_t cell = 0;
+    assert(!picross::core::picross_apply_cell_action(&cell, true, true, 0, 1, 2));
+    assert(cell == 1);
+    assert(!picross::core::picross_apply_cell_action(&cell, true, false, 0, 1, 2));
+    assert(cell == 1);
+
+    cell = 0;
+    assert(picross::core::picross_apply_cell_action(&cell, true, false, 0, 1, 2));
+    assert(cell == 2);
+    assert(!picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2));
+    assert(cell == 2);
+
+    cell = 1;
+    assert(!picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2));
+    assert(cell == 2);
+    cell = 0;
+    assert(!picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2));
+    assert(cell == 2);
+    assert(!picross::core::picross_apply_cell_action(NULL, true, true, 0, 1, 2));
+}
+
 static void test_solution_cell(void) {
     const uint32_t row = 0x11u;
     assert(picross::core::picross_solution_cell(row, 5, 0));
@@ -400,6 +422,7 @@ static void test_generate_solvable_sizes(void) {
 
 int main(void) {
     test_solution_cell();
+    test_apply_cell_action();
     test_board_line_bits();
     test_board_complete();
     test_board_progress_percent();

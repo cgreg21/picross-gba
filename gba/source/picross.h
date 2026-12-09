@@ -36,6 +36,9 @@ uint32_t picross_board_column_bits(const uint8_t *cells, uint8_t size,
                                    uint8_t stride, uint8_t col, uint8_t marked_value);
 
 bool picross_solution_cell(uint32_t solution_row, uint8_t size, uint8_t col);
+bool picross_apply_cell_action(uint8_t *cell, bool fill_action, bool solution_filled,
+                               uint8_t unknown_value, uint8_t marked_value,
+                               uint8_t empty_value);
 
 uint8_t picross_board_progress_percent(const uint8_t *cells, uint8_t size,
                                             uint8_t stride, uint8_t unknown_value);

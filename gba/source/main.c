@@ -210,7 +210,7 @@ static void draw_asset(int x, int y, int width, int height,
     picross_butano_blit_scaled(x,y,width,height,pixels,96,96,RGB(255,0,255));
 }
 static void draw_banner(int x,int y) {
-    picross_butano_blit_scaled(x,y,144,54,dwarf_forge_bannerBitmap,144,54,RGB(255,0,255));
+    picross_butano_banner(x,y);
 }
 static void draw_board(void) {
     int cell=cell_size();

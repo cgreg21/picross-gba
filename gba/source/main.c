@@ -1,4 +1,3 @@
-#include <gba.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include "picross.h"
@@ -10,9 +9,6 @@
 #include "picross_cell_cross_error.h"
 #include "dwarf_ui_assets.h"
 
-#define WIDTH 240
-#define HEIGHT 160
-#define FRAMEBUFFER ((volatile uint16_t *)0x06000000)
 #define SAVE_MEMORY ((volatile uint8_t *)0x0E000000)
 #define SAVE_MAGIC 0x53
 #define MAX_GRID PICROSS_MAX_SIZE
@@ -116,13 +112,10 @@ static void redo_move(void) {
 }
 
 static void clear(uint16_t color) {
-    for (int i=0;i<WIDTH*HEIGHT;i++) FRAMEBUFFER[i]=color;
+    picross_butano_clear(color);
 }
 static void rect(int x,int y,int w,int h,uint16_t color) {
-    if(w<=0||h<=0)return;
-    for(int j=0;j<h;j++) for(int i=0;i<w;i++)
-        if(x+i>=0&&x+i<WIDTH&&y+j>=0&&y+j<HEIGHT)
-            FRAMEBUFFER[(y+j)*WIDTH+x+i]=color;
+    picross_butano_rect(x,y,w,h,color);
 }
 static void frame(int x,int y,int w,int h,uint16_t c) {
     rect(x,y,w,1,c); rect(x,y+h-1,w,1,c);
@@ -206,28 +199,16 @@ static void draw_nine_slice(int x,int y,int width,int height,
             uint16_t color=pixels[sy*96+sx];
             if(color!=RGB(255,0,255) &&
                x+dx>=0 && x+dx<WIDTH && y+dy>=0 && y+dy<HEIGHT)
-                FRAMEBUFFER[(y+dy)*WIDTH+x+dx]=color;
+                picross_butano_plot(x+dx,y+dy,color);
         }
     }
 }
 static void draw_asset(int x, int y, int width, int height,
                        const uint16_t *pixels) {
-    for(int dy=0;dy<height;dy++) {
-        int sy=dy*96/height;
-        for(int dx=0;dx<width;dx++) {
-            uint16_t color=pixels[sy*96+dx*96/width];
-            if(color!=RGB(255,0,255))
-                FRAMEBUFFER[(y+dy)*WIDTH+x+dx]=color;
-        }
-    }
+    picross_butano_blit_scaled(x,y,width,height,pixels,96,96,RGB(255,0,255));
 }
 static void draw_banner(int x,int y) {
-    for(int dy=0;dy<54;dy++)for(int dx=0;dx<144;dx++) {
-        uint16_t color=dwarf_forge_bannerBitmap[dy*144+dx];
-        if(color!=RGB(255,0,255) &&
-           x+dx>=0 && x+dx<WIDTH && y+dy>=0 && y+dy<HEIGHT)
-            FRAMEBUFFER[(y+dy)*WIDTH+x+dx]=color;
-    }
+    picross_butano_blit_scaled(x,y,144,54,dwarf_forge_bannerBitmap,144,54,RGB(255,0,255));
 }
 static void draw_board(void) {
     int cell=cell_size();
@@ -408,14 +389,12 @@ static void input_game(uint16_t keys) {
 int main(void) {
     bool redraw = true;
     picross_butano_init();
-    SetMode(MODE_3|BG2_ENABLE);
     load();
     prepare_puzzle();
 
     while(1) {
         picross_butano_update();
-        scanKeys();
-        uint16_t keys=keysDown();
+        uint16_t keys=picross_butano_keys_down();
         Screen previous_screen=screen;
 
         switch(screen) {

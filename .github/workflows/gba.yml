@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test-core:
@@ -54,10 +54,29 @@ jobs:
           test -s gba/source/dwarf_ui_assets.c
           test "$(grep -c '^const uint16_t dwarf_' gba/source/dwarf_ui_assets.c)" -eq 5
           grep -q 'dwarf_forge_bannerBitmap\[7776\]' gba/source/dwarf_ui_assets.h
+      - name: Copy ROM to dist
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp gba/picross-gba.gba dist/picross-gba.gba
+          test -s dist/picross-gba.gba
+      - name: Publish ROM in repository
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/picross-gba.gba
+          if ! git diff --cached --quiet; then
+            git commit -m "build: publish GBA ROM in dist"
+            git push origin HEAD:main
+          fi
       - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:
           name: picross-gba
-          path: gba/picross-gba.gba
+          path: dist/picross-gba.gba
           if-no-files-found: error
           retention-days: 30

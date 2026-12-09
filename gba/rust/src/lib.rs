@@ -23,7 +23,7 @@ pub fn line_matches(bits: u32, size: usize, clues: &[u8]) -> bool {
     if !valid(size) || clues.is_empty() || clues.len() > size { return false; }
     let mut actual = [0; MAX_SIZE];
     let count = compute_clues(bits, size, &mut actual);
-    count == clues.len() && actual[..count] == *clues
+    count == clues.len() && &actual[..count] == clues
 }
 
 fn clear(line: &[i8], start: usize, len: usize) -> bool {
@@ -222,7 +222,7 @@ pub fn generate_puzzle(size: usize, seed: u32, difficulty: u8, rows: &mut [u32; 
                  passes >= 2 && (16..=56).contains(&percent))
             }
             _ => ((100 - percent as i32) * 10 + passes.min(12) as i32 * 90,
-                 passes >= if size == 5 { 2 } else { 4 } && percent <= 32),
+                 passes >= (if size == 5 { 2 } else { 4 }) && percent <= 32),
         };
         if !found || score > best_score { best[..size].copy_from_slice(&rows[..size]); best_score = score; found = true; }
         if exact { return true; }

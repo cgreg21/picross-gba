@@ -84,6 +84,23 @@ void picross_mark_completed_lines(uint8_t *cells, uint8_t size, uint8_t stride,
                                   const uint8_t col_counts[PICROSS_MAX_SIZE],
                                   const uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]);
 
+struct HintResult {
+    uint8_t row;
+    uint8_t col;
+    uint8_t target;
+    bool is_correction;
+};
+
+bool picross_find_smart_hint(const uint8_t *cells, const uint32_t *solution_rows,
+                             uint8_t size, uint8_t stride,
+                             const uint8_t row_counts[PICROSS_MAX_SIZE],
+                             const uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                             const uint8_t col_counts[PICROSS_MAX_SIZE],
+                             const uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                             uint8_t unknown_value, uint8_t marked_value,
+                             uint8_t empty_value, uint8_t random_index,
+                             HintResult *hint);
+
 enum class Difficulty : uint8_t { easy, medium, hard };
 
 uint32_t picross_puzzle_seed(uint32_t completed, uint8_t size, Difficulty difficulty);

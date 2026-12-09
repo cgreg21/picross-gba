@@ -264,6 +264,7 @@ void picross_butano_blit_scaled(int x, int y, int width, int height,
 {
     if(!pixels || width <= 0 || height <= 0 || source_width <= 0 || source_height <= 0) return;
     bn::sp_direct_bitmap_bg_painter painter(*background);
+    bn::span<bn::color> page = painter.page();
     for(int dy = 0; dy < height; ++dy) {
         int py = y + dy;
         if(py < 0 || py >= 160) continue;
@@ -272,7 +273,7 @@ void picross_butano_blit_scaled(int x, int y, int width, int height,
             int px = x + dx;
             if(px < 0 || px >= 240) continue;
             uint16_t pixel = pixels[sy * source_width + dx * source_width / width];
-            if(pixel != transparent) painter.plot(px, py, bn::color(pixel));
+            if(pixel != transparent) page[py * 240 + px] = bn::color(pixel);
         }
     }
 }

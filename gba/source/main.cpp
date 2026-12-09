@@ -27,34 +27,34 @@
 #define CROSSED RGB(95,76,69)
 #define GREEN RGB(103,169,105)
 
-struct SaveData {
-    uint8_t bytes[5 + (PICROSS_MAX_SIZE * PICROSS_MAX_SIZE + 3) / 4];
-};
-static SaveData save_data;
-
 typedef uint8_t Cell;
 enum { UNKNOWN, MARKED, EMPTY };
 typedef enum { TITLE, PLAY, PAUSE, WIN } Screen;
 
-static const uint8_t grid_sizes[] = {5, 10, 15, 20};
-static uint8_t size_index = 1;
-static uint8_t grid_size = 10;
-static PicrossDifficulty difficulty = PICROSS_MEDIUM;
-static uint32_t puzzle[MAX_GRID];
-static Cell board[MAX_GRID][MAX_GRID];
-static uint8_t row_counts[PICROSS_MAX_SIZE];
-static uint8_t col_counts[PICROSS_MAX_SIZE];
-static uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
-static uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
-static Screen screen = TITLE;
-static int cx, cy, mistakes, completed;
-static bool saved;
-static int error_x = -1, error_y = -1;
-
 #define HISTORY_LIMIT 16
-static uint8_t undo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID];
-static uint8_t redo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID];
-static uint8_t undo_count, redo_count;
+
+struct GameState {
+    uint8_t save_bytes[5 + (PICROSS_MAX_SIZE * PICROSS_MAX_SIZE + 3) / 4];
+    uint8_t size_index = 1;
+    uint8_t grid_size = 10;
+    PicrossDifficulty difficulty = PICROSS_MEDIUM;
+    uint32_t puzzle[MAX_GRID] = {};
+    Cell board[MAX_GRID][MAX_GRID] = {};
+    uint8_t row_counts[PICROSS_MAX_SIZE] = {};
+    uint8_t col_counts[PICROSS_MAX_SIZE] = {};
+    uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {};
+    uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {};
+    Screen screen = TITLE;
+    int cx = 0, cy = 0, mistakes = 0, completed = 0;
+    bool saved = false;
+    int error_x = -1, error_y = -1;
+    uint8_t undo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID] = {};
+    uint8_t redo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID] = {};
+    uint8_t undo_count = 0, redo_count = 0;
+};
+
+static GameState game;
+static const uint8_t grid_sizes[] = {5, 10, 15, 20};
 
 static void save(void);
 static void copy_board(uint8_t target[MAX_GRID][MAX_GRID]) {
@@ -92,14 +92,14 @@ static void clear_history(void) {
     undo_count=redo_count=0;
 }
 static void undo_move(void) {
-    if(!undo_count)return;
-    push_history(redo_history,&redo_count);
+    if(!game.undo_count)return;
+    push_history(redo_history,&game.redo_count);
     restore_board(undo_history[--undo_count]);
     save();
 }
 static void redo_move(void) {
-    if(!redo_count)return;
-    push_history(undo_history,&undo_count);
+    if(!game.redo_count)return;
+    push_history(undo_history,&game.undo_count);
     restore_board(redo_history[--redo_count]);
     save();
 }
@@ -124,13 +124,13 @@ static void number(int x,int y,int value,uint16_t color) {
 static uint32_t player_row(int row) {
     uint32_t bits=0;
     for(int col=0;col<grid_size;col++)
-        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(grid_size-1-col));
+        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(game.grid_size-1-col));
     return bits;
 }
 static uint32_t player_column(int col) {
     uint32_t bits=0;
     for(int row=0;row<grid_size;row++)
-        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(grid_size-1-row));
+        if(board[row][col]==MARKED)bits|=(uint32_t)(1u<<(game.grid_size-1-row));
     return bits;
 }
 static int progress_percent(void) {
@@ -138,7 +138,7 @@ static int progress_percent(void) {
     for(int row=0;row<grid_size;row++)
         for(int col=0;col<grid_size;col++)
             if(board[row][col]!=UNKNOWN)resolved++;
-    return resolved*100/(grid_size*grid_size);
+    return resolved*100/(game.grid_size*game.grid_size);
 }
 static int cell_size(void) {
     return BOARD_PIXELS / grid_size;
@@ -150,7 +150,7 @@ static void draw_clues(void) {
         int y=GRID_Y+row*cell+(cell-5)/2;
         bool solved=picross_line_matches(player_row(row),grid_size,
                                          row_clues[row],row_counts[row]);
-        uint16_t color=row==cy?GOLD:(solved?GREEN:TEXT);
+        uint16_t color=row==game.cy?GOLD:(solved?GREEN:TEXT);
         for(int i=0;i<row_counts[row];i++){
             number(x,y,row_clues[row][i],color);
             x+=7;
@@ -161,7 +161,7 @@ static void draw_clues(void) {
         int y=GRID_Y-count*6-2;
         bool solved=picross_line_matches(player_column(col),grid_size,
                                          col_clues[col],col_counts[col]);
-        uint16_t color=col==cx?GOLD:(solved?GREEN:TEXT);
+        uint16_t color=col==game.cx?GOLD:(solved?GREEN:TEXT);
         for(int i=0;i<count;i++)
             number(GRID_X+col*cell+(cell-3)/2,y+i*6,col_clues[col][i],color);
     }
@@ -197,7 +197,7 @@ static void draw_game(void) {
     number(85,3,progress_percent(),GOLD);
     text(99,3,"%",GOLD,1);
     text(160,3,"FLOOR",TEXT,1);
-    number(190,3,completed+1,GOLD);
+    number(190,3,game.completed+1,GOLD);
 
     draw_panel(96,53,98,98,PANEL_STONE,23);
     draw_clues();
@@ -227,7 +227,7 @@ static void draw_title(void) {
     else text(101,116,"HARD",GREEN,1);
     draw_panel(58,128,124,18,PANEL_GOLD,6);
     text(68,134,"START TO FORGE",RGB(69,26,3),1);
-    if(saved)text(40,150,"A CONTINUE LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
+    if(game.saved)text(40,150,"A CONTINUE LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
     else text(48,150,"LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
 }
 static void draw_overlay(const char *heading,const char *hint) {
@@ -246,35 +246,35 @@ static bool complete(void) {
     return true;
 }
 static void save(void) {
-    save_data.bytes[0]=SAVE_MAGIC;
-    save_data.bytes[1]=(uint8_t)completed;
-    save_data.bytes[2]=(uint8_t)mistakes;
-    save_data.bytes[3]=grid_size;
-    save_data.bytes[4]=(uint8_t)difficulty;
+    game.save_bytes.bytes[0]=SAVE_MAGIC;
+    game.save_bytes.bytes[1]=(uint8_t)completed;
+    game.save_bytes.bytes[2]=(uint8_t)mistakes;
+    game.save_bytes.bytes[3]=grid_size;
+    game.save_bytes.bytes[4]=(uint8_t)difficulty;
     for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
-        int index=row*grid_size+col;
+        int index=row*game.grid_size+col;
         int offset=5+index/4,shift=(index%4)*2;
-        uint8_t value=save_data.bytes[offset];
-        save_data.bytes[offset]=(uint8_t)((value&~(3u<<shift))|((uint8_t)board[row][col]<<shift));
+        uint8_t value=game.save_bytes.bytes[offset];
+        game.save_bytes.bytes[offset]=(uint8_t)((value&~(3u<<shift))|((uint8_t)board[row][col]<<shift));
     }
     saved=true;
-    bn::sram::write(save_data);
+    bn::sram::write(game.save_bytes);
 }
 static void load(void) {
-    if(save_data.bytes[0]!=SAVE_MAGIC)return;
-    uint8_t stored_size=save_data.bytes[3];
-    uint8_t stored_difficulty=save_data.bytes[4];
+    if(game.save_bytes.bytes[0]!=SAVE_MAGIC)return;
+    uint8_t stored_size=game.save_bytes.bytes[3];
+    uint8_t stored_difficulty=game.save_bytes.bytes[4];
     if(stored_difficulty>PICROSS_HARD)return;
-    for(size_index=0;size_index<sizeof(grid_sizes);size_index++)
+    for(size_index=0;game.size_index<sizeof(grid_sizes);game.size_index++)
         if(grid_sizes[size_index]==stored_size)break;
-    if(size_index>=sizeof(grid_sizes))return;
+    if(game.size_index>=sizeof(grid_sizes))return;
     grid_size=stored_size;
     difficulty=(PicrossDifficulty)stored_difficulty;
-    saved=true;completed=save_data.bytes[1];mistakes=save_data.bytes[2];
+    saved=true;completed=game.save_bytes.bytes[1];mistakes=game.save_bytes.bytes[2];
     for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
-        int index=row*grid_size+col;
+        int index=row*game.grid_size+col;
         int offset=5+index/4,shift=(index%4)*2;
-        board[row][col]=(Cell)((save_data.bytes[offset]>>shift)&3);
+        board[row][col]=(Cell)((game.save_bytes.bytes[offset]>>shift)&3);
         if(board[row][col]>EMPTY)board[row][col]=UNKNOWN;
     }
 }
@@ -284,14 +284,14 @@ static void reset_board(void) {
     cx=cy=mistakes=0;save();
 }
 static void prepare_puzzle(void) {
-    uint32_t seed = 0x50494352u + (uint32_t)completed * 7919u + grid_size * 31u + (uint32_t)difficulty * 997u;
-    if(!picross_generate_puzzle(grid_size, seed, difficulty, puzzle)) return;
+    uint32_t seed = 0x50494352u + (uint32_t)game.completed * 7919u + game.grid_size * 31u + (uint32_t)game.difficulty * 997u;
+    if(!picross_generate_puzzle(grid_size, seed, difficulty, game.puzzle)) return;
     picross_extract_clues(puzzle, grid_size, row_counts, row_clues,
-                          col_counts, col_clues);
+                          col_counts, game.col_clues);
 }
 static void next_puzzle(void) {
     clear_history();
-    completed++;
+    game.completed++;
     prepare_puzzle();
     reset_board();
     screen=PLAY;
@@ -311,10 +311,10 @@ static void mark_completed_lines(void) {
     }
 }
 static void input_game(uint16_t keys) {
-    if(keys&KEY_UP){cy=(cy+grid_size-1)%grid_size;error_x=error_y=-1;}
-    if(keys&KEY_DOWN){cy=(cy+1)%grid_size;error_x=error_y=-1;}
-    if(keys&KEY_LEFT){cx=(cx+grid_size-1)%grid_size;error_x=error_y=-1;}
-    if(keys&KEY_RIGHT){cx=(cx+1)%grid_size;error_x=error_y=-1;}
+    if(keys&KEY_UP){cy=(game.cy+game.grid_size-1)%grid_size;error_x=error_y=-1;}
+    if(keys&KEY_DOWN){cy=(game.cy+1)%grid_size;error_x=error_y=-1;}
+    if(keys&KEY_LEFT){cx=(game.cx+game.grid_size-1)%grid_size;error_x=error_y=-1;}
+    if(keys&KEY_RIGHT){cx=(game.cx+1)%grid_size;error_x=error_y=-1;}
     if(keys&KEY_L)undo_move();
     if(keys&KEY_R)redo_move();
     if(keys&(KEY_A|KEY_B)) {
@@ -323,9 +323,9 @@ static void input_game(uint16_t keys) {
         Cell previous=board[cy][cx];
         if(keys&KEY_A) {
             if(previous==UNKNOWN) {
-                if(!(puzzle[cy]&(1u<<(grid_size-1-cx)))) {
+                if(!(puzzle[cy]&(1u<<(game.grid_size-1-game.cx)))) {
                     board[cy][cx]=EMPTY;
-                    mistakes++;
+                    game.mistakes++;
                     error_x=cx;error_y=cy;
                 } else board[cy][cx]=MARKED;
             }
@@ -344,7 +344,7 @@ static void input_game(uint16_t keys) {
 int main(void) {
     bool redraw = true;
     picross_butano_init();
-    bn::sram::read(save_data);
+    bn::sram::read(game.save_bytes);
     load();
     prepare_puzzle();
 
@@ -353,23 +353,23 @@ int main(void) {
         uint16_t keys=picross_butano_keys_down();
         Screen previous_screen=screen;
 
-        switch(screen) {
+        switch(game.screen) {
         case TITLE:
-            if(keys&KEY_LEFT)size_index=(size_index+3)%4;
-            if(keys&KEY_RIGHT)size_index=(size_index+1)%4;
+            if(keys&KEY_LEFT)size_index=(game.size_index+3)%4;
+            if(keys&KEY_RIGHT)size_index=(game.size_index+1)%4;
             if(keys&(KEY_LEFT|KEY_RIGHT)) {
                 grid_size=grid_sizes[size_index];
                 prepare_puzzle();
             }
             if(keys&KEY_UP) {
-                difficulty=(PicrossDifficulty)((difficulty+2)%3);
+                difficulty=(PicrossDifficulty)((game.difficulty+2)%3);
                 prepare_puzzle();
             }
             if(keys&KEY_DOWN) {
-                difficulty=(PicrossDifficulty)((difficulty+1)%3);
+                difficulty=(PicrossDifficulty)((game.difficulty+1)%3);
                 prepare_puzzle();
             }
-            if((keys&KEY_A)&&saved) {
+            if((keys&KEY_A)&&game.saved) {
                 clear_history();
                 load();
                 prepare_puzzle();
@@ -400,9 +400,9 @@ int main(void) {
             break;
         }
 
-        if(screen!=previous_screen)redraw=true;
+        if(game.screen!=previous_screen)redraw=true;
         if(redraw) {
-            switch(screen) {
+            switch(game.screen) {
             case TITLE: draw_title(); break;
             case PLAY:
                 if(previous_screen==TITLE)clear(BG);

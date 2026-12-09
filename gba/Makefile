@@ -50,7 +50,7 @@ ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.
 
 $(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp
 
-graphics/picross_banner.bmp graphics/picross_banner.json: assets/dwarf-forge-banner.png tools/generate_butano_graphics.py
+graphics/picross_banner.bmp: assets/dwarf-forge-banner.png tools/generate_butano_graphics.py
 	python3 tools/generate_butano_graphics.py
 
 source/picross_cell_filled.c: assets/picross-cell-filled.png

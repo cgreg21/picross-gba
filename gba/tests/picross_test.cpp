@@ -118,6 +118,17 @@ static void test_history(void) {
         &board[0][0], 2, PICROSS_MAX_SIZE));
 }
 
+static void test_move_cursor(void) {
+    using picross::core::picross_move_cursor;
+    assert(picross_move_cursor(0, 5, -1) == 4);
+    assert(picross_move_cursor(4, 5, 1) == 0);
+    assert(picross_move_cursor(2, 5, -1) == 1);
+    assert(picross_move_cursor(2, 5, 1) == 3);
+    assert(picross_move_cursor(0, 1, -1) == 0);
+    assert(picross_move_cursor(0, 0, 1) == 0);
+    assert(picross_move_cursor(5, 5, 1) == 0);
+}
+
 static void test_solution_cell(void) {
     const uint32_t row = 0x11u;
     assert(picross::core::picross_solution_cell(row, 5, 0));
@@ -537,6 +548,7 @@ int main(void) {
     test_history();
     test_history_clear();
     test_board_reset();
+    test_move_cursor();
     test_solution_cell();
     test_apply_cell_action();
     test_board_line_bits();

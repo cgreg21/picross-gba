@@ -35,6 +35,8 @@ uint32_t picross_board_row_bits(const uint8_t *cells, uint8_t size,
 uint32_t picross_board_column_bits(const uint8_t *cells, uint8_t size,
                                    uint8_t stride, uint8_t col, uint8_t marked_value);
 
+uint8_t picross_move_cursor(uint8_t position, uint8_t size, int8_t delta);
+
 bool picross_solution_cell(uint32_t solution_row, uint8_t size, uint8_t col);
 bool picross_history_push(uint8_t *history, uint8_t *count, uint8_t capacity,
                           const uint8_t *board, uint8_t size, uint8_t stride);

@@ -112,6 +112,14 @@ bool picross_save_decode(const uint8_t *data, uint16_t data_size,
     return true;
 }
 
+uint8_t picross_move_cursor(uint8_t position, uint8_t size, int8_t delta) {
+    if (size == 0 || size > PICROSS_MAX_SIZE || position >= size) return 0;
+    int next = (int)position + delta;
+    if (next < 0) next += size;
+    else if (next >= size) next -= size;
+    return (uint8_t)next;
+}
+
 bool picross_solution_cell(uint32_t solution_row, uint8_t size, uint8_t col) {
     if (size == 0 || size > PICROSS_MAX_SIZE || col >= size) return false;
     return (solution_row & (1u << (size - 1u - col))) != 0;

@@ -55,18 +55,22 @@ graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picr
 
 source/picross_cell_filled.cpp: assets/picross-cell-filled.png
 	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_filled -s picross_cell_filled
+	sed -i 's/^const unsigned short /extern const unsigned short /' source/picross_cell_filled.c
 	mv source/picross_cell_filled.c source/picross_cell_filled.cpp
 
 source/picross_cell_filled_solved.cpp: assets/picross-cell-filled-solved.png
 	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_filled_solved -s picross_cell_filled_solved
+	sed -i 's/^const unsigned short /extern const unsigned short /' source/picross_cell_filled_solved.c
 	mv source/picross_cell_filled_solved.c source/picross_cell_filled_solved.cpp
 
 source/picross_cell_cross.cpp: assets/picross-cell-cross.png
 	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_cross -s picross_cell_cross
+	sed -i 's/^const unsigned short /extern const unsigned short /' source/picross_cell_cross.c
 	mv source/picross_cell_cross.c source/picross_cell_cross.cpp
 
 source/picross_cell_cross_error.cpp: assets/picross-cell-cross-error.png
 	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_cross_error -s picross_cell_cross_error
+	sed -i 's/^const unsigned short /extern const unsigned short /' source/picross_cell_cross_error.c
 	mv source/picross_cell_cross_error.c source/picross_cell_cross_error.cpp
 
 include $(LIBBUTANOABS)/butano.mak

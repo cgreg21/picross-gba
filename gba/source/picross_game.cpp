@@ -76,7 +76,7 @@ void PicrossGame::draw_clues(void) {
         for(int col=0;col<grid_size;col++) line[col]=(uint8_t)board[row][col];
         bool solved=false;
         picross::core::picross_line_clue_status(line,grid_size,row_clues[row],row_counts[row],
-            MARKED,UNKNOWN,completed,&solved);
+            MARKED,UNKNOWN,EMPTY,completed,&solved);
         for(int i=0;i<row_counts[row];i++){
             uint16_t color=row==cy?GOLD:(completed[i]?GREEN:TEXT);
             number(x,y,row_clues[row][i],color);

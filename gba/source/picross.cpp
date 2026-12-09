@@ -115,7 +115,7 @@ bool picross_save_decode(const uint8_t *data, uint16_t data_size,
 bool picross_line_clue_status(const uint8_t *line, uint8_t size,
                                const uint8_t *clues, uint8_t clue_count,
                                uint8_t marked_value, uint8_t unknown_value,
-                               uint8_t *completed_clues, bool *line_complete) {
+                               uint8_t empty_value, uint8_t *completed_clues, bool *line_complete) {
     if (!line || !clues || !completed_clues || !line_complete ||
         size == 0 || size > PICROSS_MAX_SIZE || clue_count == 0 ||
         clue_count > PICROSS_MAX_SIZE) return false;
@@ -126,7 +126,7 @@ bool picross_line_clue_status(const uint8_t *line, uint8_t size,
     if (clue_count == 1 && clues[0] == 0) {
         bool all_crossed = true;
         for (uint8_t i = 0; i < size; i++)
-            if (line[i] != (uint8_t)(marked_value + 1)) all_crossed = false;
+            if (line[i] != empty_value) all_crossed = false;
         completed_clues[0] = all_crossed ? 1 : 0;
         *line_complete = all_crossed;
         return true;

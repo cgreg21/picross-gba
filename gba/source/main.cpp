@@ -36,7 +36,7 @@ typedef enum { TITLE, PLAY, PAUSE, WIN } Screen;
 static const uint8_t grid_sizes[] = {5, 10, 15, 20};
 static uint8_t size_index = 1;
 static uint8_t grid_size = 10;
-static PicrossDifficulty difficulty = PICROSS_MEDIUM;
+static picross::core::Difficulty difficulty = picross::core::Difficulty::medium;
 static uint32_t puzzle[MAX_GRID];
 static Cell board[MAX_GRID][MAX_GRID];
 static uint8_t row_counts[PICROSS_MAX_SIZE];
@@ -145,7 +145,7 @@ static void draw_clues(void) {
     for(int row=0;row<grid_size;row++){
         int x=GRID_X-5-row_counts[row]*7;
         int y=GRID_Y+row*cell+(cell-5)/2;
-        bool solved=picross_line_matches(player_row(row),grid_size,
+        bool solved=picross::core::picross_line_matches(player_row(row),grid_size,
                                          row_clues[row],row_counts[row]);
         uint16_t color=row==cy?GOLD:(solved?GREEN:TEXT);
         for(int i=0;i<row_counts[row];i++){
@@ -156,7 +156,7 @@ static void draw_clues(void) {
     for(int col=0;col<grid_size;col++){
         int count=col_counts[col];
         int y=GRID_Y-count*6-2;
-        bool solved=picross_line_matches(player_column(col),grid_size,
+        bool solved=picross::core::picross_line_matches(player_column(col),grid_size,
                                          col_clues[col],col_counts[col]);
         uint16_t color=col==cx?GOLD:(solved?GREEN:TEXT);
         for(int i=0;i<count;i++)
@@ -172,8 +172,8 @@ static void draw_banner(int x,int y) {
 static void draw_board(void) {
     bool row_solved[MAX_GRID], col_solved[MAX_GRID];
     for(int i=0;i<grid_size;i++) {
-        row_solved[i]=picross_line_matches(player_row(i),grid_size,row_clues[i],row_counts[i]);
-        col_solved[i]=picross_line_matches(player_column(i),grid_size,col_clues[i],col_counts[i]);
+        row_solved[i]=picross::core::picross_line_matches(player_row(i),grid_size,row_clues[i],row_counts[i]);
+        col_solved[i]=picross::core::picross_line_matches(player_column(i),grid_size,col_clues[i],col_counts[i]);
     }
     picross::platform::draw_board(GRID_X, GRID_Y, BOARD_PIXELS, grid_size, MAX_GRID, cx, cy,
                               (const uint8_t *)board, row_solved, col_solved,
@@ -219,7 +219,7 @@ static void draw_title(void) {
     number(101,101,grid_size,GOLD);
     text(35,116,"RANK",TEXT,1);
     draw_panel(97,111,75,17,PANEL_IRON,6);
-    if(difficulty==PICROSS_EASY)text(101,116,"EASY",GREEN,1);
+    if(difficulty==picross::core::Difficulty::easy)text(101,116,"EASY",GREEN,1);
     else if(difficulty==PICROSS_MEDIUM)text(101,116,"MEDIUM",GREEN,1);
     else text(101,116,"HARD",GREEN,1);
     draw_panel(58,128,124,18,PANEL_GOLD,6);
@@ -235,10 +235,10 @@ static void draw_overlay(const char *heading,const char *hint) {
 }
 static bool complete(void) {
     for(int row=0;row<grid_size;row++)
-        if(!picross_line_matches(player_row(row),grid_size,row_clues[row],row_counts[row]))
+        if(!picross::core::picross_line_matches(player_row(row),grid_size,row_clues[row],row_counts[row]))
             return false;
     for(int col=0;col<grid_size;col++)
-        if(!picross_line_matches(player_column(col),grid_size,col_clues[col],col_counts[col]))
+        if(!picross::core::picross_line_matches(player_column(col),grid_size,col_clues[col],col_counts[col]))
             return false;
     return true;
 }
@@ -261,7 +261,7 @@ static void load(void) {
     if(save_data.bytes[0]!=SAVE_MAGIC)return;
     uint8_t stored_size=save_data.bytes[3];
     uint8_t stored_difficulty=save_data.bytes[4];
-    if(stored_difficulty>PICROSS_HARD)return;
+    if(stored_difficulty>picross::core::Difficulty::hard)return;
     for(size_index=0;size_index<sizeof(grid_sizes);size_index++)
         if(grid_sizes[size_index]==stored_size)break;
     if(size_index>=sizeof(grid_sizes))return;
@@ -282,8 +282,8 @@ static void reset_board(void) {
 }
 static void prepare_puzzle(void) {
     uint32_t seed = 0x50494352u + (uint32_t)completed * 7919u + grid_size * 31u + (uint32_t)difficulty * 997u;
-    if(!picross_generate_puzzle(grid_size, seed, difficulty, puzzle)) return;
-    picross_extract_clues(puzzle, grid_size, row_counts, row_clues,
+    if(!picross::core::picross_generate_puzzle(grid_size, seed, difficulty, puzzle)) return;
+    picross::core::picross_extract_clues(puzzle, grid_size, row_counts, row_clues,
                           col_counts, col_clues);
 }
 static void next_puzzle(void) {
@@ -295,13 +295,13 @@ static void next_puzzle(void) {
 }
 static void mark_completed_lines(void) {
     for(int row=0;row<grid_size;row++) {
-        if(!picross_line_matches(player_row(row),grid_size,
+        if(!picross::core::picross_line_matches(player_row(row),grid_size,
                                  row_clues[row],row_counts[row])) continue;
         for(int col=0;col<grid_size;col++)
             if(board[row][col]==UNKNOWN)board[row][col]=EMPTY;
     }
     for(int col=0;col<grid_size;col++) {
-        if(!picross_line_matches(player_column(col),grid_size,
+        if(!picross::core::picross_line_matches(player_column(col),grid_size,
                                  col_clues[col],col_counts[col])) continue;
         for(int row=0;row<grid_size;row++)
             if(board[row][col]==UNKNOWN)board[row][col]=EMPTY;

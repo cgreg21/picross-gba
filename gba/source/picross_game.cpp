@@ -193,13 +193,9 @@ void PicrossGame::draw_overlay(const char *heading,const char *hint) {
     text(81,67,heading,GREEN,2);text(64,88,hint,TEXT,1);
 }
 bool PicrossGame::complete(void) {
-    for(int row=0;row<grid_size;row++)
-        if(!picross::core::picross_line_matches(picross::core::picross_board_row_bits((const uint8_t *)board, grid_size, MAX_GRID, row, MARKED),grid_size,row_clues[row],row_counts[row]))
-            return false;
-    for(int col=0;col<grid_size;col++)
-        if(!picross::core::picross_line_matches(picross::core::picross_board_column_bits((const uint8_t *)board, grid_size, MAX_GRID, col, MARKED),grid_size,col_clues[col],col_counts[col]))
-            return false;
-    return true;
+    return picross::core::picross_board_complete(
+        (const uint8_t *)board, grid_size, MAX_GRID, MARKED,
+        row_counts, row_clues, col_counts, col_clues);
 }
 void PicrossGame::save(void) {
     save_data.bytes[0]=SAVE_MAGIC;

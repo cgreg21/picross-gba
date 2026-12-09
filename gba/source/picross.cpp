@@ -26,6 +26,26 @@ uint32_t picross_board_column_bits(const uint8_t *cells, uint8_t size,
 }
 
 
+bool picross_board_complete(const uint8_t *cells, uint8_t size, uint8_t stride,
+                           uint8_t marked_value,
+                           const uint8_t row_counts[PICROSS_MAX_SIZE],
+                           const uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                           const uint8_t col_counts[PICROSS_MAX_SIZE],
+                           const uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]) {
+    if (!cells || !row_counts || !row_clues || !col_counts || !col_clues ||
+        size == 0 || size > PICROSS_MAX_SIZE || stride < size) return false;
+
+    for (uint8_t row = 0; row < size; row++) {
+        uint32_t bits = picross_board_row_bits(cells, size, stride, row, marked_value);
+        if (!picross_line_matches(bits, size, row_clues[row], row_counts[row])) return false;
+    }
+    for (uint8_t col = 0; col < size; col++) {
+        uint32_t bits = picross_board_column_bits(cells, size, stride, col, marked_value);
+        if (!picross_line_matches(bits, size, col_clues[col], col_counts[col])) return false;
+    }
+    return true;
+}
+
 void picross_mark_completed_lines(uint8_t *cells, uint8_t size, uint8_t stride,
                                   uint8_t unknown_value, uint8_t marked_value,
                                   uint8_t empty_value,

@@ -74,7 +74,6 @@ void hide_banner()
     hide_panel(bronze_panel);
     hide_panel(iron_panel);
     hide_panel(gold_panel);
-    if(cursor_sprite) cursor_sprite->set_visible(false);
 }
 
 void draw_text(int x, int y, const char* value, uint16_t color)
@@ -156,6 +155,7 @@ void picross_butano_hide_panels(void)
     hide_panel(bronze_panel);
     hide_panel(iron_panel);
     hide_panel(gold_panel);
+    if(cursor_sprite) cursor_sprite->set_visible(false);
 }
 
 void picross_butano_panel(int x, int y, int width, int height, int type, int border)

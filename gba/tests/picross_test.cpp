@@ -124,7 +124,7 @@ static void test_line_clue_status(void) {
     bool line_complete = false;
     const uint8_t front[] = {1, 1, 2, 0, 0};
     assert(picross::core::picross_line_clue_status(front, 5, clues, 2, 1, 0,
-        EMPTY, completed, &line_complete));
+        2, completed, &line_complete));
     assert(completed[0] == 1 && completed[1] == 0 && !line_complete);
 
     const uint8_t back[] = {0, 0, 2, 1, 1};

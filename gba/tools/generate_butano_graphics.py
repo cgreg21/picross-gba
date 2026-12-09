@@ -62,18 +62,6 @@ def main():
         part = banner.crop((index * 48, 0, (index + 1) * 48, BANNER[1]))
         sheet.paste(part, (index * FRAME + 8, 5))
 
-    rgb = Image.new("RGB", sheet.size, (255, 0, 255))
-    rgb.paste(sheet, mask=sheet.getchannel("A"))
-    quantized = rgb.quantize(colors=255, method=Image.Quantize.FASTOCTREE)
-
-    indexed = Image.new("P", sheet.size)
-    palette = [255, 0, 255] + quantized.getpalette()[:765]
-    indexed.putpalette(palette)
-    indexed.putdata([
-        0 if alpha < 128 else value + 1
-        for value, alpha in zip(quantized.getdata(), sheet.getchannel("A").getdata())
-    ])
-
     GRAPHICS.mkdir(parents=True, exist_ok=True)
     save_sprite("picross_banner", sheet, FRAME, FRAME)
     generate_panels()

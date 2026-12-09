@@ -52,6 +52,8 @@ void init(void)
 {
     bn::core::init();
     background = bn::sp_direct_bitmap_bg_ptr::create();
+    background->set_priority(0);
+    background->set_visible(true);
     bn::sp_direct_bitmap_bg_painter painter(*background);
     painter.fill(bn::color(0));
 }

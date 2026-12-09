@@ -4,11 +4,15 @@
 #include <stdint.h>
 #include "picross.h"
 
-struct PicrossSaveData {
+namespace picross::save {
+
+struct Data {
     uint8_t bytes[5 + (PICROSS_MAX_SIZE * PICROSS_MAX_SIZE + 3) / 4];
 };
 
-void picross_save_read(PicrossSaveData& data);
-void picross_save_write(const PicrossSaveData& data);
+void read(Data& data);
+void write(const Data& data);
+
+} // namespace picross::save
 
 #endif

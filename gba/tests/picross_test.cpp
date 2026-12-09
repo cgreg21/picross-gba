@@ -583,13 +583,13 @@ static void test_smart_hint(void) {
     assert(picross::core::picross_find_smart_hint(&board[0][0], solution, 3,
         PICROSS_MAX_SIZE, row_counts, row_clues, col_counts, col_clues,
         0, 1, 2, 0, &hint));
-    assert(hint.row == 0 && hint.col == 1 && hint.target == 1 && !hint.is_correction);
+    assert(hint.row == 0 && hint.col == 0 && hint.target == 1 && !hint.is_correction);
 
-    board[0][0] = 1;
+    board[0][1] = 1;
     assert(picross::core::picross_find_smart_hint(&board[0][0], solution, 3,
         PICROSS_MAX_SIZE, row_counts, row_clues, col_counts, col_clues,
         0, 1, 2, 0, &hint));
-    assert(hint.row == 0 && hint.col == 0 && hint.target == 2 && hint.is_correction);
+    assert(hint.row == 0 && hint.col == 1 && hint.target == 2 && hint.is_correction);
 
     assert(!picross::core::picross_find_smart_hint(NULL, solution, 3,
         PICROSS_MAX_SIZE, row_counts, row_clues, col_counts, col_clues,

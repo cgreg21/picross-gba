@@ -221,7 +221,7 @@ void PicrossGame::draw_campaign(void) {
     text(130, 66, "BEST FLOOR", MUTED, 1);
     number(196, 66, campaign_profile.best_floor, GREEN);
     text(32, 88, "CHOOSE YOUR CLAN", TEXT, 1);
-    const char *classes[3] = {"PROSPECTOR", "WARDEN", "RUN E CASTER"};
+    const char *classes[3] = {"PROSPECTOR", "WARDEN", "RUNECASTER"};
     const char *bonuses[3] = {"GOLD +20%", "+1 HEART", "FREE HINT"};
     for(int i = 0; i < 3; ++i) {
         int x = 25 + i * 64;
@@ -362,6 +362,7 @@ void PicrossGame::input_game(uint16_t keys) {
 void PicrossGame::run() {
     bool redraw = true;
     picross::butano::init();
+    picross::core::picross_campaign_profile_reset(&campaign_profile);
     picross::save::read(save_data);
     load();
     prepare_puzzle();
@@ -443,10 +444,10 @@ void PicrossGame::run() {
                 redraw = true;
             }
             if(keys&KEY_A) {
-                if(campaign_active && campaign_run.between_floors) {
-                    start_campaign_floor();
-                } else if(!campaign_active && picross::core::picross_campaign_start(
-                    &campaign_profile, &campaign_run)) {
+                if(campaign_active) {
+                    if(campaign_run.between_floors) start_campaign_floor();
+                    else screen = SCREEN_PLAY;
+                } else if(picross::core::picross_campaign_start(&campaign_profile, &campaign_run)) {
                     campaign_active = true;
                     start_campaign_floor();
                 }

@@ -4,6 +4,17 @@
 #include <stdio.h>
 
 
+static void test_solution_cell(void) {
+    const uint32_t row = 0x11u;
+    assert(picross::core::picross_solution_cell(row, 5, 0));
+    assert(!picross::core::picross_solution_cell(row, 5, 1));
+    assert(!picross::core::picross_solution_cell(row, 5, 3));
+    assert(picross::core::picross_solution_cell(row, 5, 4));
+    assert(!picross::core::picross_solution_cell(row, 0, 0));
+    assert(!picross::core::picross_solution_cell(row, 5, 5));
+    assert(!picross::core::picross_solution_cell(row, 21, 0));
+}
+
 static void test_board_line_bits(void) {
     uint8_t board[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
     board[1][0] = 1;
@@ -388,6 +399,7 @@ static void test_generate_solvable_sizes(void) {
 }
 
 int main(void) {
+    test_solution_cell();
     test_board_line_bits();
     test_board_complete();
     test_board_progress_percent();

@@ -2,6 +2,11 @@
 
 namespace picross::core {
 
+bool picross_solution_cell(uint32_t solution_row, uint8_t size, uint8_t col) {
+    if (size == 0 || size > PICROSS_MAX_SIZE || col >= size) return false;
+    return (solution_row & (1u << (size - 1u - col))) != 0;
+}
+
 
 uint32_t picross_board_row_bits(const uint8_t *cells, uint8_t size,
                                 uint8_t stride, uint8_t row, uint8_t marked_value) {

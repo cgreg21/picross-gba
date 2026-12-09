@@ -265,7 +265,7 @@ void PicrossGame::input_game(uint16_t keys) {
         Cell previous=board[cy][cx];
         if(keys&KEY_A) {
             if(previous==UNKNOWN) {
-                if(!(puzzle[cy]&(1u<<(grid_size-1-cx)))) {
+                if(!picross::core::picross_solution_cell(puzzle[cy], grid_size, cx)) {
                     board[cy][cx]=EMPTY;
                     mistakes++;
                     error_x=cx;error_y=cy;

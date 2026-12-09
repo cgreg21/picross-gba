@@ -261,7 +261,7 @@ static void load(void) {
     if(save_data.bytes[0]!=SAVE_MAGIC)return;
     uint8_t stored_size=save_data.bytes[3];
     uint8_t stored_difficulty=save_data.bytes[4];
-    if(stored_difficulty>picross::core::Difficulty::hard)return;
+    if(stored_difficulty>static_cast<uint8_t>(picross::core::Difficulty::hard))return;
     for(size_index=0;size_index<sizeof(grid_sizes);size_index++)
         if(grid_sizes[size_index]==stored_size)break;
     if(size_index>=sizeof(grid_sizes))return;

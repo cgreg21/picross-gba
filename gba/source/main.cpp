@@ -208,7 +208,7 @@ static void draw_game(void) {
     number(204,149,mistakes,GOLD);
 }
 static void draw_title(void) {
-    text_begin();
+    picross::platform::text_begin();
     clear(BG);
     draw_panel(18,18,204,126,PANEL_STONE,23);
     text(69,25,"DWARF PICROSS",GOLD,2);

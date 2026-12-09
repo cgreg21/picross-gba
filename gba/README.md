@@ -12,7 +12,7 @@ cd gba
 make
 ```
 
-The ROM is generated at `gba/picross-gba.gba`. Run it in a GBA emulator or on compatible flash-cartridge hardware.
+The ROM is generated at `gba/picross-gba.gba` and published in the repository as `dist/picross-gba.gba` after a successful build. Run it in a GBA emulator or on compatible flash-cartridge hardware.
 
 ## Controls
 

@@ -28,7 +28,7 @@ def save_sprite(name, sheet, width, height):
         for value, alpha in zip(quantized.getdata(), sheet.getchannel("A").getdata())
     ])
     indexed.save(GRAPHICS / (name + ".bmp"))
-    metadata = '{{\n    "type": "sprite",\n    "width": ' + str(width) + ',\n    "height": ' + str(height) + ',\n    "bpp_mode": "bpp_8"\n}}\n'
+    metadata = '{\n    "type": "sprite",\n    "width": ' + str(width) + ',\n    "height": ' + str(height) + ',\n    "bpp_mode": "bpp_8"\n}\n'
     (GRAPHICS / (name + ".json")).write_text(metadata)
 
 

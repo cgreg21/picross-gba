@@ -46,13 +46,17 @@ OFILES += picross_banner_bn_gfx.o picross_panel_stone_bn_gfx.o picross_panel_bro
 endif
 
 ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.c \
-                 source/picross_cell_cross.c source/picross_cell_cross_error.c \
-                 source/dwarf_ui_assets.c
+                 source/picross_cell_cross.c source/picross_cell_cross_error.c
 
 $(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp
 
-graphics/picross_banner.bmp: assets/dwarf-forge-banner.png tools/generate_butano_graphics.py
+graphics/picross_banner.bmp: assets/dwarf-forge-banner.png assets/dwarf-stone-panel.png \
+                                assets/dwarf-bronze-active.png assets/dwarf-iron-button.png \
+                                assets/dwarf-gold-button.png tools/generate_butano_graphics.py
 	python3 tools/generate_butano_graphics.py
+
+graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp: graphics/picross_banner.bmp
+	@test -f $@
 
 source/picross_cell_filled.c: assets/picross-cell-filled.png
 	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_filled -s picross_cell_filled
@@ -65,11 +69,6 @@ source/picross_cell_cross.c: assets/picross-cell-cross.png
 
 source/picross_cell_cross_error.c: assets/picross-cell-cross-error.png
 	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_cross_error -s picross_cell_cross_error
-
-source/dwarf_ui_assets.c: assets/dwarf-stone-panel.png assets/dwarf-bronze-active.png \
-                          assets/dwarf-iron-button.png assets/dwarf-gold-button.png \
-                          assets/dwarf-forge-banner.png tools/generate_ui_assets.py
-	python3 tools/generate_ui_assets.py
 
 include $(LIBBUTANOABS)/butano.mak
 

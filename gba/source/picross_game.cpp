@@ -102,10 +102,10 @@ static void redo_move(void) {
 }
 
 static void clear(uint16_t color) {
-    picross::platform::clear(color);
+    picross::butano::clear(color);
 }
 static void rect(int x,int y,int w,int h,uint16_t color) {
-    picross::platform::rect(x,y,w,h,color);
+    picross::butano::rect(x,y,w,h,color);
 }
 static void frame(int x,int y,int w,int h,uint16_t c) {
     rect(x,y,w,1,c); rect(x,y+h-1,w,1,c);
@@ -113,10 +113,10 @@ static void frame(int x,int y,int w,int h,uint16_t c) {
 }
 static void text(int x,int y,const char *value,uint16_t color,int scale) {
     (void)scale;
-    picross::platform::text(x,y,value,color);
+    picross::butano::text(x,y,value,color);
 }
 static void number(int x,int y,int value,uint16_t color) {
-    picross::platform::number(x,y,value,color);
+    picross::butano::number(x,y,value,color);
 }
 static uint32_t player_row(int row) {
     uint32_t bits=0;
@@ -164,10 +164,10 @@ static void draw_clues(void) {
     }
 }
 static void draw_panel(int x, int y, int width, int height, int type, int border) {
-    picross::platform::panel(x, y, width, height, type, border);
+    picross::butano::panel(x, y, width, height, type, border);
 }
 static void draw_banner(int x,int y) {
-    picross::platform::banner(x,y);
+    picross::butano::banner(x,y);
 }
 static void draw_board(void) {
     bool row_solved[MAX_GRID], col_solved[MAX_GRID];
@@ -175,7 +175,7 @@ static void draw_board(void) {
         row_solved[i]=picross::core::picross_line_matches(player_row(i),grid_size,row_clues[i],row_counts[i]);
         col_solved[i]=picross::core::picross_line_matches(player_column(i),grid_size,col_clues[i],col_counts[i]);
     }
-    picross::platform::draw_board(GRID_X, GRID_Y, BOARD_PIXELS, grid_size, MAX_GRID, cx, cy,
+    picross::butano::draw_board(GRID_X, GRID_Y, BOARD_PIXELS, grid_size, MAX_GRID, cx, cy,
                               (const uint8_t *)board, row_solved, col_solved,
                               error_x, error_y, picross_cell_filledBitmap,
                               picross_cell_filled_solvedBitmap, picross_cell_crossBitmap,
@@ -183,8 +183,8 @@ static void draw_board(void) {
                               RGB(255,0,255));
 }
 static void draw_game(void) {
-    picross::platform::text_begin();
-    picross::platform::hide_panels();
+    picross::butano::text_begin();
+    picross::butano::hide_panels();
     /* Remove a possible pause/victory panel without clearing the whole frame. */
     rect(43,58,154,46,BG);
     rect(0,0,WIDTH,12,PANEL);
@@ -208,7 +208,7 @@ static void draw_game(void) {
     number(204,149,mistakes,GOLD);
 }
 static void draw_title(void) {
-    picross::platform::text_begin();
+    picross::butano::text_begin();
     clear(BG);
     draw_panel(18,18,204,126,PANEL_STONE,23);
     text(69,25,"DWARF PICROSS",GOLD,2);
@@ -340,14 +340,14 @@ static void input_game(uint16_t keys) {
 }
 void picross_game_run(void) {
     bool redraw = true;
-    picross::platform::init();
+    picross::butano::init();
     picross::save::read(save_data);
     load();
     prepare_puzzle();
 
     while(1) {
-        picross::platform::update();
-        uint16_t keys=picross::platform::keys_down();
+        picross::butano::update();
+        uint16_t keys=picross::butano::keys_down();
         Screen previous_screen=screen;
 
         switch(screen) {

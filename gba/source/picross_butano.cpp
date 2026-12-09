@@ -91,7 +91,7 @@ void draw_text(int x, int y, const char* value, uint16_t color)
 }
 }
 
-namespace picross::platform {
+namespace picross::butano {
 
 void init(void)
 {
@@ -320,4 +320,4 @@ void blit_scaled(int x, int y, int width, int height,
     }
 }
 
-} // namespace picross::platform
+} // namespace picross::butano

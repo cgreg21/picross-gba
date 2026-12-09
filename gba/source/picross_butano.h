@@ -14,7 +14,7 @@ enum {
     KEY_UP = 0x0040, KEY_DOWN = 0x0080, KEY_R = 0x0100, KEY_L = 0x0200
 };
 
-namespace picross::platform {
+namespace picross::butano {
 
 void init(void);
 void update(void);
@@ -40,6 +40,6 @@ void blit_scaled(int x, int y, int width, int height,
                                 const uint16_t *pixels, int source_width,
                                 int source_height, uint16_t transparent);
 
-} // namespace picross::platform
+} // namespace picross::butano
 
 #endif

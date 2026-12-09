@@ -81,6 +81,9 @@ export OFILES_SOURCES OFILES
 endif
 
 ifeq ($(BUILD),$(notdir $(CURDIR)))
+OFILES_SOURCES += picross_banner_bn_gfx.o
+OFILES += picross_banner_bn_gfx.o
+
 $(RUST_LIB): $(RUST_DIR)/Cargo.toml $(RUST_DIR)/src/lib.rs
 	cd $(RUST_DIR) && cargo +nightly build -Z build-std=core --target $(RUST_TARGET) --release
 

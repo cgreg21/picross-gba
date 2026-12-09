@@ -57,8 +57,8 @@ void show_panel(bn::optional<bn::sprite_ptr>* sprites, const bn::sprite_item& it
             if(! sprites[index]) sprites[index] = item.create_sprite(0, 0, index);
             sprites[index]->set_position(bn::fixed(positions_x[col] - 120),
                                          bn::fixed(positions_y[row] - 80));
-            sprites[index]->set_scale(bn::fixed(sizes_x[col]) / 32,
-                                      bn::fixed(sizes_y[row]) / 32);
+            sprites[index]->set_scale(bn::fixed(sizes_x[col]) / 16,
+                                      bn::fixed(sizes_y[row]) / 16);
             sprites[index]->set_visible(true);
         }
     }

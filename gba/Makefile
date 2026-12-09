@@ -31,9 +31,10 @@ STACKTRACE :=
 USERBUILD :=
 EXTTOOL :=
 
-RUST_TARGET := thumbv4t-none-eabi
-RUST_DIR := $(CURDIR)/rust
-RUST_LIB := $(RUST_DIR)/target/$(RUST_TARGET)/release/libpicross_core.a
+RUST_TARGET ?= thumbv4t-none-eabi
+RUST_DIR ?= $(CURDIR)/rust
+RUST_LIB ?= $(RUST_DIR)/target/$(RUST_TARGET)/release/libpicross_core.a
+export RUST_DIR RUST_LIB RUST_TARGET
 
 ifndef LIBBUTANOABS
 export LIBBUTANOABS := $(realpath $(LIBBUTANO))

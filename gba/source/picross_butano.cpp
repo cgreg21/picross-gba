@@ -4,6 +4,7 @@
 #include "bn_sp_direct_bitmap_bg_ptr.h"
 #include "bn_sp_direct_bitmap_bg_painter.h"
 #include "bn_sprite_items_picross_banner.h"
+#include "bn_sprite_ptr.h"
 #include "picross_butano.h"
 
 namespace {

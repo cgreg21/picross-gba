@@ -110,6 +110,46 @@ void picross_butano_text(int x, int y, const char* value, uint16_t color)
     draw_text(x, y, value, color);
 }
 
+void picross_butano_number(int x, int y, int value, uint16_t color)
+{
+    static constexpr uint8_t digits[10][5] = {
+        {7, 5, 5, 5, 7}, {2, 6, 2, 2, 7}, {7, 1, 7, 4, 7},
+        {7, 1, 7, 1, 7}, {5, 5, 7, 1, 1}, {7, 4, 7, 1, 7},
+        {7, 4, 7, 5, 7}, {7, 1, 1, 1, 1}, {7, 5, 7, 5, 7},
+        {7, 5, 7, 1, 7}
+    };
+    if(value < 0) return;
+
+    int reversed[8];
+    int count = 0;
+    do
+    {
+        reversed[count++] = value % 10;
+        value /= 10;
+    } while(value > 0 && count < 8);
+
+    bn::sp_direct_bitmap_bg_painter painter(*background);
+    bn::span<bn::color> page = painter.page();
+    for(int index = count - 1; index >= 0; --index)
+    {
+        const uint8_t* glyph = digits[reversed[index]];
+        for(int row = 0; row < 5; ++row)
+        {
+            int py = y + row;
+            if(py < 0 || py >= 160) continue;
+            for(int col = 0; col < 3; ++col)
+            {
+                int px = x + col;
+                if(px >= 0 && px < 240 && (glyph[row] & (1u << (2 - col))))
+                {
+                    page[py * 240 + px] = bn::color(color);
+                }
+            }
+        }
+        x += 4;
+    }
+}
+
 void picross_butano_update(void)
 {
     bn::core::update();

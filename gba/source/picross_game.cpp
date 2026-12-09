@@ -253,18 +253,9 @@ void PicrossGame::next_puzzle(void) {
     screen=PLAY;
 }
 void PicrossGame::mark_completed_lines(void) {
-    for(int row=0;row<grid_size;row++) {
-        if(!picross::core::picross_line_matches(picross::core::picross_board_row_bits((const uint8_t *)board, grid_size, MAX_GRID, row, MARKED),grid_size,
-                                 row_clues[row],row_counts[row])) continue;
-        for(int col=0;col<grid_size;col++)
-            if(board[row][col]==UNKNOWN)board[row][col]=EMPTY;
-    }
-    for(int col=0;col<grid_size;col++) {
-        if(!picross::core::picross_line_matches(picross::core::picross_board_column_bits((const uint8_t *)board, grid_size, MAX_GRID, col, MARKED),grid_size,
-                                 col_clues[col],col_counts[col])) continue;
-        for(int row=0;row<grid_size;row++)
-            if(board[row][col]==UNKNOWN)board[row][col]=EMPTY;
-    }
+    picross::core::picross_mark_completed_lines(
+        (uint8_t *)board, grid_size, MAX_GRID, UNKNOWN, MARKED, EMPTY,
+        row_counts, row_clues, col_counts, col_clues);
 }
 void PicrossGame::input_game(uint16_t keys) {
     if(keys&KEY_UP){cy=(cy+grid_size-1)%grid_size;error_x=error_y=-1;}

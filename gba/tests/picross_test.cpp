@@ -17,6 +17,34 @@ static void test_board_line_bits(void) {
     assert(picross::core::picross_board_column_bits(&board[0][0], 5, 4, 0, 1) == 0);
 }
 
+
+static void test_mark_completed_lines(void) {
+    uint8_t board[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    uint8_t row_counts[PICROSS_MAX_SIZE] = {1, 1, 1};
+    uint8_t col_counts[PICROSS_MAX_SIZE] = {1, 1, 1};
+    uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+
+    row_clues[0][0] = 3;
+    row_clues[1][0] = 0;
+    row_clues[2][0] = 0;
+    for (int col = 0; col < 3; col++) col_clues[col][0] = 1;
+    for (int col = 0; col < 3; col++) board[0][col] = 1;
+
+    picross::core::picross_mark_completed_lines(
+        &board[0][0], 3, PICROSS_MAX_SIZE, 0, 1, 2,
+        row_counts, row_clues, col_counts, col_clues);
+
+    for (int col = 0; col < 3; col++) assert(board[0][col] == 1);
+    for (int row = 1; row < 3; row++)
+        for (int col = 0; col < 3; col++) assert(board[row][col] == 2);
+}
+
+static void test_mark_completed_lines_rejects_invalid_input(void) {
+    picross::core::picross_mark_completed_lines(NULL, 3, PICROSS_MAX_SIZE,
+        0, 1, 2, NULL, NULL, NULL, NULL);
+}
+
 static void test_compute_clues(void) {
     uint8_t clues[PICROSS_MAX_SIZE];
     const uint8_t count = picross::core::picross_compute_clues(0x319u, 10, clues);
@@ -319,6 +347,8 @@ static void test_generate_solvable_sizes(void) {
 
 int main(void) {
     test_board_line_bits();
+    test_mark_completed_lines();
+    test_mark_completed_lines_rejects_invalid_input();
     test_compute_clues();
     test_line_matches();
     test_forced_middle_cell();

@@ -35,6 +35,14 @@ uint32_t picross_board_row_bits(const uint8_t *cells, uint8_t size,
 uint32_t picross_board_column_bits(const uint8_t *cells, uint8_t size,
                                    uint8_t stride, uint8_t col, uint8_t marked_value);
 
+void picross_mark_completed_lines(uint8_t *cells, uint8_t size, uint8_t stride,
+                                  uint8_t unknown_value, uint8_t marked_value,
+                                  uint8_t empty_value,
+                                  const uint8_t row_counts[PICROSS_MAX_SIZE],
+                                  const uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                                  const uint8_t col_counts[PICROSS_MAX_SIZE],
+                                  const uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]);
+
 enum class Difficulty : uint8_t { easy, medium, hard };
 
 bool picross_generate_puzzle(uint8_t size, uint32_t seed,

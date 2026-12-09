@@ -84,8 +84,8 @@ extern "C" void picross_butano_rect(int x, int y, int width, int height, uint16_
 extern "C" void picross_butano_plot(int x, int y, uint16_t color)
 {
     if(x < 0 || x >= 240 || y < 0 || y >= 160) return;
-    auto page = background->page();
-    page[y * 240 + x] = bn::color(color);
+    bn::sp_direct_bitmap_bg_painter painter(*background);
+    painter.plot(x, y, bn::color(color));
 }
 
 extern "C" void picross_butano_blit_scaled(int x, int y, int width, int height,
@@ -93,7 +93,7 @@ extern "C" void picross_butano_blit_scaled(int x, int y, int width, int height,
                                             int source_height, uint16_t transparent)
 {
     if(!pixels || width <= 0 || height <= 0 || source_width <= 0 || source_height <= 0) return;
-    auto page = background->page();
+    bn::sp_direct_bitmap_bg_painter painter(*background);
     for(int dy = 0; dy < height; ++dy) {
         int py = y + dy;
         if(py < 0 || py >= 160) continue;
@@ -102,7 +102,7 @@ extern "C" void picross_butano_blit_scaled(int x, int y, int width, int height,
             int px = x + dx;
             if(px < 0 || px >= 240) continue;
             uint16_t pixel = pixels[sy * source_width + dx * source_width / width];
-            if(pixel != transparent) page[py * 240 + px] = bn::color(pixel);
+            if(pixel != transparent) painter.plot(px, py, bn::color(pixel));
         }
     }
 }

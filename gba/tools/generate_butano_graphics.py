@@ -57,13 +57,12 @@ def generate_title_background():
     rows = [", ".join(f"0x{pixel:04X}" for pixel in pixels[i:i + 12])
             for i in range(0, len(pixels), 12)]
     output.write_text(
-        "#ifndef PICROSS_TITLE_BACKGROUND_H\\n#define PICROSS_TITLE_BACKGROUND_H\\n"
-        "#include <stdint.h>\\n"
-        "static const uint16_t picross_title_background[240 * 160] = {\\n"
-        + ",\\n".join(rows)
-        + "\\n};\\n#endif\\n"
+        "#ifndef PICROSS_TITLE_BACKGROUND_H\n#define PICROSS_TITLE_BACKGROUND_H\n"
+        "#include <stdint.h>\n"
+        "static const uint16_t picross_title_background[240 * 160] = {\n"
+        + ",\n".join(rows)
+        + "\n};\n#endif\n"
     )
-
 
 def generate_panels():
     for filename, name, border in PANELS:

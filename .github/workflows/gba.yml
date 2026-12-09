@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
           cd gba/rust
           cargo build -Z build-std=core --target thumbv4t-none-eabi --release
-          test -s target/thumbv4t-none-eabi/release/libpicross_core.rlib
+          test -n "$(find target/thumbv4t-none-eabi/release/deps -maxdepth 1 -name 'libpicross_core-*.rlib' -print -quit)"
 
   test-core:
     runs-on: ubuntu-latest

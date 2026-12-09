@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17131b">
+  <meta name="description" content="Jouez à Picross GBA directement dans votre navigateur.">
+  <title>Picross GBA — Émulateur</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #17131b; color: #f2e2be; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 32px 16px; background: radial-gradient(ellipse at top, #382a2b, #17131b 65%); }
+    main { width: min(100%, 980px); margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+    h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.2rem); color: #f0be53; }
+    p { color: #c9b99c; line-height: 1.55; }
+    .panel { padding: 20px; border: 1px solid #806c50; border-radius: 14px; background: #30272b; box-shadow: 0 16px 48px #0006; }
+    #game { width: 100%; min-height: 240px; aspect-ratio: 4 / 3; overflow: hidden; background: #08070a; border-radius: 8px; }
+    #game canvas { max-width: 100%; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+    button, .download { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 16px; border: 1px solid #d59a3e; border-radius: 8px; background: #d59a3e; color: #27170b; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+    button:hover, .download:hover { background: #f0be53; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .hint { font-size: .9rem; }
+    #status { min-height: 1.5em; margin: 12px 0 0; color: #d8c69f; }
+    footer { margin-top: 18px; font-size: .85rem; color: #a99a84; }
+    a { color: #f0be53; }
+    @media (max-width: 560px) { body { padding: 18px 10px; } .panel { padding: 12px; } #game { min-height: 180px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Picross GBA</h1>
+      <a href="https://github.com/cgreg21/picross-gba" target="_blank" rel="noreferrer">Dépôt GitHub ↗</a>
+    </header>
+    <section class="panel">
+      <p>Testez la ROM Game Boy Advance dans votre navigateur. L'émulateur démarre au clic sur le bouton.</p>
+      <div id="game" aria-label="Écran de l'émulateur Game Boy Advance"></div>
+      <div class="actions">
+        <button id="start" type="button">Lancer le jeu</button>
+        <a class="download" href="./picross-gba.gba" download="picross-gba.gba">Télécharger la ROM</a>
+      </div>
+      <p id="status" role="status">ROM prête à être chargée.</p>
+      <p class="hint">Commandes : croix directionnelle pour déplacer le curseur, A pour remplir, B pour marquer, Start pour mettre en pause. Les commandes clavier et manette sont disponibles via l'émulateur.</p>
+    </section>
+    <footer>Émulation fournie par <a href="https://emulatorjs.org/" target="_blank" rel="noreferrer">EmulatorJS</a>. La ROM est publiée depuis le dépôt Picross GBA.</footer>
+  </main>
+  <script>
+    const startButton = document.getElementById('start');
+    const status = document.getElementById('status');
+    let started = false;
+
+    startButton.addEventListener('click', () => {
+      if (started) return;
+      started = true;
+      startButton.disabled = true;
+      status.textContent = 'Chargement de l’émulateur et de la ROM…';
+
+      window.EJS_player = '#game';
+      window.EJS_core = 'gba';
+      window.EJS_gameUrl = new URL('./picross-gba.gba', window.location.href).href;
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_gameName = 'Picross GBA';
+      window.EJS_language = 'fr-FR';
+      window.EJS_startOnLoaded = true;
+      window.EJS_onGameStart = () => { status.textContent = 'Jeu démarré.'; };
+      window.EJS_onSaveState = () => {};
+      const loader = document.createElement('script');
+      loader.src = window.EJS_pathtodata + 'loader.js';
+      loader.async = true;
+      loader.onerror = () => {
+        status.textContent = 'Impossible de charger EmulatorJS. Vérifiez votre connexion puis rechargez la page.';
+        startButton.disabled = false;
+        started = false;
+      };
+      document.body.appendChild(loader);
+    });
+  </script>
+</body>
+</html>

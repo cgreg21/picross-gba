@@ -6,6 +6,8 @@
 
 #define PICROSS_MAX_SIZE 20
 
+namespace picross::core {
+
 uint8_t picross_compute_clues(uint32_t filled, uint8_t size,
                               uint8_t clues[PICROSS_MAX_SIZE]);
 bool picross_line_matches(uint32_t filled, uint8_t size,
@@ -27,10 +29,12 @@ bool picross_solve_grid(uint8_t size,
                         int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
                         uint8_t *passes, uint8_t *first_pass_percent,
                         bool *solved);
-typedef enum { PICROSS_EASY, PICROSS_MEDIUM, PICROSS_HARD } PicrossDifficulty;
+enum class Difficulty : uint8_t { easy, medium, hard };
 
 bool picross_generate_puzzle(uint8_t size, uint32_t seed,
-                             PicrossDifficulty difficulty,
+                             Difficulty difficulty,
                              uint32_t rows[PICROSS_MAX_SIZE]);
+
+} // namespace picross::core
 
 #endif

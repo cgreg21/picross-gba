@@ -10,9 +10,9 @@ endif
 LIBBUTANO := ../butano/butano
 PYTHON := python3
 SOURCES := source
-INCLUDES := include
+INCLUDES := include ../butano/common/include
 DATA :=
-GRAPHICS := graphics
+GRAPHICS := graphics ../butano/common/graphics
 AUDIO :=
 AUDIOBACKEND := null
 AUDIOTOOL :=

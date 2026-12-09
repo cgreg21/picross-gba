@@ -353,7 +353,10 @@ static void prepare_puzzle(void) {
 }
 static void next_puzzle(void) {
     clear_history();
-    completed++;reset_board();screen=PLAY;
+    completed++;
+    prepare_puzzle();
+    reset_board();
+    screen=PLAY;
 }
 static void mark_completed_lines(void) {
     for(int row=0;row<grid_size;row++) {

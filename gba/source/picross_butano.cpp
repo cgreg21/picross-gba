@@ -24,7 +24,6 @@ extern "C" void picross_butano_update(void)
 
 extern "C" uint16_t picross_butano_keys_down(void)
 {
-    using bn::keypad::key_type;
     uint16_t keys = 0;
     if(bn::keypad::a_pressed()) keys |= KEY_A;
     if(bn::keypad::b_pressed()) keys |= KEY_B;

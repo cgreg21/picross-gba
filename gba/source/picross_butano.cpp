@@ -281,7 +281,7 @@ void blit_scaled(int x, int y, int width, int height,
         for(int dx = 0; dx < width; ++dx) {
             int px = x + dx;
             if(px < 0 || px >= 240) continue;
-            uint16_t pixel = pixels[sy * source_width + dx * source_width / width];
+            uint16_t pixel = pixels[sy * source_width + dx * source_width / width] & 0x7FFF;
             if(pixel != transparent) page[py * 240 + px] = bn::color(pixel);
         }
     }

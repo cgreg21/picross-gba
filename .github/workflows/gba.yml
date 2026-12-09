@@ -106,7 +106,7 @@ jobs:
           test -x "$emulator"
           mkdir -p emulator-artifacts
           timeout 25s xvfb-run -a -s "-screen 0 640x480x24" bash -euo pipefail -c '
-            "$1" -l 7 "$2" > emulator-artifacts/mgba.log 2>&1 &
+            SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software "$1" -l 7 "$2" > emulator-artifacts/mgba.log 2>&1 &
             emulator_pid=$!
             cleanup() {
               kill -TERM "$emulator_pid" 2>/dev/null || true
@@ -120,6 +120,7 @@ jobs:
             xdotool search --onlyvisible --name ".*" > emulator-artifacts/windows.txt || true
             window_id="$(xdotool search --onlyvisible --name "mGBA" | head -n 1)"
             test -n "$window_id"
+            xdotool windowactivate --sync "$window_id" || true
             xwd -silent -id "$window_id" -out emulator-artifacts/screen.xwd
             convert emulator-artifacts/screen.xwd emulator-artifacts/screen.png
             python3 -c "from PIL import Image; im=Image.open(\"emulator-artifacts/screen.png\").convert(\"RGB\"); colors=len(im.getcolors(im.width * im.height) or []); assert im.width >= 240 and im.height >= 160 and colors > 8, (im.size, colors); print(f\"mGBA rendered {im.width}x{im.height} with {colors} colors\")"

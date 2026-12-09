@@ -411,8 +411,6 @@ void PicrossGame::run() {
                 break;
             case PAUSE: draw_overlay("PAUSED","START RESUME"); break;
             case WIN: draw_overlay("WELL DONE","START NEXT FLOOR"); break;
-            case OPTIONS:
-            case CREDITS: break;
             }
             redraw=false;
         }

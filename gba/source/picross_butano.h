@@ -30,8 +30,7 @@ void picross_butano_draw_board(int x, int y, int pixels, int grid_size,
                               const uint16_t *filled, const uint16_t *filled_solved,
                               const uint16_t *cross, const uint16_t *cross_error,
                               uint16_t line_color, uint16_t stone_color,
-                              uint16_t cell_color, uint16_t cursor_color,
-                              uint16_t transparent);
+                              uint16_t cell_color, uint16_t transparent);
 void picross_butano_rect(int x, int y, int width, int height, uint16_t color);
 void picross_butano_plot(int x, int y, uint16_t color);
 void picross_butano_blit_scaled(int x, int y, int width, int height,

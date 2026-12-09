@@ -71,6 +71,8 @@ private:
     bool complete();
     void save();
     void load();
+    void save_campaign();
+    void load_campaign();
     void reset_board();
     void prepare_puzzle();
     void next_puzzle();

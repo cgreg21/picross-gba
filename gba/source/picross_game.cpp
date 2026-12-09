@@ -255,6 +255,7 @@ void PicrossGame::save(void) {
         (uint8_t)completed, (uint8_t)mistakes, grid_size, (uint8_t)difficulty,
         (const uint8_t *)board, MAX_GRID)) return;
     saved=true;
+    save_campaign();
     picross::save::write(save_data);
 }
 void PicrossGame::load(void) {
@@ -270,7 +271,54 @@ void PicrossGame::load(void) {
     saved=true;
     completed=stored_completed;
     mistakes=stored_mistakes;
+    load_campaign();
 }
+void PicrossGame::save_campaign(void) {
+    uint8_t *data = save_data.campaign;
+    data[0] = 0xC7; data[1] = 1;
+    data[2] = campaign_profile.gold & 0xFF;
+    data[3] = campaign_profile.gold >> 8;
+    data[4] = campaign_profile.best_floor;
+    data[5] = campaign_profile.boss_sigils;
+    data[6] = static_cast<uint8_t>(campaign_profile.selected_class);
+    data[7] = campaign_profile.owned_relics;
+    data[8] = static_cast<uint8_t>(campaign_profile.equipped_relic);
+    data[9] = campaign_active ? 1 : 0;
+    data[10] = campaign_run.floor; data[11] = campaign_run.hearts;
+    data[12] = campaign_run.max_hearts; data[13] = campaign_run.free_hints;
+    data[14] = campaign_run.ward_charges;
+    data[15] = campaign_run.reward_multiplier_halves;
+    data[16] = campaign_run.between_floors ? 1 : 0;
+}
+
+void PicrossGame::load_campaign(void) {
+    const uint8_t *data = save_data.campaign;
+    if(data[0] != 0xC7 || data[1] != 1 ||
+       data[6] > static_cast<uint8_t>(picross::core::CampaignClass::runecaster) ||
+       data[8] > static_cast<uint8_t>(picross::core::CampaignRelic::ember_heart) ||
+       (data[7] & 0xF1) != 0 || data[9] > 1 || data[16] > 1) return;
+    campaign_profile.gold = data[2] | (static_cast<uint16_t>(data[3]) << 8);
+    campaign_profile.best_floor = data[4] ? data[4] : 1;
+    campaign_profile.boss_sigils = data[5];
+    campaign_profile.selected_class = static_cast<picross::core::CampaignClass>(data[6]);
+    campaign_profile.owned_relics = data[7];
+    campaign_profile.equipped_relic = static_cast<picross::core::CampaignRelic>(data[8]);
+    if(campaign_profile.equipped_relic != picross::core::CampaignRelic::none &&
+       !(campaign_profile.owned_relics & (1u << static_cast<uint8_t>(campaign_profile.equipped_relic))))
+        campaign_profile.equipped_relic = picross::core::CampaignRelic::none;
+    campaign_active = data[9] != 0;
+    campaign_run.floor = data[10] ? data[10] : 1;
+    campaign_run.hearts = data[11]; campaign_run.max_hearts = data[12];
+    campaign_run.free_hints = data[13]; campaign_run.ward_charges = data[14];
+    campaign_run.reward_multiplier_halves = data[15] ? data[15] : 2;
+    campaign_run.between_floors = data[16] != 0;
+    if(campaign_run.max_hearts == 0 || campaign_run.hearts > campaign_run.max_hearts ||
+       campaign_run.max_hearts > 5) {
+        campaign_active = false;
+        campaign_run = {};
+    }
+}
+
 void PicrossGame::reset_board(void) {
     picross::core::picross_board_reset((uint8_t *)board, grid_size, MAX_GRID, UNKNOWN);
     cx=cy=mistakes=0;board_dirty=true;save();
@@ -384,6 +432,7 @@ void PicrossGame::run() {
     picross::core::picross_campaign_profile_reset(&campaign_profile);
     picross::save::read(save_data);
     load();
+    load_campaign();
     prepare_puzzle();
 
     while(1) {
@@ -459,8 +508,8 @@ void PicrossGame::run() {
             if(keys&KEY_LEFT || keys&KEY_RIGHT) {
                 int selected = static_cast<int>(campaign_profile.selected_class);
                 selected = (selected + ((keys&KEY_RIGHT) ? 1 : 2)) % 3;
-                picross::core::picross_campaign_select_class(&campaign_profile, campaign_active,
-                    static_cast<picross::core::CampaignClass>(selected));
+                if(picross::core::picross_campaign_select_class(&campaign_profile, campaign_active,
+                    static_cast<picross::core::CampaignClass>(selected))) save();
                 redraw = true;
             }
             if(keys&KEY_A) {
@@ -470,10 +519,11 @@ void PicrossGame::run() {
                 } else if(picross::core::picross_campaign_start(&campaign_profile, &campaign_run)) {
                     campaign_active = true;
                     start_campaign_floor();
+                    save();
                 }
                 redraw = true;
             }
-            if(keys&KEY_B)screen=SCREEN_TITLE;
+            if(keys&KEY_B) { screen=SCREEN_TITLE; save(); }
             if(keys)redraw=true;
             break;
         case SCREEN_PAUSE:

@@ -79,6 +79,8 @@ void picross_mark_completed_lines(uint8_t *cells, uint8_t size, uint8_t stride,
 
 enum class Difficulty : uint8_t { easy, medium, hard };
 
+uint32_t picross_puzzle_seed(uint32_t completed, uint8_t size, Difficulty difficulty);
+
 bool picross_generate_puzzle(uint8_t size, uint32_t seed,
                              Difficulty difficulty,
                              uint32_t rows[PICROSS_MAX_SIZE]);

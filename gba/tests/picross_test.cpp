@@ -522,6 +522,15 @@ static void test_prepare_puzzle(void) {
         rows, NULL, clues, counts, clues));
 }
 
+static void test_puzzle_seed(void) {
+    using picross::core::Difficulty;
+    assert(picross::core::picross_puzzle_seed(0, 5, Difficulty::easy) == 0x50494352u + 5u * 31u);
+    assert(picross::core::picross_puzzle_seed(1, 10, Difficulty::medium) ==
+           0x50494352u + 7919u + 10u * 31u + 997u);
+    assert(picross::core::picross_puzzle_seed(42, 20, Difficulty::hard) ==
+           0x50494352u + 42u * 7919u + 20u * 31u + 2u * 997u);
+}
+
 int main(void) {
     test_save_round_trip();
     test_save_rejects_invalid_data();
@@ -548,6 +557,7 @@ int main(void) {
     test_exhaustive_grid_solver();
     test_reject_contradictory_grid();
     test_prepare_puzzle();
+    test_puzzle_seed();
     puts("Picross core tests passed.");
     return 0;
 }

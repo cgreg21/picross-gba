@@ -523,6 +523,11 @@ bool picross_generate_puzzle(uint8_t size, uint32_t seed,
     return true;
 }
 
+uint32_t picross_puzzle_seed(uint32_t completed, uint8_t size, Difficulty difficulty) {
+    return 0x50494352u + completed * 7919u + size * 31u +
+           (uint32_t)difficulty * 997u;
+}
+
 bool picross_prepare_puzzle(uint8_t size, uint32_t seed, Difficulty difficulty,
                             uint32_t rows[PICROSS_MAX_SIZE],
                             uint8_t row_counts[PICROSS_MAX_SIZE],

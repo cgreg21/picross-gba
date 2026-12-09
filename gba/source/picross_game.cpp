@@ -239,7 +239,7 @@ void PicrossGame::reset_board(void) {
     cx=cy=mistakes=0;save();
 }
 void PicrossGame::prepare_puzzle(void) {
-    uint32_t seed = 0x50494352u + (uint32_t)completed * 7919u + grid_size * 31u + (uint32_t)difficulty * 997u;
+    uint32_t seed = picross::core::picross_puzzle_seed((uint32_t)completed, grid_size, difficulty);
     picross::core::picross_prepare_puzzle(grid_size, seed, difficulty, puzzle,
         row_counts, row_clues, col_counts, col_clues);
 }

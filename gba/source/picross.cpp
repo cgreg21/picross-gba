@@ -103,12 +103,20 @@ bool picross_campaign_buy_relic(CampaignProfile *profile, CampaignRun *run,
     return true;
 }
 
-bool picross_campaign_equip_relic(const CampaignProfile *profile, const CampaignRun *run,
+bool picross_campaign_select_class(CampaignProfile *profile, bool run_active, CampaignClass selected_class) {
+    if (!profile || run_active || selected_class > CampaignClass::runecaster) return false;
+    profile->selected_class = selected_class;
+    return true;
+}
+
+bool picross_campaign_equip_relic(CampaignProfile *profile, const CampaignRun *run,
                                   CampaignRelic relic) {
     if (!profile || relic < CampaignRelic::mithril_pickaxe ||
         relic > CampaignRelic::ember_heart ||
         (run && !run->between_floors)) return false;
-    return (profile->owned_relics & (1u << static_cast<uint8_t>(relic))) != 0;
+    if (!(profile->owned_relics & (1u << static_cast<uint8_t>(relic)))) return false;
+    profile->equipped_relic = relic;
+    return true;
 }
 
 bool picross_campaign_apply_mistakes(CampaignRun *run, uint8_t mistakes, bool *defeated) {
@@ -130,10 +138,9 @@ bool picross_campaign_complete_floor(CampaignProfile *profile, CampaignRun *run,
     bool boss = run->floor % 5 == 0;
     uint16_t base = 10 + size + run->floor * 2 +
                     (difficulty == Difficulty::hard ? 8 : 0) + (boss ? 25 : 0);
-    uint16_t multiplier = run->reward_multiplier_halves;
-    if (profile->selected_class == CampaignClass::prospector) multiplier += 2;
-    if (profile->equipped_relic == CampaignRelic::mithril_pickaxe) multiplier += 2;
-    uint16_t gold = (base * multiplier + 1) / 2;
+    uint32_t class_bonus = profile->selected_class == CampaignClass::prospector ? 1200 : 1000;
+    uint32_t relic_bonus = profile->equipped_relic == CampaignRelic::mithril_pickaxe ? 1200 : 1000;
+    uint32_t gold = (base * class_bonus * relic_bonus * run->reward_multiplier_halves + 1000000u) / 2000000u;
     uint8_t cleared_floor = run->floor;
     reward->gold = gold;
     reward->boss_sigils = boss ? 1 : 0;

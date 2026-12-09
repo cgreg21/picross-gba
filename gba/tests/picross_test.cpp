@@ -607,6 +607,9 @@ static void test_campaign(void) {
     picross_campaign_profile_reset(&profile);
     assert(profile.gold == 80 && profile.best_floor == 1);
     assert(profile.selected_class == CampaignClass::prospector);
+    assert(!picross_campaign_select_class(&profile, true, CampaignClass::warden));
+    assert(picross_campaign_select_class(&profile, false, CampaignClass::warden));
+    assert(picross_campaign_select_class(&profile, false, CampaignClass::prospector));
     assert(picross_campaign_start(&profile, &run));
     assert(run.floor == 1 && run.hearts == 3 && run.max_hearts == 3);
     assert(!run.between_floors);
@@ -619,8 +622,8 @@ static void test_campaign(void) {
     profile.gold = 200;
     assert(picross_campaign_complete_floor(&profile, &run, 10, Difficulty::hard, &reward));
     assert(reward.floor == 1 && !reward.boss);
-    assert(reward.gold == 34); // (10 + 10 + 2 + 8) * 1.2, rounded
-    assert(profile.gold == 234 && run.floor == 2 && run.between_floors);
+    assert(reward.gold == 36); // (10 + 10 + 2 + 8) * 1.2, rounded
+    assert(profile.gold == 236 && run.floor == 2 && run.between_floors);
     assert(run.hearts == 3);
 
     assert(picross_campaign_buy_boost(&profile, &run, CampaignBoost::rune_hint));
@@ -653,6 +656,8 @@ static void test_campaign(void) {
     assert(run.floor == 6 && run.hearts == 3 && run.reward_multiplier_halves == 2);
     assert(picross_campaign_buy_relic(&profile, &run, CampaignRelic::rune_compass));
     assert(profile.equipped_relic == CampaignRelic::rune_compass);
+    assert(picross_campaign_equip_relic(&profile, &run, CampaignRelic::mithril_pickaxe));
+    assert(profile.equipped_relic == CampaignRelic::mithril_pickaxe);
     assert(picross_campaign_buy_boost(&profile, &run, CampaignBoost::lucky_ore));
 }
 

@@ -139,7 +139,8 @@ void picross_campaign_profile_reset(CampaignProfile *profile);
 bool picross_campaign_start(const CampaignProfile *profile, CampaignRun *run);
 bool picross_campaign_buy_boost(CampaignProfile *profile, CampaignRun *run, CampaignBoost boost);
 bool picross_campaign_buy_relic(CampaignProfile *profile, CampaignRun *run, CampaignRelic relic);
-bool picross_campaign_equip_relic(const CampaignProfile *profile, const CampaignRun *run,
+bool picross_campaign_select_class(CampaignProfile *profile, bool run_active, CampaignClass selected_class);
+bool picross_campaign_equip_relic(CampaignProfile *profile, const CampaignRun *run,
                                   CampaignRelic relic);
 bool picross_campaign_apply_mistakes(CampaignRun *run, uint8_t mistakes, bool *defeated);
 bool picross_campaign_complete_floor(CampaignProfile *profile, CampaignRun *run,

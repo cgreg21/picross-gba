@@ -51,7 +51,7 @@ static void test_history(void) {
     assert(!picross::core::picross_history_pop(&history[0][0][0], &count, 2,
         &board[0][0], 2, PICROSS_MAX_SIZE));
     assert(!picross::core::picross_history_push(NULL, &count, 2,
-        &board[0][0], 2, PICCROSS_MAX_SIZE));
+        &board[0][0], 2, PICROSS_MAX_SIZE));
 }
 
 static void test_solution_cell(void) {

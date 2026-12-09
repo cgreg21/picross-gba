@@ -1,7 +1,7 @@
 # Picross GBA built with Butano and the Rust puzzle core.
 TARGET := picross-gba
 BUILD := build
-LIBBUTANO := ../butano
+LIBBUTANO := ../butano/butano
 PYTHON := python3
 SOURCES := source
 INCLUDES := include

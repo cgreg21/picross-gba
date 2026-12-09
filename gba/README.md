@@ -4,13 +4,17 @@ Native Game Boy Advance version of Picross.
 
 ## Build
 
-Install devkitPro with the Game Boy Advance development tools (`gba-dev`), Python 3
-and Pillow (`python3-pil` on Debian/Ubuntu), then:
+Install devkitPro with the Game Boy Advance development tools (`gba-dev`), Butano,
+Python 3 and Pillow (`python3-pil` on Debian/Ubuntu). From the repository root:
 
 ```sh
+git clone https://github.com/GValiente/butano.git
 cd gba
+cargo +nightly build -Z build-std=core --target thumbv4t-none-eabi --release
 make
 ```
+
+The Butano dependency is pinned to a tested upstream commit in GitHub Actions.
 
 The ROM is generated at `gba/picross-gba.gba` and published in the repository as `dist/picross-gba.gba` after a successful build. Run it in a GBA emulator or on compatible flash-cartridge hardware.
 
@@ -34,6 +38,7 @@ The ROM is generated at `gba/picross-gba.gba` and published in the repository as
 
 ## Current implementation
 
+- Butano initializes and updates the main frame loop; the current renderer still uses the native 240 × 160 GBA Mode 3 framebuffer.
 - Native 240 × 160 display using GBA Mode 3.
 - Selectable 5 × 5, 10 × 10, 15 × 15 and 20 × 20 grids.
 - Three heuristic puzzle difficulty levels.

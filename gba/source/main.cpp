@@ -25,7 +25,6 @@
 #define MUTED RGB(155,143,126)
 #define FILLED RGB(191,123,53)
 #define CROSSED RGB(95,76,69)
-#define CURSOR RGB(255,236,128)
 #define GREEN RGB(103,169,105)
 
 typedef uint8_t Cell;
@@ -194,7 +193,7 @@ static void draw_board(void) {
                               error_x, error_y, picross_cell_filledBitmap,
                               picross_cell_filled_solvedBitmap, picross_cell_crossBitmap,
                               picross_cell_cross_errorBitmap, LINE, STONE, PANEL,
-                              CURSOR, RGB(255,0,255));
+                              RGB(255,0,255));
 }
 static void draw_game(void) {
     picross_butano_text_begin();

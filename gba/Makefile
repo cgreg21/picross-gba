@@ -36,21 +36,21 @@ export LIBBUTANOABS := $(realpath $(LIBBUTANO))
 endif
 
 ifeq ($(BUILD),$(notdir $(CURDIR)))
-OFILES_SOURCES += picross_banner_bn_gfx.o picross_panel_stone_bn_gfx.o picross_panel_bronze_bn_gfx.o picross_panel_iron_bn_gfx.o picross_panel_gold_bn_gfx.o
-OFILES += picross_banner_bn_gfx.o picross_panel_stone_bn_gfx.o picross_panel_bronze_bn_gfx.o picross_panel_iron_bn_gfx.o picross_panel_gold_bn_gfx.o
+OFILES_SOURCES += picross_banner_bn_gfx.o picross_panel_stone_bn_gfx.o picross_panel_bronze_bn_gfx.o picross_panel_iron_bn_gfx.o picross_panel_gold_bn_gfx.o picross_cursor_bn_gfx.o
+OFILES += picross_banner_bn_gfx.o picross_panel_stone_bn_gfx.o picross_panel_bronze_bn_gfx.o picross_panel_iron_bn_gfx.o picross_panel_gold_bn_gfx.o picross_cursor_bn_gfx.o
 endif
 
 ASSET_SOURCES := source/picross_cell_filled.cpp source/picross_cell_filled_solved.cpp \
                  source/picross_cell_cross.cpp source/picross_cell_cross_error.cpp
 
-$(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp
+$(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp graphics/picross_cursor.bmp
 
 graphics/picross_banner.bmp: assets/dwarf-forge-banner.png assets/dwarf-stone-panel.png \
                                 assets/dwarf-bronze-active.png assets/dwarf-iron-button.png \
                                 assets/dwarf-gold-button.png tools/generate_butano_graphics.py
 	python3 tools/generate_butano_graphics.py
 
-graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp: graphics/picross_banner.bmp
+graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp graphics/picross_cursor.bmp: graphics/picross_banner.bmp
 	@test -f $@
 
 source/picross_cell_filled.cpp: assets/picross-cell-filled.png

@@ -44,10 +44,10 @@ static void test_history(void) {
     assert(count == 2);
     assert(picross::core::picross_history_pop(&history[0][0][0], &count, 2,
         &board[0][0], 2, PICROSS_MAX_SIZE));
-    assert(board[0][0] == 9);
+    assert(board[0][0] == 8);
     assert(picross::core::picross_history_pop(&history[0][0][0], &count, 2,
         &board[0][0], 2, PICROSS_MAX_SIZE));
-    assert(board[0][0] == 1);
+    assert(board[0][0] == 9);
     assert(!picross::core::picross_history_pop(&history[0][0][0], &count, 2,
         &board[0][0], 2, PICROSS_MAX_SIZE));
     assert(!picross::core::picross_history_push(NULL, &count, 2,

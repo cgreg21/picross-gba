@@ -17,6 +17,7 @@ void picross_butano_init(void);
 void picross_butano_update(void);
 uint16_t picross_butano_keys_down(void);
 void picross_butano_clear(uint16_t color);
+void picross_butano_banner(int x, int y);
 void picross_butano_rect(int x, int y, int width, int height, uint16_t color);
 void picross_butano_plot(int x, int y, uint16_t color);
 void picross_butano_blit_scaled(int x, int y, int width, int height,

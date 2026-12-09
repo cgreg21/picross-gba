@@ -36,11 +36,6 @@ static uint8_t size_index = 1;
 static uint8_t grid_size = 10;
 static PicrossDifficulty difficulty = PICROSS_MEDIUM;
 static uint32_t puzzle[MAX_GRID];
-static const uint8_t font[10][5] = {
-    {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},
-    {5,5,7,1,1},{7,4,7,1,7},{7,4,7,5,7},{7,1,1,1,1},
-    {7,5,7,5,7},{7,5,7,1,7}
-};
 static Cell board[MAX_GRID][MAX_GRID];
 static uint8_t row_counts[PICROSS_MAX_SIZE];
 static uint8_t col_counts[PICROSS_MAX_SIZE];
@@ -118,18 +113,8 @@ static void text(int x,int y,const char *value,uint16_t color,int scale) {
     (void)scale;
     picross_butano_text(x,y,value,color);
 }
-static void number(int x,int y,int n,uint16_t color) {
-    char digits[8];int count=0;
-    if(n==0)digits[count++]='0';
-    while(n>0&&count<7){digits[count++]=(char)('0'+n%10);n/=10;}
-    for(int index=count-1;index>=0;index--) {
-        int glyph=digits[index]-'0';
-        for(int row=0;row<5;row++)
-            for(int col=0;col<3;col++)
-                if(font[glyph][row]&(1u<<(2-col)))
-                    rect(x+col,y+row,1,1,color);
-        x+=4;
-    }
+static void number(int x,int y,int value,uint16_t color) {
+    picross_butano_number(x,y,value,color);
 }
 static uint32_t player_row(int row) {
     uint32_t bits=0;

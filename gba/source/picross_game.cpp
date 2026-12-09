@@ -5,7 +5,8 @@
 #include "picross_cell_filled.h"
 #include "picross_cell_filled_solved.h"
 #include "picross_cell_cross.h"
-#include "picross_cell_cross_error.h"\n#include "picross_title_background.h"
+#include "picross_cell_cross_error.h"
+#include "picross_title_background.h"
 
 #define WIDTH 240
 #define HEIGHT 160

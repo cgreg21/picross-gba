@@ -12,7 +12,7 @@ PYTHON := python3
 SOURCES := source
 INCLUDES := include
 DATA :=
-GRAPHICS :=
+GRAPHICS := graphics
 AUDIO :=
 AUDIOBACKEND := null
 AUDIOTOOL :=
@@ -44,7 +44,10 @@ ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.
                  source/picross_cell_cross.c source/picross_cell_cross_error.c \
                  source/dwarf_ui_assets.c
 
-$(BUILD): $(ASSET_SOURCES)
+$(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp graphics/picross_banner.json
+
+graphics/picross_banner.bmp graphics/picross_banner.json: assets/dwarf-forge-banner.png tools/generate_butano_graphics.py
+	python3 tools/generate_butano_graphics.py
 
 source/picross_cell_filled.c: assets/picross-cell-filled.png
 	grit $< -gb -gB16 -gu16 -gT FF00FF -ftc -o source/picross_cell_filled -s picross_cell_filled

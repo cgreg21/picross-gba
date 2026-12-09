@@ -8,8 +8,6 @@
 #include "picross_cell_cross.h"
 #include "picross_cell_cross_error.h"
 
-using namespace picross::platform;
-
 #define WIDTH 240
 #define HEIGHT 160
 #define SAVE_MAGIC 0x53

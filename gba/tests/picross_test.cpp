@@ -621,6 +621,7 @@ static void test_campaign(void) {
     assert(!picross_campaign_buy_boost(&profile, &run, CampaignBoost::rune_hint));
 
     profile.gold = 200;
+    profile.equipped_relic = CampaignRelic::none;
     assert(picross_campaign_complete_floor(&profile, &run, 10, Difficulty::hard, &reward));
     assert(reward.floor == 1 && !reward.boss);
     assert(reward.gold == 36); // (10 + 10 + 2 + 8) * 1.2, rounded

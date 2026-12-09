@@ -7,7 +7,6 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 SOURCE = ROOT / "source"
 SIZE = 96
-BANNER_SIZE = (144, 54)
 TEXTURES = (
     ("dwarf-stone-panel.png", "dwarf_stone_panelBitmap", 248),
     ("dwarf-bronze-active.png", "dwarf_bronze_activeBitmap", 216),
@@ -52,34 +51,12 @@ def convert_nine_slice(path: Path, border: int) -> list[int]:
     return pixels
 
 
-def convert_banner(path: Path) -> list[int]:
-    image = Image.open(path).convert("RGBA")
-    if image.size != (1376, 768):
-        raise ValueError(f"{path.name}: expected 1376x768, got {image.size}")
-
-    width, height = BANNER_SIZE
-    crop_height = round(image.width * height / width)
-    top = (image.height - crop_height) // 2
-    image = image.crop((0, top, image.width, top + crop_height))
-    image = image.resize(BANNER_SIZE, Image.Resampling.NEAREST)
-
-    pixels = to_rgb555(image)
-    if len(pixels) != width * height:
-        raise ValueError("Invalid 144x54 forge banner output")
-    return pixels
-
-
 def main() -> None:
     SOURCE.mkdir(parents=True, exist_ok=True)
     arrays = [
         (name, convert_nine_slice(ASSETS / filename, border))
         for filename, name, border in TEXTURES
     ]
-    arrays.append((
-        "dwarf_forge_bannerBitmap",
-        convert_banner(ASSETS / "dwarf-forge-banner.png"),
-    ))
-
     header = [
         "#ifndef DWARF_UI_ASSETS_H",
         "#define DWARF_UI_ASSETS_H",
@@ -97,7 +74,7 @@ def main() -> None:
     header.append("#endif")
     (SOURCE / "dwarf_ui_assets.h").write_text("\n".join(header) + "\n")
     (SOURCE / "dwarf_ui_assets.c").write_text("\n".join(source) + "\n")
-    print("Generated 44,640 RGB555 pixels (87.2 KiB) across five sprites.")
+    print("Generated 36,000 RGB555 pixels (70.3 KiB) across four panels.")
 
 
 if __name__ == "__main__":

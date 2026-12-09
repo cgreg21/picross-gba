@@ -85,6 +85,7 @@ jobs:
   emulator-smoke-test:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - name: Download GBA ROM
         uses: actions/download-artifact@v4
@@ -104,14 +105,14 @@ jobs:
           emulator="$(dpkg -L mgba-sdl | grep -E '/(mgba-sdl|mgba)$' | head -n 1)"
           test -x "$emulator"
           mkdir -p emulator-artifacts
-          xvfb-run -a bash -euo pipefail -c '
+          timeout 30s xvfb-run -a bash -euo pipefail -c '
             "$1" -l 7 "$2" > emulator-artifacts/mgba.log 2>&1 &
             emulator_pid=$!
             trap "kill $emulator_pid 2>/dev/null || true; wait $emulator_pid 2>/dev/null || true" EXIT
             sleep 8
             kill -0 "$emulator_pid"
-            xwd -root -silent -out emulator-artifacts/screen.xwd
-            convert emulator-artifacts/screen.xwd emulator-artifacts/screen.png
+            timeout 10s xwd -root -silent -out emulator-artifacts/screen.xwd
+            timeout 10s convert emulator-artifacts/screen.xwd emulator-artifacts/screen.png
             test -s emulator-artifacts/screen.png
             python3 -c "from PIL import Image; im=Image.open(\"emulator-artifacts/screen.png\").convert(\"RGB\"); colors=len(im.getcolors(im.width * im.height) or []); assert im.width >= 240 and im.height >= 160 and colors > 8, (im.size, colors); print(f\"mGBA rendered {im.width}x{im.height} with {colors} colors\")"
           ' _ "$emulator" "$PWD/dist/picross-gba.gba"

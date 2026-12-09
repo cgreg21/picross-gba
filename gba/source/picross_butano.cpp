@@ -5,10 +5,6 @@
 #include "bn_sp_direct_bitmap_bg_painter.h"
 #include "bn_sprite_items_picross_banner.h"
 #include "bn_sprite_items_picross_cursor.h"
-#include "bn_sprite_items_picross_panel_stone.h"
-#include "bn_sprite_items_picross_panel_bronze.h"
-#include "bn_sprite_items_picross_panel_iron.h"
-#include "bn_sprite_items_picross_panel_gold.h"
 #include "bn_sprite_item.h"
 #include "bn_fixed.h"
 #include "bn_sprite_ptr.h"
@@ -25,44 +21,7 @@ bn::optional<bn::sprite_ptr> banner_left;
 bn::optional<bn::sprite_ptr> banner_middle;
 bn::optional<bn::sprite_ptr> banner_right;
 bn::optional<bn::sprite_ptr> cursor_sprite;
-bn::optional<bn::sprite_ptr> stone_panel[9];
-bn::optional<bn::sprite_ptr> bronze_panel[9];
-bn::optional<bn::sprite_ptr> iron_panel[9];
-bn::optional<bn::sprite_ptr> gold_panel[9];
 bn::vector<bn::sprite_ptr, 128> text_sprites;
-
-void hide_panel(bn::optional<bn::sprite_ptr>* sprites)
-{
-    for(int index = 0; index < 9; ++index)
-    {
-        if(sprites[index]) sprites[index]->set_visible(false);
-    }
-}
-
-void show_panel(bn::optional<bn::sprite_ptr>* sprites, const bn::sprite_item& item,
-                int x, int y, int width, int height, int border)
-{
-    int middle_width = width - border * 2;
-    int middle_height = height - border * 2;
-    int sizes_x[3] = { border, middle_width, border };
-    int sizes_y[3] = { border, middle_height, border };
-    int positions_x[3] = { x + border / 2, x + border + middle_width / 2, x + width - border / 2 };
-    int positions_y[3] = { y + border / 2, y + border + middle_height / 2, y + height - border / 2 };
-
-    for(int row = 0; row < 3; ++row)
-    {
-        for(int col = 0; col < 3; ++col)
-        {
-            int index = row * 3 + col;
-            if(! sprites[index]) sprites[index] = item.create_sprite(0, 0, index);
-            sprites[index]->set_position(bn::fixed(positions_x[col] - 120),
-                                         bn::fixed(positions_y[row] - 80));
-            sprites[index]->set_scale(bn::fixed(sizes_x[col]) / 16,
-                                      bn::fixed(sizes_y[row]) / 16);
-            sprites[index]->set_visible(true);
-        }
-    }
-}
 
 void hide_banner()
 {
@@ -70,10 +29,6 @@ void hide_banner()
     if(banner_left) banner_left->set_visible(false);
     if(banner_middle) banner_middle->set_visible(false);
     if(banner_right) banner_right->set_visible(false);
-    hide_panel(stone_panel);
-    hide_panel(bronze_panel);
-    hide_panel(iron_panel);
-    hide_panel(gold_panel);
 }
 
 void draw_text(int x, int y, const char* value, uint16_t color)
@@ -193,34 +148,45 @@ void banner(int x, int y)
 
 void hide_panels(void)
 {
-    hide_panel(stone_panel);
-    hide_panel(bronze_panel);
-    hide_panel(iron_panel);
-    hide_panel(gold_panel);
     if(cursor_sprite) cursor_sprite->set_visible(false);
 }
 
 void panel(int x, int y, int width, int height, int type, int border)
 {
-    if(border <= 0 || width <= border * 2 || height <= border * 2) return;
+    if(width <= 0 || height <= 0) return;
+
+    uint16_t edge = 0x294A;
+    uint16_t fill = 0x4A52;
+    uint16_t highlight = 0x6318;
+    uint16_t shadow = 0x2108;
 
     switch(type)
     {
-    case PANEL_STONE:
-        show_panel(stone_panel, bn::sprite_items::picross_panel_stone, x, y, width, height, border);
-        break;
     case PANEL_BRONZE:
-        show_panel(bronze_panel, bn::sprite_items::picross_panel_bronze, x, y, width, height, border);
+        edge = 0x18C5; fill = 0x2D2A; highlight = 0x45B0; shadow = 0x1083;
         break;
     case PANEL_IRON:
-        show_panel(iron_panel, bn::sprite_items::picross_panel_iron, x, y, width, height, border);
+        edge = 0x318C; fill = 0x4A52; highlight = 0x6739; shadow = 0x2108;
         break;
     case PANEL_GOLD:
-        show_panel(gold_panel, bn::sprite_items::picross_panel_gold, x, y, width, height, border);
+        edge = 0x10A3; fill = 0x2D08; highlight = 0x4E10; shadow = 0x0842;
+        break;
+    default:
         break;
     }
-}
 
+    picross::butano::rect(x, y, width, height, edge);
+    if(width > 2 && height > 2)
+        picross::butano::rect(x + 1, y + 1, width - 2, height - 2, fill);
+    if(width > 4 && height > 4)
+    {
+        picross::butano::rect(x + 2, y + 2, width - 4, 1, highlight);
+        picross::butano::rect(x + 2, y + height - 3, width - 4, 1, shadow);
+        picross::butano::rect(x + 2, y + 3, 1, height - 6, highlight);
+        picross::butano::rect(x + width - 3, y + 3, 1, height - 6, shadow);
+    }
+    (void) border;
+}
 
 void draw_board(int x, int y, int pixels, int grid_size,
                                            int cells_stride, int cursor_x, int cursor_y,

@@ -151,7 +151,7 @@ void hide_panels(void)
     if(cursor_sprite) cursor_sprite->set_visible(false);
 }
 
-void panel(int x, int y, int width, int height, int type, int border)
+void panel(int x, int y, int width, int height, PanelStyle style, int border)
 {
     if(width <= 0 || height <= 0) return;
 
@@ -160,17 +160,18 @@ void panel(int x, int y, int width, int height, int type, int border)
     uint16_t highlight = 0x6318;
     uint16_t shadow = 0x2108;
 
-    switch(type)
+    switch(style)
     {
-    case PANEL_BRONZE:
+    case PanelStyle::bronze:
         edge = 0x18C5; fill = 0x2D2A; highlight = 0x45B0; shadow = 0x1083;
         break;
-    case PANEL_IRON:
+    case PanelStyle::iron:
         edge = 0x318C; fill = 0x4A52; highlight = 0x6739; shadow = 0x2108;
         break;
-    case PANEL_GOLD:
+    case PanelStyle::gold:
         edge = 0x10A3; fill = 0x2D08; highlight = 0x4E10; shadow = 0x0842;
         break;
+    case PanelStyle::stone:
     default:
         break;
     }

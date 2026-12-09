@@ -134,8 +134,8 @@ void PicrossGame::draw_clues(void) {
             number(GRID_X+col*cell+(cell-3)/2,y+i*6,col_clues[col][i],color);
     }
 }
-void PicrossGame::draw_panel(int x, int y, int width, int height, int type, int border) {
-    picross::butano::panel(x, y, width, height, type, border);
+void PicrossGame::draw_panel(int x, int y, int width, int height, picross::butano::PanelStyle style, int border) {
+    picross::butano::panel(x, y, width, height, style, border);
 }
 void PicrossGame::draw_banner(int x,int y) {
     picross::butano::banner(x,y);
@@ -167,7 +167,7 @@ void PicrossGame::draw_game(void) {
     text(160,3,"FLOOR",TEXT,1);
     number(190,3,completed+1,GOLD);
 
-    draw_panel(96,53,98,98,PANEL_STONE,23);
+    draw_panel(96,53,98,98,picross::butano::PanelStyle::stone,23);
     draw_clues();
     draw_board();
 
@@ -181,26 +181,26 @@ void PicrossGame::draw_game(void) {
 void PicrossGame::draw_title(void) {
     picross::butano::text_begin();
     clear(BG);
-    draw_panel(18,18,204,126,PANEL_STONE,23);
+    draw_panel(18,18,204,126,picross::butano::PanelStyle::stone,23);
     text(69,25,"DWARF PICROSS",GOLD,2);
     draw_banner(48,39);
     rect(40,93,160,1,LINE);
     text(35,100,"GRID",TEXT,1);
-    draw_panel(97,95,50,17,PANEL_BRONZE,6);
+    draw_panel(97,95,50,17,picross::butano::PanelStyle::bronze,6);
     number(101,101,grid_size,GOLD);
     text(35,116,"RANK",TEXT,1);
-    draw_panel(97,111,75,17,PANEL_IRON,6);
+    draw_panel(97,111,75,17,picross::butano::PanelStyle::iron,6);
     if(difficulty==picross::core::Difficulty::easy)text(101,116,"EASY",GREEN,1);
     else if(difficulty==picross::core::Difficulty::medium)text(101,116,"MEDIUM",GREEN,1);
     else text(101,116,"HARD",GREEN,1);
-    draw_panel(58,128,124,18,PANEL_GOLD,6);
+    draw_panel(58,128,124,18,picross::butano::PanelStyle::gold,6);
     text(68,134,"START TO FORGE",RGB(69,26,3),1);
     if(saved)text(40,150,"A CONTINUE LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
     else text(48,150,"LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
 }
 void PicrossGame::draw_overlay(const char *heading,const char *hint) {
     draw_game();
-    draw_panel(43,58,154,46,PANEL_GOLD,14);
+    draw_panel(43,58,154,46,picross::butano::PanelStyle::gold,14);
     frame(43,58,154,46,GOLD);
     text(81,67,heading,GREEN,2);text(64,88,hint,TEXT,1);
 }

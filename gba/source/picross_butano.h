@@ -5,16 +5,14 @@
 #include <stdint.h>
 
 enum {
-    PANEL_STONE = 0, PANEL_BRONZE = 1, PANEL_IRON = 2, PANEL_GOLD = 3
-};
-
-enum {
     KEY_A = 0x0001, KEY_B = 0x0002, KEY_SELECT = 0x0004,
     KEY_START = 0x0008, KEY_RIGHT = 0x0010, KEY_LEFT = 0x0020,
     KEY_UP = 0x0040, KEY_DOWN = 0x0080, KEY_R = 0x0100, KEY_L = 0x0200
 };
 
 namespace picross::butano {
+
+enum class PanelStyle : uint8_t { stone, bronze, iron, gold };
 
 void init(void);
 void update(void);
@@ -24,7 +22,7 @@ void number(int x, int y, int value, uint16_t color);
 uint16_t keys_down(void);
 void clear(uint16_t color);
 void banner(int x, int y);
-void panel(int x, int y, int width, int height, int type, int border);
+void panel(int x, int y, int width, int height, PanelStyle style, int border);
 void hide_panels(void);
 void draw_board(int x, int y, int pixels, int grid_size,
                               int cells_stride, int cursor_x, int cursor_y,

@@ -29,6 +29,12 @@ bool picross_solve_grid(uint8_t size,
                         int8_t grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
                         uint8_t *passes, uint8_t *first_pass_percent,
                         bool *solved);
+
+uint32_t picross_board_row_bits(const uint8_t *cells, uint8_t size,
+                                uint8_t stride, uint8_t row, uint8_t marked_value);
+uint32_t picross_board_column_bits(const uint8_t *cells, uint8_t size,
+                                   uint8_t stride, uint8_t col, uint8_t marked_value);
+
 enum class Difficulty : uint8_t { easy, medium, hard };
 
 bool picross_generate_puzzle(uint8_t size, uint32_t seed,

@@ -2,6 +2,29 @@
 
 namespace picross::core {
 
+
+uint32_t picross_board_row_bits(const uint8_t *cells, uint8_t size,
+                                uint8_t stride, uint8_t row, uint8_t marked_value) {
+    if (!cells || size == 0 || size > PICROSS_MAX_SIZE ||
+        stride < size || row >= size) return 0;
+    uint32_t bits = 0;
+    for (uint8_t col = 0; col < size; col++)
+        if (cells[row * stride + col] == marked_value)
+            bits |= 1u << (size - 1u - col);
+    return bits;
+}
+
+uint32_t picross_board_column_bits(const uint8_t *cells, uint8_t size,
+                                   uint8_t stride, uint8_t col, uint8_t marked_value) {
+    if (!cells || size == 0 || size > PICROSS_MAX_SIZE ||
+        stride < size || col >= size) return 0;
+    uint32_t bits = 0;
+    for (uint8_t row = 0; row < size; row++)
+        if (cells[row * stride + col] == marked_value)
+            bits |= 1u << (size - 1u - row);
+    return bits;
+}
+
 static bool block_is_clear(const int8_t *line, uint8_t start, uint8_t length) {
     for (uint8_t i = start; i < start + length; i++) {
         if (line[i] == -1) return false;

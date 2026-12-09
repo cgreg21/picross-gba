@@ -3,6 +3,20 @@
 #include <assert.h>
 #include <stdio.h>
 
+
+static void test_board_line_bits(void) {
+    uint8_t board[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    board[1][0] = 1;
+    board[1][2] = 1;
+    board[1][4] = 1;
+    board[0][3] = 1;
+    board[2][3] = 1;
+    assert(picross::core::picross_board_row_bits(&board[0][0], 5, PICROSS_MAX_SIZE, 1, 1) == 0x15u);
+    assert(picross::core::picross_board_column_bits(&board[0][0], 5, PICROSS_MAX_SIZE, 3, 1) == 0x0Au);
+    assert(picross::core::picross_board_row_bits(NULL, 5, PICROSS_MAX_SIZE, 0, 1) == 0);
+    assert(picross::core::picross_board_column_bits(&board[0][0], 5, 4, 0, 1) == 0);
+}
+
 static void test_compute_clues(void) {
     uint8_t clues[PICROSS_MAX_SIZE];
     const uint8_t count = picross::core::picross_compute_clues(0x319u, 10, clues);
@@ -304,7 +318,7 @@ static void test_generate_solvable_sizes(void) {
 }
 
 int main(void) {
-    test_compute_clues();
+    test_board_line_bits();\n    test_compute_clues();
     test_line_matches();
     test_forced_middle_cell();
     test_propagate_known_cell();

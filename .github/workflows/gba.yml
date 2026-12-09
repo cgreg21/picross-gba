@@ -65,6 +65,12 @@ jobs:
       image: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout Butano engine
+        uses: actions/checkout@v4
+        with:
+          repository: GValiente/butano
+          ref: d8e7e19c2af7bcde1f3dc6e0c1f305b343552633
+          path: butano
       - name: Download Rust GBA library
         uses: actions/download-artifact@v4
         with:

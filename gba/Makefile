@@ -40,6 +40,10 @@ ifndef LIBBUTANOABS
 export LIBBUTANOABS := $(realpath $(LIBBUTANO))
 endif
 
+ifeq ($(BUILD),$(notdir $(CURDIR)))
+GRAPHICS := ../graphics
+endif
+
 ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.c \
                  source/picross_cell_cross.c source/picross_cell_cross_error.c \
                  source/dwarf_ui_assets.c
@@ -76,8 +80,6 @@ export OFILES_SOURCES OFILES
 endif
 
 ifeq ($(BUILD),$(notdir $(CURDIR)))
-OFILES += picross_banner_bn_gfx.o
-
 $(RUST_LIB): $(RUST_DIR)/Cargo.toml $(RUST_DIR)/src/lib.rs
 	cd $(RUST_DIR) && cargo +nightly build -Z build-std=core --target $(RUST_TARGET) --release
 

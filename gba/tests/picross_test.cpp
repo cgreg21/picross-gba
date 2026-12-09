@@ -6,24 +6,26 @@
 
 static void test_apply_cell_action(void) {
     uint8_t cell = 0;
-    assert(!picross::core::picross_apply_cell_action(&cell, true, true, 0, 1, 2));
+    assert(picross::core::picross_apply_cell_action(&cell, true, true, 0, 1, 2)
+           == picross::core::CellActionResult::changed);
     assert(cell == 1);
-    assert(!picross::core::picross_apply_cell_action(&cell, true, false, 0, 1, 2));
+    assert(picross::core::picross_apply_cell_action(&cell, true, false, 0, 1, 2)
+           == picross::core::CellActionResult::unchanged);
     assert(cell == 1);
 
     cell = 0;
-    assert(picross::core::picross_apply_cell_action(&cell, true, false, 0, 1, 2));
-    assert(cell == 2);
-    assert(!picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2));
+    assert(picross::core::picross_apply_cell_action(&cell, true, false, 0, 1, 2)
+           == picross::core::CellActionResult::mistake);
     assert(cell == 2);
 
     cell = 1;
-    assert(!picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2));
+    assert(picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2)
+           == picross::core::CellActionResult::changed);
     assert(cell == 2);
-    cell = 0;
-    assert(!picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2));
-    assert(cell == 2);
-    assert(!picross::core::picross_apply_cell_action(NULL, true, true, 0, 1, 2));
+    assert(picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2)
+           == picross::core::CellActionResult::unchanged);
+    assert(picross::core::picross_apply_cell_action(NULL, true, true, 0, 1, 2)
+           == picross::core::CellActionResult::unchanged);
 }
 
 static void test_solution_cell(void) {

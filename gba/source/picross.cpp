@@ -7,21 +7,22 @@ bool picross_solution_cell(uint32_t solution_row, uint8_t size, uint8_t col) {
     return (solution_row & (1u << (size - 1u - col))) != 0;
 }
 
-bool picross_apply_cell_action(uint8_t *cell, bool fill_action, bool solution_filled,
-                               uint8_t unknown_value, uint8_t marked_value,
-                               uint8_t empty_value) {
-    if (!cell) return false;
+CellActionResult picross_apply_cell_action(uint8_t *cell, bool fill_action,
+                                           bool solution_filled, uint8_t unknown_value,
+                                           uint8_t marked_value, uint8_t empty_value) {
+    if (!cell) return CellActionResult::unchanged;
     if (fill_action) {
-        if (*cell != unknown_value) return false;
+        if (*cell != unknown_value) return CellActionResult::unchanged;
         if (!solution_filled) {
             *cell = empty_value;
-            return true;
+            return CellActionResult::mistake;
         }
         *cell = marked_value;
-    } else if (*cell != empty_value) {
-        *cell = empty_value;
+        return CellActionResult::changed;
     }
-    return false;
+    if (*cell == empty_value) return CellActionResult::unchanged;
+    *cell = empty_value;
+    return CellActionResult::changed;
 }
 
 

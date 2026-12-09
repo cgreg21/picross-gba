@@ -12,6 +12,21 @@ permissions:
   contents: read
 
 jobs:
+  test-rust-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Test Rust core
+        run: |
+          set -euo pipefail
+          cd gba/rust
+          cargo fmt --check
+          cargo test --all-targets
+          cargo test --release --all-targets
+
   test-core:
     runs-on: ubuntu-latest
     steps:

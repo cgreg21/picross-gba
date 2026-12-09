@@ -166,18 +166,18 @@ void PicrossGame::draw_title(void) {
     text(18, 98, "PICROSS GBA", TEXT, 1);
     text(18, 119, "A DIG, B MARK", MUTED, 1);
 
-    draw_panel(112, 22, 108, 116, picross::butano::PanelStyle::iron, 18);
-    text(132, 28, "MAIN MENU", GOLD, 1);
-    const char *items[4] = {"NEW GAME", "CONTINUE", "OPTIONS", "CREDITS"};
-    for(int i = 0; i < 4; i++) {
-        int y = 47 + i * 21;
+    draw_panel(112, 15, 108, 131, picross::butano::PanelStyle::iron, 18);
+    text(132, 21, "MAIN MENU", GOLD, 1);
+    const char *items[5] = {"NEW GAME", "CONTINUE", "EXPEDITION", "OPTIONS", "CREDITS"};
+    for(int i = 0; i < 5; i++) {
+        int y = 39 + i * 20;
         picross::butano::PanelStyle style = i == menu_index
             ? picross::butano::PanelStyle::gold
             : picross::butano::PanelStyle::bronze;
-        draw_panel(120, y, 92, 18, style, 6);
+        draw_panel(120, y, 92, 17, style, 6);
         uint16_t color = i == menu_index ? RGB(69,26,3) : TEXT;
         if(i == 1 && !saved) color = MUTED;
-        text(130, y + 6, items[i], color, 1);
+        text(126, y + 6, items[i], color, 1);
     }
     text(18, 151, "UP DOWN SELECT", TEXT, 1);
 }
@@ -208,6 +208,36 @@ void PicrossGame::draw_credits(void) {
     text(63, 81, "BUILT WITH BUTANO", MUTED, 1);
     text(63, 99, "THANKS FOR PLAYING", GREEN, 1);
     text(85, 151, "B BACK", TEXT, 1);
+}
+void PicrossGame::draw_campaign(void) {
+    picross::butano::text_begin();
+    clear(BG);
+    picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
+    draw_panel(16, 12, 208, 136, picross::butano::PanelStyle::stone, 23);
+    text(72, 22, "EXPEDITION", GOLD, 2);
+    text(32, 49, "MOUNTAIN FORGE", TEXT, 1);
+    text(32, 66, "GOLD", MUTED, 1);
+    number(68, 66, campaign_profile.gold, GOLD);
+    text(130, 66, "BEST FLOOR", MUTED, 1);
+    number(196, 66, campaign_profile.best_floor, GREEN);
+    text(32, 88, "CHOOSE YOUR CLAN", TEXT, 1);
+    const char *classes[3] = {"PROSPECTOR", "WARDEN", "RUN E CASTER"};
+    const char *bonuses[3] = {"GOLD +20%", "+1 HEART", "FREE HINT"};
+    for(int i = 0; i < 3; ++i) {
+        int x = 25 + i * 64;
+        bool selected = static_cast<int>(campaign_profile.selected_class) == i;
+        draw_panel(x, 101, 60, 25, selected
+            ? picross::butano::PanelStyle::gold
+            : picross::butano::PanelStyle::iron, 6);
+        text(x + 4, 106, classes[i], selected ? RGB(69,26,3) : TEXT, 1);
+        text(x + 5, 117, bonuses[i], selected ? RGB(69,26,3) : MUTED, 1);
+    }
+    text(30, 135, "LEFT RIGHT  A START  B BACK", TEXT, 1);
+    if(campaign_active) {
+        text(32, 31, "RUN ACTIVE", GREEN, 1);
+        number(174, 31, campaign_run.floor, GOLD);
+        text(188, 31, "F", GOLD, 1);
+    }
 }
 void PicrossGame::draw_overlay(const char *heading,const char *hint) {
     draw_game();
@@ -250,7 +280,24 @@ void PicrossGame::prepare_puzzle(void) {
     picross::core::picross_prepare_puzzle(grid_size, seed, difficulty, puzzle,
         row_counts, row_clues, col_counts, col_clues);
 }
+void PicrossGame::start_campaign_floor(void) {
+    uint8_t floor = campaign_run.floor;
+    grid_size = floor < 5 ? 5 : floor < 10 ? 10 : floor < 15 ? 15 : 20;
+    difficulty = floor % 5 == 0 ? picross::core::Difficulty::hard
+        : floor < 4 ? picross::core::Difficulty::easy
+        : picross::core::Difficulty::medium;
+    prepare_puzzle();
+    clear_history();
+    elapsed_frames = 0;
+    reset_board();
+    campaign_run.between_floors = false;
+    screen = SCREEN_PLAY;
+}
 void PicrossGame::next_puzzle(void) {
+    if(campaign_active && campaign_run.between_floors) {
+        start_campaign_floor();
+        return;
+    }
     clear_history();
     elapsed_frames=0;
     completed++;
@@ -282,6 +329,14 @@ void PicrossGame::input_game(uint16_t keys) {
         if(result == picross::core::CellActionResult::mistake) {
             mistakes++;
             error_x=cx;error_y=cy;
+            if(campaign_active) {
+                bool defeated = false;
+                picross::core::picross_campaign_apply_mistakes(&campaign_run, 1, &defeated);
+                if(defeated) {
+                    campaign_active = false;
+                    screen = SCREEN_CAMPAIGN;
+                }
+            }
         }
         if(result != picross::core::CellActionResult::unchanged) {
             picross::core::picross_history_push((uint8_t *)undo_history, &undo_count,
@@ -292,7 +347,16 @@ void PicrossGame::input_game(uint16_t keys) {
     if(keys&KEY_START)screen=SCREEN_PAUSE;
     if(keys&KEY_SELECT){clear_history();reset_board();}
     mark_completed_lines();
-    if(complete())screen=SCREEN_WIN;
+    if(complete()) {
+        if(campaign_active) {
+            if(picross::core::picross_campaign_complete_floor(&campaign_profile, &campaign_run,
+                grid_size, difficulty, &campaign_reward)) {
+                screen = SCREEN_WIN;
+            }
+        } else {
+            screen=SCREEN_WIN;
+        }
+    }
     save();
 }
 void PicrossGame::run() {
@@ -310,8 +374,8 @@ void PicrossGame::run() {
 
         switch(screen) {
         case SCREEN_TITLE:
-            if(keys&KEY_UP)menu_index=(menu_index+3)%4;
-            if(keys&KEY_DOWN)menu_index=(menu_index+1)%4;
+            if(keys&KEY_UP)menu_index=(menu_index+4)%5;
+            if(keys&KEY_DOWN)menu_index=(menu_index+1)%5;
             if(keys&KEY_A) {
                 switch(menu_index) {
                 case 0:
@@ -331,8 +395,9 @@ void PicrossGame::run() {
                         screen=SCREEN_PLAY;
                     }
                     break;
-                case 2: screen=SCREEN_OPTIONS; break;
-                case 3: screen=SCREEN_CREDITS; break;
+                case 2: screen=SCREEN_CAMPAIGN; break;
+                case 3: screen=SCREEN_OPTIONS; break;
+                case 4: screen=SCREEN_CREDITS; break;
                 default: break;
                 }
             }
@@ -369,6 +434,27 @@ void PicrossGame::run() {
             if(keys&KEY_B)screen=SCREEN_TITLE;
             if(keys)redraw=true;
             break;
+        case SCREEN_CAMPAIGN:
+            if(keys&KEY_LEFT || keys&KEY_RIGHT) {
+                int selected = static_cast<int>(campaign_profile.selected_class);
+                selected = (selected + ((keys&KEY_RIGHT) ? 1 : 2)) % 3;
+                picross::core::picross_campaign_select_class(&campaign_profile, campaign_active,
+                    static_cast<picross::core::CampaignClass>(selected));
+                redraw = true;
+            }
+            if(keys&KEY_A) {
+                if(campaign_active && campaign_run.between_floors) {
+                    start_campaign_floor();
+                } else if(!campaign_active && picross::core::picross_campaign_start(
+                    &campaign_profile, &campaign_run)) {
+                    campaign_active = true;
+                    start_campaign_floor();
+                }
+                redraw = true;
+            }
+            if(keys&KEY_B)screen=SCREEN_TITLE;
+            if(keys)redraw=true;
+            break;
         case SCREEN_PAUSE:
             if(keys&KEY_START)screen=SCREEN_PLAY;
             if(keys&KEY_B)screen=SCREEN_TITLE;
@@ -385,12 +471,20 @@ void PicrossGame::run() {
             case SCREEN_TITLE: draw_title(); break;
             case SCREEN_OPTIONS: draw_options(); break;
             case SCREEN_CREDITS: draw_credits(); break;
+            case SCREEN_CAMPAIGN: draw_campaign(); break;
             case SCREEN_PLAY:
                 if(previous_screen==SCREEN_TITLE)clear(BG);
                 draw_game();
                 break;
             case SCREEN_PAUSE: draw_overlay("PAUSED","START RESUME"); break;
-            case SCREEN_WIN: draw_overlay("WELL DONE","START NEXT FLOOR"); break;
+            case SCREEN_WIN:
+                draw_overlay(campaign_active ? "FLOOR CLEARED" : "WELL DONE",
+                    campaign_active ? "A DESCEND  B MENU" : "START NEXT FLOOR");
+                if(campaign_active) {
+                    number(105, 100, campaign_reward.gold, GOLD);
+                    text(132, 100, "GOLD", TEXT, 1);
+                }
+                break;
             default: break;
             }
             redraw=false;

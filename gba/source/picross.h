@@ -35,6 +35,9 @@ uint32_t picross_board_row_bits(const uint8_t *cells, uint8_t size,
 uint32_t picross_board_column_bits(const uint8_t *cells, uint8_t size,
                                    uint8_t stride, uint8_t col, uint8_t marked_value);
 
+uint8_t picross_board_progress_percent(const uint8_t *cells, uint8_t size,
+                                            uint8_t stride, uint8_t unknown_value);
+
 bool picross_board_complete(const uint8_t *cells, uint8_t size, uint8_t stride,
                            uint8_t marked_value,
                            const uint8_t row_counts[PICROSS_MAX_SIZE],

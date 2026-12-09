@@ -91,11 +91,8 @@ void PicrossGame::number(int x,int y,int value,uint16_t color) {
     picross::butano::number(x,y,value,color);
 }
 int PicrossGame::progress_percent(void) {
-    int resolved=0;
-    for(int row=0;row<grid_size;row++)
-        for(int col=0;col<grid_size;col++)
-            if(board[row][col]!=UNKNOWN)resolved++;
-    return resolved*100/(grid_size*grid_size);
+    return picross::core::picross_board_progress_percent(
+        (const uint8_t *)board, grid_size, MAX_GRID, UNKNOWN);
 }
 int PicrossGame::cell_size(void) {
     return BOARD_PIXELS / grid_size;

@@ -18,6 +18,23 @@ static void test_board_line_bits(void) {
 }
 
 
+static void test_board_progress_percent(void) {
+    uint8_t board[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    assert(picross::core::picross_board_progress_percent(&board[0][0], 2,
+        PICROSS_MAX_SIZE, 0) == 0);
+    board[0][0] = 1;
+    board[0][1] = 2;
+    assert(picross::core::picross_board_progress_percent(&board[0][0], 2,
+        PICROSS_MAX_SIZE, 0) == 50);
+    board[1][0] = 1;
+    board[1][1] = 1;
+    assert(picross::core::picross_board_progress_percent(&board[0][0], 2,
+        PICROSS_MAX_SIZE, 0) == 100);
+    assert(picross::core::picross_board_progress_percent(NULL, 2,
+        PICROSS_MAX_SIZE, 0) == 0);
+    assert(picross::core::picross_board_progress_percent(&board[0][0], 2, 1, 0) == 0);
+}
+
 static void test_board_complete(void) {
     uint8_t board[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
     uint8_t row_counts[PICROSS_MAX_SIZE] = {1, 1, 1};
@@ -373,6 +390,7 @@ static void test_generate_solvable_sizes(void) {
 int main(void) {
     test_board_line_bits();
     test_board_complete();
+    test_board_progress_percent();
     test_mark_completed_lines();
     test_mark_completed_lines_rejects_invalid_input();
     test_compute_clues();

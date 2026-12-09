@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stdbool.h>
+#include "bn_sram.h"
 #include "picross.h"
 #include "picross_butano.h"
 #include "picross_cell_filled.h"
@@ -9,7 +10,6 @@
 
 #define WIDTH 240
 #define HEIGHT 160
-#define SAVE_MEMORY ((volatile uint8_t *)0x0E000000)
 #define SAVE_MAGIC 0x53
 #define MAX_GRID PICROSS_MAX_SIZE
 #define GRID_X 105
@@ -26,6 +26,11 @@
 #define FILLED RGB(191,123,53)
 #define CROSSED RGB(95,76,69)
 #define GREEN RGB(103,169,105)
+
+struct SaveData {
+    uint8_t bytes[5 + (PICROSS_MAX_SIZE * PICROSS_MAX_SIZE + 3) / 4];
+};
+static SaveData save_data;
 
 typedef uint8_t Cell;
 enum { UNKNOWN, MARKED, EMPTY };
@@ -241,34 +246,35 @@ static bool complete(void) {
     return true;
 }
 static void save(void) {
-    SAVE_MEMORY[0]=SAVE_MAGIC;
-    SAVE_MEMORY[1]=(uint8_t)completed;
-    SAVE_MEMORY[2]=(uint8_t)mistakes;
-    SAVE_MEMORY[3]=grid_size;
-    SAVE_MEMORY[4]=(uint8_t)difficulty;
+    save_data.bytes[0]=SAVE_MAGIC;
+    save_data.bytes[1]=(uint8_t)completed;
+    save_data.bytes[2]=(uint8_t)mistakes;
+    save_data.bytes[3]=grid_size;
+    save_data.bytes[4]=(uint8_t)difficulty;
     for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
         int index=row*grid_size+col;
         int offset=5+index/4,shift=(index%4)*2;
-        uint8_t value=SAVE_MEMORY[offset];
-        SAVE_MEMORY[offset]=(uint8_t)((value&~(3u<<shift))|((uint8_t)board[row][col]<<shift));
+        uint8_t value=save_data.bytes[offset];
+        save_data.bytes[offset]=(uint8_t)((value&~(3u<<shift))|((uint8_t)board[row][col]<<shift));
     }
     saved=true;
+    bn::sram::write(save_data);
 }
 static void load(void) {
-    if(SAVE_MEMORY[0]!=SAVE_MAGIC)return;
-    uint8_t stored_size=SAVE_MEMORY[3];
-    uint8_t stored_difficulty=SAVE_MEMORY[4];
+    if(save_data.bytes[0]!=SAVE_MAGIC)return;
+    uint8_t stored_size=save_data.bytes[3];
+    uint8_t stored_difficulty=save_data.bytes[4];
     if(stored_difficulty>PICROSS_HARD)return;
     for(size_index=0;size_index<sizeof(grid_sizes);size_index++)
         if(grid_sizes[size_index]==stored_size)break;
     if(size_index>=sizeof(grid_sizes))return;
     grid_size=stored_size;
     difficulty=(PicrossDifficulty)stored_difficulty;
-    saved=true;completed=SAVE_MEMORY[1];mistakes=SAVE_MEMORY[2];
+    saved=true;completed=save_data.bytes[1];mistakes=save_data.bytes[2];
     for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
         int index=row*grid_size+col;
         int offset=5+index/4,shift=(index%4)*2;
-        board[row][col]=(Cell)((SAVE_MEMORY[offset]>>shift)&3);
+        board[row][col]=(Cell)((save_data.bytes[offset]>>shift)&3);
         if(board[row][col]>EMPTY)board[row][col]=UNKNOWN;
     }
 }
@@ -338,6 +344,7 @@ static void input_game(uint16_t keys) {
 int main(void) {
     bool redraw = true;
     picross_butano_init();
+    bn::sram::read(save_data);
     load();
     prepare_puzzle();
 

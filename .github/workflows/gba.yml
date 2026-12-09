@@ -96,7 +96,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y mgba-sdl xvfb x11-apps xdotool imagemagick python3-pil
+          sudo apt-get install -y mgba-sdl xvfb x11-apps xdotool imagemagick python3-pil libgl1-mesa-dri mesa-utils
       - name: Boot ROM in mGBA and capture screen
         shell: bash
         run: |
@@ -106,7 +106,7 @@ jobs:
           test -x "$emulator"
           mkdir -p emulator-artifacts
           timeout 25s xvfb-run -a -s "-screen 0 640x480x24" bash -euo pipefail -c '
-            SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software "$1" -l 7 "$2" > emulator-artifacts/mgba.log 2>&1 &
+            SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software LIBGL_ALWAYS_SOFTWARE=1 "$1" -l 7 "$2" > emulator-artifacts/mgba.log 2>&1 &
             emulator_pid=$!
             cleanup() {
               kill -TERM "$emulator_pid" 2>/dev/null || true

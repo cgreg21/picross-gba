@@ -120,12 +120,12 @@ pub fn extract_clues(rows: &[u32], size: usize,
         || col_counts.len() < size || col_clues.len() < size { return false; }
     let mut cols = [0u32; MAX_SIZE];
     for r in 0..size {
-        row_counts[r] = compute_clues(rows[r], size, &mut row_clues[r]);
+        row_counts[r] = compute_clues(rows[r], size, &mut row_clues[r]) as u8;
         for c in 0..size {
             if rows[r] & (1 << (size - 1 - c)) != 0 { cols[c] |= 1 << (size - 1 - r); }
         }
     }
-    for c in 0..size { col_counts[c] = compute_clues(cols[c], size, &mut col_clues[c]); }
+    for c in 0..size { col_counts[c] = compute_clues(cols[c], size, &mut col_clues[c]) as u8; }
     true
 }
 

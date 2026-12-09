@@ -97,12 +97,16 @@ jobs:
           test -s gba/picross-gba.gba
           test "$(od -An -tx1 -j 0xb2 -N1 gba/picross-gba.gba | tr -d '[:space:]')" = "96"
           test "$(wc -c < gba/picross-gba.gba)" -ge 192
-          test -s gba/source/dwarf_ui_assets.c
-          test "$(grep -c '^const uint16_t dwarf_' gba/source/dwarf_ui_assets.c)" -eq 4
           test -s gba/graphics/picross_banner.bmp
           test -s gba/graphics/picross_banner.json
           test -s gba/build/bn_sprite_items_picross_banner.h
           grep -q 'sprite_item picross_banner' gba/build/bn_sprite_items_picross_banner.h
+          for panel in stone bronze iron gold; do
+            test -s "gba/graphics/picross_panel_${panel}.bmp"
+            test -s "gba/graphics/picross_panel_${panel}.json"
+            test -s "gba/build/bn_sprite_items_picross_panel_${panel}.h"
+            grep -q "sprite_item picross_panel_${panel}" "gba/build/bn_sprite_items_picross_panel_${panel}.h"
+          done
       - name: Copy ROM to dist
         shell: bash
         run: |

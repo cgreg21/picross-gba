@@ -30,12 +30,14 @@ void PicrossGame::clear_history(void) {
     undo_count=redo_count=0;
 }
 void PicrossGame::undo_move(void) {
+    if(!undo_count)return;
     if(!picross::core::picross_history_push((uint8_t *)redo_history, &redo_count,
             HISTORY_LIMIT, (const uint8_t *)board, grid_size, MAX_GRID)) return;
     if(picross::core::picross_history_pop((uint8_t *)undo_history, &undo_count,
             HISTORY_LIMIT, (uint8_t *)board, grid_size, MAX_GRID)) save();
 }
 void PicrossGame::redo_move(void) {
+    if(!redo_count)return;
     if(!picross::core::picross_history_push((uint8_t *)undo_history, &undo_count,
             HISTORY_LIMIT, (const uint8_t *)board, grid_size, MAX_GRID)) return;
     if(picross::core::picross_history_pop((uint8_t *)redo_history, &redo_count,

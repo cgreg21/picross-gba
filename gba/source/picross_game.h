@@ -16,7 +16,7 @@ public:
 private:
     typedef uint8_t Cell;
     enum { UNKNOWN, MARKED, EMPTY };
-    enum Screen { TITLE, PLAY, PAUSE, WIN, OPTIONS, CREDITS };
+    enum Screen { SCREEN_TITLE, SCREEN_PLAY, SCREEN_PAUSE, SCREEN_WIN, SCREEN_OPTIONS, SCREEN_CREDITS };
 
     picross::save::Data save_data{};
     const uint8_t grid_sizes[4] = {5, 10, 15, 20};
@@ -30,7 +30,7 @@ private:
     uint8_t col_counts[PICROSS_MAX_SIZE]{};
     uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]{};
     uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]{};
-    Screen screen = TITLE;
+    Screen screen = SCREEN_TITLE;
     int cx = 0, cy = 0, mistakes = 0, completed = 0;
     bool saved = false;
     int error_x = -1, error_y = -1;

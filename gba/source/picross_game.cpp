@@ -177,7 +177,7 @@ void PicrossGame::draw_title(void) {
 
     draw_panel(112, 22, 108, 116, picross::butano::PanelStyle::iron, 18);
     text(132, 28, "MAIN MENU", GOLD, 1);
-    const char *items[4] = {"NEW GAME", "CONTINUE", "OPTIONS", "CREDITS"};
+    const char *items[4] = {"NEW GAME", "CONTINUE", "SCREEN_OPTIONS", "SCREEN_CREDITS"};
     for(int i = 0; i < 4; i++) {
         int y = 47 + i * 21;
         picross::butano::PanelStyle style = i == menu_index
@@ -195,7 +195,7 @@ void PicrossGame::draw_options(void) {
     clear(BG);
     picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
     draw_panel(20, 15, 200, 130, picross::butano::PanelStyle::stone, 23);
-    text(88, 25, "OPTIONS", GOLD, 2);
+    text(88, 25, "SCREEN_OPTIONS", GOLD, 2);
     text(42, 59, "GRID SIZE", TEXT, 1);
     draw_panel(119, 53, 65, 20, picross::butano::PanelStyle::bronze, 6);
     number(144, 60, grid_size, GOLD);
@@ -212,7 +212,7 @@ void PicrossGame::draw_credits(void) {
     clear(BG);
     picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
     draw_panel(20, 15, 200, 130, picross::butano::PanelStyle::stone, 23);
-    text(91, 28, "CREDITS", GOLD, 2);
+    text(91, 28, "SCREEN_CREDITS", GOLD, 2);
     text(48, 62, "DWARF PICROSS GBA", TEXT, 1);
     text(63, 81, "BUILT WITH BUTANO", MUTED, 1);
     text(63, 99, "THANKS FOR PLAYING", GREEN, 1);
@@ -278,7 +278,7 @@ void PicrossGame::next_puzzle(void) {
     completed++;
     prepare_puzzle();
     reset_board();
-    screen=PLAY;
+    screen=SCREEN_PLAY;
 }
 void PicrossGame::mark_completed_lines(void) {
     picross::core::picross_mark_completed_lines(
@@ -310,10 +310,10 @@ void PicrossGame::input_game(uint16_t keys) {
             redo_count=0;
         }
     }
-    if(keys&KEY_START)screen=PAUSE;
+    if(keys&KEY_START)screen=SCREEN_PAUSE;
     if(keys&KEY_SELECT){clear_history();reset_board();}
     mark_completed_lines();
-    if(complete())screen=WIN;
+    if(complete())screen=SCREEN_WIN;
     save();
 }
 void PicrossGame::run() {
@@ -329,13 +329,9 @@ void PicrossGame::run() {
         Screen previous_screen=screen;
 
         switch(screen) {
-        case TITLE:
-            if(keys&KEY_LEFT)size_index=(size_index+3)%4;
-            if(keys&KEY_RIGHT)size_index=(size_index+1)%4;
-            if(keys&(KEY_LEFT|KEY_RIGHT)) {
-                grid_size=grid_sizes[size_index];
-                prepare_puzzle();
-            }
+        case SCREEN_TITLE:
+            if(keys&KEY_UP)menu_index=(menu_index+3)%4;
+            if(keys&KEY_DOWN)menu_index=(menu_index+1)%4;
             if(keys&KEY_A) {
                 switch(menu_index) {
                 case 0:
@@ -343,18 +339,19 @@ void PicrossGame::run() {
                     grid_size=grid_sizes[size_index];
                     prepare_puzzle();
                     reset_board();
-                    screen=PLAY;
+                    screen=SCREEN_PLAY;
                     break;
                 case 1:
                     if(saved) {
                         clear_history();
                         load();
                         prepare_puzzle();
-                        screen=PLAY;
+                        screen=SCREEN_PLAY;
                     }
                     break;
-                case 2: screen=OPTIONS; break;
-                case 3: screen=CREDITS; break;
+                case 2: screen=SCREEN_OPTIONS; break;
+                case 3: screen=SCREEN_CREDITS; break;
+                default: break;
                 }
             }
             if(keys&KEY_START) {
@@ -363,17 +360,17 @@ void PicrossGame::run() {
                 grid_size=grid_sizes[size_index];
                 prepare_puzzle();
                 reset_board();
-                screen=PLAY;
+                screen=SCREEN_PLAY;
             }
             if(keys)redraw=true;
             break;
-        case PLAY:
+        case SCREEN_PLAY:
             if(keys) {
                 input_game(keys);
                 redraw=true;
             }
             break;
-        case OPTIONS:
+        case SCREEN_OPTIONS:
             if(keys&KEY_LEFT)size_index=(size_index+3)%4;
             if(keys&KEY_RIGHT)size_index=(size_index+1)%4;
             if(keys&KEY_UP) difficulty=static_cast<picross::core::Difficulty>((static_cast<uint8_t>(difficulty)+2)%3);
@@ -382,35 +379,36 @@ void PicrossGame::run() {
                 grid_size=grid_sizes[size_index];
                 prepare_puzzle();
             }
-            if(keys&KEY_B)screen=TITLE;
+            if(keys&KEY_B)screen=SCREEN_TITLE;
             if(keys)redraw=true;
             break;
-        case CREDITS:
-            if(keys&KEY_B)screen=TITLE;
+        case SCREEN_CREDITS:
+            if(keys&KEY_B)screen=SCREEN_TITLE;
             if(keys)redraw=true;
             break;
-        case PAUSE:
-            if(keys&KEY_START)screen=PLAY;
-            if(keys&KEY_B)screen=TITLE;
+        case SCREEN_PAUSE:
+            if(keys&KEY_START)screen=SCREEN_PLAY;
+            if(keys&KEY_B)screen=SCREEN_TITLE;
             break;
-        case WIN:
+        case SCREEN_WIN:
             if(keys&(KEY_START|KEY_A))next_puzzle();
-            if(keys&KEY_B)screen=TITLE;
+            if(keys&KEY_B)screen=SCREEN_TITLE;
             break;
         }
 
         if(screen!=previous_screen)redraw=true;
         if(redraw) {
             switch(screen) {
-            case TITLE: draw_title(); break;
-            case OPTIONS: draw_options(); break;
-            case CREDITS: draw_credits(); break;
-            case PLAY:
-                if(previous_screen==TITLE)clear(BG);
+            case SCREEN_TITLE: draw_title(); break;
+            case SCREEN_OPTIONS: draw_options(); break;
+            case SCREEN_CREDITS: draw_credits(); break;
+            case SCREEN_PLAY:
+                if(previous_screen==SCREEN_TITLE)clear(BG);
                 draw_game();
                 break;
-            case PAUSE: draw_overlay("PAUSED","START RESUME"); break;
-            case WIN: draw_overlay("WELL DONE","START NEXT FLOOR"); break;
+            case SCREEN_PAUSE: draw_overlay("PAUSED","START RESUME"); break;
+            case SCREEN_WIN: draw_overlay("WELL DONE","START NEXT FLOOR"); break;
+            default: break;
             }
             redraw=false;
         }

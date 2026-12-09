@@ -77,7 +77,7 @@ def main():
         sheet.paste(part, (index * FRAME + 8, 5))
 
     GRAPHICS.mkdir(parents=True, exist_ok=True)
-    save_sprite("picross_banner", sheet, FRAME, FRAME)
+    save_sprite("picross_banner", sheet, FRAME, FRAME, 4)
     generate_panels()
     generate_cursor()
 

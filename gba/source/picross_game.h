@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "picross_save.h"
 #include "picross.h"
+#include "picross_butano.h"
 
 #define MAX_GRID PICROSS_MAX_SIZE
 #define HISTORY_LIMIT 16
@@ -54,7 +55,8 @@ private:
     int progress_percent();
     int cell_size();
     void draw_clues();
-    void draw_panel(int x, int y, int width, int height, int type, int border);
+    void draw_panel(int x, int y, int width, int height,
+                    picross::butano::PanelStyle style, int border);
     void draw_banner(int x, int y);
     void draw_board();
     void draw_game();

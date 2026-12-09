@@ -37,17 +37,10 @@ static uint8_t size_index = 1;
 static uint8_t grid_size = 10;
 static PicrossDifficulty difficulty = PICROSS_MEDIUM;
 static uint32_t puzzle[MAX_GRID];
-static const uint8_t font[36][5] = {
+static const uint8_t font[10][5] = {
     {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},
     {5,5,7,1,1},{7,4,7,1,7},{7,4,7,5,7},{7,1,1,1,1},
-    {7,5,7,5,7},{7,5,7,1,7},
-    {7,5,7,5,5},{6,5,6,5,6},{7,4,4,4,7},{6,5,5,5,6},
-    {7,4,6,4,7},{7,4,6,4,4},{7,4,5,5,7},{5,5,7,5,5},
-    {7,2,2,2,7},{1,1,1,5,7},{5,5,6,5,5},{4,4,4,4,7},
-    {5,7,7,5,5},{5,7,7,7,5},{7,5,5,5,7},{7,5,7,4,4},
-    {7,5,5,7,1},{7,5,7,6,5},{7,4,7,1,7},{7,2,2,2,2},
-    {5,5,5,5,7},{5,5,5,5,2},{5,5,7,7,5},{5,5,2,5,5},
-    {5,5,2,2,2},{7,1,2,4,7}
+    {7,5,7,5,7},{7,5,7,1,7}
 };
 static Cell board[MAX_GRID][MAX_GRID];
 static uint8_t row_counts[PICROSS_MAX_SIZE];
@@ -122,24 +115,22 @@ static void frame(int x,int y,int w,int h,uint16_t c) {
     rect(x,y,w,1,c); rect(x,y+h-1,w,1,c);
     rect(x,y,1,h,c); rect(x+w-1,y,1,h,c);
 }
-static int glyph(char c) {
-    if(c>='0'&&c<='9')return c-'0';
-    if(c>='A'&&c<='Z')return 10+c-'A';
-    return -1;
-}
-static void text(int x,int y,const char *s,uint16_t color,int scale) {
-    while(*s) {
-        int g=glyph(*s++);
-        if(g>=0) for(int j=0;j<5;j++) for(int i=0;i<3;i++)
-            if(font[g][j]&(1u<<(2-i)))rect(x+i*scale,y+j*scale,scale,scale,color);
-        x+=4*scale;
-    }
+static void text(int x,int y,const char *value,uint16_t color,int scale) {
+    (void)scale;
+    picross_butano_text(x,y,value,color);
 }
 static void number(int x,int y,int n,uint16_t color) {
     char digits[8];int count=0;
     if(n==0)digits[count++]='0';
     while(n>0&&count<7){digits[count++]=(char)('0'+n%10);n/=10;}
-    for(int i=count-1;i>=0;i--){char s[2]={digits[i],0};text(x,y,s,color,1);x+=4;}
+    for(int index=count-1;index>=0;index--) {
+        int glyph=digits[index]-'0';
+        for(int row=0;row<5;row++)
+            for(int col=0;col<3;col++)
+                if(font[glyph][row]&(1u<<(2-col)))
+                    rect(x+col,y+row,1,1,color);
+        x+=4;
+    }
 }
 static uint32_t player_row(int row) {
     uint32_t bits=0;
@@ -206,6 +197,7 @@ static void draw_board(void) {
                               CURSOR, RGB(255,0,255));
 }
 static void draw_game(void) {
+    picross_butano_text_begin();
     picross_butano_hide_panels();
     /* Remove a possible pause/victory panel without clearing the whole frame. */
     rect(43,58,154,46,BG);
@@ -230,6 +222,7 @@ static void draw_game(void) {
     number(204,149,mistakes,GOLD);
 }
 static void draw_title(void) {
+    picross_butano_text_begin();
     clear(BG);
     draw_panel(18,18,204,126,PANEL_STONE,23);
     text(69,25,"DWARF PICROSS",GOLD,2);

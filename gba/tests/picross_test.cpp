@@ -614,6 +614,7 @@ static void test_campaign(void) {
     assert(run.floor == 1 && run.hearts == 3 && run.max_hearts == 3);
     assert(!run.between_floors);
 
+    profile.gold = 120;
     assert(picross_campaign_buy_relic(&profile, NULL, CampaignRelic::mithril_pickaxe));
     assert(profile.gold == 0 && profile.equipped_relic == CampaignRelic::mithril_pickaxe);
     assert(!picross_campaign_buy_relic(&profile, NULL, CampaignRelic::mithril_pickaxe));

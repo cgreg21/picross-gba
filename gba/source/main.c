@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include "picross.h"
 #include "picross_rust.h"
+#include "picross_butano.h"
 #include "picross_cell_filled.h"
 #include "picross_cell_filled_solved.h"
 #include "picross_cell_cross.h"
@@ -406,14 +407,13 @@ static void input_game(uint16_t keys) {
 }
 int main(void) {
     bool redraw = true;
-    irqInit();
-    irqEnable(IRQ_VBLANK);
+    picross_butano_init();
     SetMode(MODE_3|BG2_ENABLE);
     load();
     prepare_puzzle();
 
     while(1) {
-        VBlankIntrWait();
+        picross_butano_update();
         scanKeys();
         uint16_t keys=keysDown();
         Screen previous_screen=screen;

@@ -32,6 +32,7 @@ private:
     uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]{};
     Screen screen = SCREEN_TITLE;
     int cx = 0, cy = 0, mistakes = 0, completed = 0;
+    uint32_t elapsed_frames = 0;
     bool saved = false;
     int error_x = -1, error_y = -1;
     uint8_t undo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID]{};

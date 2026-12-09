@@ -12,7 +12,7 @@
 #define HEIGHT 160
 #define SAVE_MAGIC 0x53
 #define GRID_X 80
-#define GRID_Y 62
+#define GRID_Y 56
 #define BOARD_PIXELS 80
 #define RGB(r,g,b) ((uint16_t)(((r)>>3) | (((g)>>3)<<5) | (((b)>>3)<<10)))
 #define BG RGB(19,17,26)
@@ -100,24 +100,24 @@ int PicrossGame::cell_size(void) {
 void PicrossGame::draw_clues(void) {
     int cell = cell_size();
     for(int row=0;row<grid_size;row++){
-        int x=GRID_X-5-row_counts[row]*7;
+        int x=GRID_X-4-row_counts[row]*4;
         int y=GRID_Y+row*cell+(cell-5)/2;
         bool solved=picross::core::picross_line_matches(picross::core::picross_board_row_bits((const uint8_t *)board, grid_size, MAX_GRID, row, MARKED),grid_size,
                                          row_clues[row],row_counts[row]);
         uint16_t color=row==cy?GOLD:(solved?GREEN:TEXT);
         for(int i=0;i<row_counts[row];i++){
             number(x,y,row_clues[row][i],color);
-            x+=7;
+            x+=4;
         }
     }
     for(int col=0;col<grid_size;col++){
         int count=col_counts[col];
-        int y=GRID_Y-count*6-2;
+        int y=GRID_Y-count*4-2;
         bool solved=picross::core::picross_line_matches(picross::core::picross_board_column_bits((const uint8_t *)board, grid_size, MAX_GRID, col, MARKED),grid_size,
                                          col_clues[col],col_counts[col]);
         uint16_t color=col==cx?GOLD:(solved?GREEN:TEXT);
         for(int i=0;i<count;i++)
-            number(GRID_X+col*cell+(cell-3)/2,y+i*6,col_clues[col][i],color);
+            number(GRID_X+col*cell+(cell-3)/2,y+i*4,col_clues[col][i],color);
     }
 }
 void PicrossGame::draw_panel(int x, int y, int width, int height, picross::butano::PanelStyle style, int border) {
@@ -142,7 +142,7 @@ void PicrossGame::draw_board(void) {
 void PicrossGame::draw_game(void) {
     picross::butano::text_begin();
     picross::butano::hide_panels();
-    clear(BG);
+    picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
 
     rect(0,0,WIDTH,12,PANEL);
     frame(0,0,WIDTH,12,LINE);
@@ -159,16 +159,18 @@ void PicrossGame::draw_game(void) {
     text(8,119,"PROG",MUTED,1);
     number(8,129,progress_percent(),GREEN);
 
-    draw_panel(74,53,92,92,picross::butano::PanelStyle::stone,23);
+    draw_panel(74,47,92,92,picross::butano::PanelStyle::stone,23);
     draw_clues();
     draw_board();
 
     draw_panel(187,24,49,48,picross::butano::PanelStyle::iron,6);
-    text(193,32,"ERRORS",MUTED,1);
-    number(202,48,mistakes,GOLD);
+    text(196,32,"TIME",MUTED,1);
+    number(193,48,(int)(elapsed_frames / 3600),GOLD);
+    text(203,48,":",GOLD,1);
+    number(210,48,(int)((elapsed_frames / 60) % 60),GOLD);
     draw_panel(187,80,49,48,picross::butano::PanelStyle::bronze,6);
-    text(194,89,"FLOOR",MUTED,1);
-    number(202,106,completed+1,GOLD);
+    text(191,89,"ERRORS",MUTED,1);
+    number(202,106,mistakes,GOLD);
 
     rect(4,145,232,13,PANEL);
     frame(4,145,232,13,LINE);
@@ -336,6 +338,7 @@ void PicrossGame::run() {
 
     while(1) {
         picross::butano::update();
+        if(screen==SCREEN_PLAY) ++elapsed_frames;
         uint16_t keys=picross::butano::keys_down();
         Screen previous_screen=screen;
 

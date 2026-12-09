@@ -16,6 +16,8 @@ enum {
 
 void picross_butano_init(void);
 void picross_butano_update(void);
+void picross_butano_text_begin(void);
+void picross_butano_text(int x, int y, const char* value, uint16_t color);
 uint16_t picross_butano_keys_down(void);
 void picross_butano_clear(uint16_t color);
 void picross_butano_banner(int x, int y);

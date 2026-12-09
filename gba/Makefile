@@ -65,6 +65,13 @@ source/dwarf_ui_assets.c: assets/dwarf-stone-panel.png assets/dwarf-bronze-activ
 
 include $(LIBBUTANOABS)/butano.mak
 
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+GENERATED_OBJECTS := $(notdir $(ASSET_SOURCES:.c=.o))
+OFILES_SOURCES += $(GENERATED_OBJECTS)
+OFILES += $(GENERATED_OBJECTS)
+export OFILES_SOURCES OFILES
+endif
+
 ifeq ($(BUILD),$(notdir $(CURDIR)))
 $(RUST_LIB): $(RUST_DIR)/Cargo.toml $(RUST_DIR)/src/lib.rs
 	cd $(RUST_DIR) && cargo +nightly build -Z build-std=core --target $(RUST_TARGET) --release

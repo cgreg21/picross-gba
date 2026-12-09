@@ -129,21 +129,21 @@ static void test_line_clue_status(void) {
 
     const uint8_t back[] = {0, 0, 2, 1, 1};
     const uint8_t back_clues[] = {1, 2};
-    assert(picross::core::picross_line_clue_status(back, 5, back_clues, 2, 1, 0, EMPTY,
+    assert(picross::core::picross_line_clue_status(back, 5, back_clues, 2, 1, 0, 2,
         completed, &line_complete));
     assert(completed[0] == 0 && completed[1] == 1 && !line_complete);
 
     const uint8_t solved[] = {1, 1, 2, 1, 2};
-    assert(picross::core::picross_line_clue_status(solved, 5, clues, 2, 1, 0, EMPTY,
+    assert(picross::core::picross_line_clue_status(solved, 5, clues, 2, 1, 0, 2,
         completed, &line_complete));
     assert(completed[0] == 1 && completed[1] == 1 && line_complete);
 
     const uint8_t empty_clue[] = {0};
     const uint8_t crossed[] = {2, 2, 2};
-    assert(picross::core::picross_line_clue_status(crossed, 3, empty_clue, 1, 1, 0, EMPTY,
+    assert(picross::core::picross_line_clue_status(crossed, 3, empty_clue, 1, 1, 0, 2,
         completed, &line_complete));
     assert(completed[0] == 1 && line_complete);
-    assert(!picross::core::picross_line_clue_status(NULL, 5, clues, 2, 1, 0, EMPTY,
+    assert(!picross::core::picross_line_clue_status(NULL, 5, clues, 2, 1, 0, 2,
         completed, &line_complete));
 }
 

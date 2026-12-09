@@ -11,7 +11,7 @@
 #define WIDTH 240
 #define HEIGHT 160
 #define SAVE_MAGIC 0x53
-#define GRID_X 105
+#define GRID_X 80
 #define GRID_Y 62
 #define BOARD_PIXELS 80
 #define RGB(r,g,b) ((uint16_t)(((r)>>3) | (((g)>>3)<<5) | (((b)>>3)<<10)))
@@ -142,27 +142,38 @@ void PicrossGame::draw_board(void) {
 void PicrossGame::draw_game(void) {
     picross::butano::text_begin();
     picross::butano::hide_panels();
-    /* Remove a possible pause/victory panel without clearing the whole frame. */
-    rect(43,58,154,46,BG);
+    clear(BG);
+
     rect(0,0,WIDTH,12,PANEL);
     frame(0,0,WIDTH,12,LINE);
-    text(7,3,"THE FORGE",GOLD,1);
-    text(65,3,"PROG",MUTED,1);
-    number(85,3,progress_percent(),GOLD);
-    text(99,3,"%",GOLD,1);
-    text(160,3,"FLOOR",TEXT,1);
-    number(190,3,completed+1,GOLD);
+    text(7,3,"DWARF PICROSS",GOLD,1);
+    text(164,3,"FLOOR",MUTED,1);
+    number(202,3,completed+1,GOLD);
 
-    draw_panel(96,53,98,98,picross::butano::PanelStyle::stone,23);
+    draw_panel(4,20,31,119,picross::butano::PanelStyle::stone,6);
+    text(8,27,"THE",TEXT,1);
+    text(8,36,"FORGE",GOLD,1);
+    draw_banner(7,53);
+    text(8,91,"GRID",MUTED,1);
+    number(8,102,grid_size,TEXT);
+    text(8,119,"PROG",MUTED,1);
+    number(8,129,progress_percent(),GREEN);
+
+    draw_panel(74,53,92,92,picross::butano::PanelStyle::stone,23);
     draw_clues();
     draw_board();
 
-    rect(5,145,230,13,PANEL);
-    frame(5,145,230,13,LINE);
-    text(9,149,"L UNDO R REDO",TEXT,1);
-    text(68,149,"A FILL B CROSS",TEXT,1);
-    text(180,149,"ERR",MUTED,1);
-    number(204,149,mistakes,GOLD);
+    draw_panel(187,24,49,48,picross::butano::PanelStyle::iron,6);
+    text(193,32,"ERRORS",MUTED,1);
+    number(202,48,mistakes,GOLD);
+    draw_panel(187,80,49,48,picross::butano::PanelStyle::bronze,6);
+    text(194,89,"FLOOR",MUTED,1);
+    number(202,106,completed+1,GOLD);
+
+    rect(4,145,232,13,PANEL);
+    frame(4,145,232,13,LINE);
+    text(8,149,"L UNDO  R REDO",TEXT,1);
+    text(113,149,"A FILL  B CROSS",TEXT,1);
 }
 void PicrossGame::draw_title(void) {
     picross::butano::text_begin();
@@ -177,7 +188,7 @@ void PicrossGame::draw_title(void) {
 
     draw_panel(112, 22, 108, 116, picross::butano::PanelStyle::iron, 18);
     text(132, 28, "MAIN MENU", GOLD, 1);
-    const char *items[4] = {"NEW GAME", "CONTINUE", "SCREEN_OPTIONS", "SCREEN_CREDITS"};
+    const char *items[4] = {"NEW GAME", "CONTINUE", "OPTIONS", "CREDITS"};
     for(int i = 0; i < 4; i++) {
         int y = 47 + i * 21;
         picross::butano::PanelStyle style = i == menu_index
@@ -195,7 +206,7 @@ void PicrossGame::draw_options(void) {
     clear(BG);
     picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
     draw_panel(20, 15, 200, 130, picross::butano::PanelStyle::stone, 23);
-    text(88, 25, "SCREEN_OPTIONS", GOLD, 2);
+    text(88, 25, "OPTIONS", GOLD, 2);
     text(42, 59, "GRID SIZE", TEXT, 1);
     draw_panel(119, 53, 65, 20, picross::butano::PanelStyle::bronze, 6);
     number(144, 60, grid_size, GOLD);
@@ -212,7 +223,7 @@ void PicrossGame::draw_credits(void) {
     clear(BG);
     picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
     draw_panel(20, 15, 200, 130, picross::butano::PanelStyle::stone, 23);
-    text(91, 28, "SCREEN_CREDITS", GOLD, 2);
+    text(91, 28, "CREDITS", GOLD, 2);
     text(48, 62, "DWARF PICROSS GBA", TEXT, 1);
     text(63, 81, "BUILT WITH BUTANO", MUTED, 1);
     text(63, 99, "THANKS FOR PLAYING", GREEN, 1);

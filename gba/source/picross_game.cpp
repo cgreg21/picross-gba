@@ -10,7 +10,6 @@
 
 #define WIDTH 240
 #define HEIGHT 160
-#define SAVE_MAGIC 0x53
 #define GRID_X 80
 #define GRID_Y 56
 #define BOARD_PIXELS 80
@@ -215,37 +214,25 @@ bool PicrossGame::complete(void) {
         row_counts, row_clues, col_counts, col_clues);
 }
 void PicrossGame::save(void) {
-    save_data.bytes[0]=SAVE_MAGIC;
-    save_data.bytes[1]=(uint8_t)completed;
-    save_data.bytes[2]=(uint8_t)mistakes;
-    save_data.bytes[3]=grid_size;
-    save_data.bytes[4]=(uint8_t)difficulty;
-    for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
-        int index=row*grid_size+col;
-        int offset=5+index/4,shift=(index%4)*2;
-        uint8_t value=save_data.bytes[offset];
-        save_data.bytes[offset]=(uint8_t)((value&~(3u<<shift))|((uint8_t)board[row][col]<<shift));
-    }
+    if(!picross::core::picross_save_encode(save_data.bytes, sizeof(save_data.bytes),
+        (uint8_t)completed, (uint8_t)mistakes, grid_size, (uint8_t)difficulty,
+        (const uint8_t *)board, MAX_GRID)) return;
     saved=true;
     picross::save::write(save_data);
 }
 void PicrossGame::load(void) {
-    if(save_data.bytes[0]!=SAVE_MAGIC)return;
-    uint8_t stored_size=save_data.bytes[3];
-    uint8_t stored_difficulty=save_data.bytes[4];
-    if(stored_difficulty>static_cast<uint8_t>(picross::core::Difficulty::hard))return;
+    uint8_t stored_size, stored_difficulty, stored_completed, stored_mistakes;
+    if(!picross::core::picross_save_decode(save_data.bytes, sizeof(save_data.bytes),
+        &stored_completed, &stored_mistakes, &stored_size, &stored_difficulty,
+        (uint8_t *)board, MAX_GRID)) return;
+
     for(size_index=0;size_index<sizeof(grid_sizes);size_index++)
         if(grid_sizes[size_index]==stored_size)break;
-    if(size_index>=sizeof(grid_sizes))return;
     grid_size=stored_size;
     difficulty=(picross::core::Difficulty)stored_difficulty;
-    saved=true;completed=save_data.bytes[1];mistakes=save_data.bytes[2];
-    for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
-        int index=row*grid_size+col;
-        int offset=5+index/4,shift=(index%4)*2;
-        board[row][col]=(Cell)((save_data.bytes[offset]>>shift)&3);
-        if(board[row][col]>EMPTY)board[row][col]=UNKNOWN;
-    }
+    saved=true;
+    completed=stored_completed;
+    mistakes=stored_mistakes;
 }
 void PicrossGame::reset_board(void) {
     for(int row=0;row<grid_size;row++)

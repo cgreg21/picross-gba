@@ -40,6 +40,17 @@ bool picross_history_push(uint8_t *history, uint8_t *count, uint8_t capacity,
                           const uint8_t *board, uint8_t size, uint8_t stride);
 bool picross_history_pop(uint8_t *history, uint8_t *count, uint8_t capacity,
                          uint8_t *board, uint8_t size, uint8_t stride);
+#define PICROSS_SAVE_MAGIC 0x53
+#define PICROSS_SAVE_HEADER_SIZE 5
+#define PICROSS_SAVE_DATA_SIZE (PICROSS_SAVE_HEADER_SIZE + (PICROSS_MAX_SIZE * PICROSS_MAX_SIZE + 3) / 4)
+
+bool picross_save_encode(uint8_t *data, uint16_t data_size, uint8_t completed,
+                         uint8_t mistakes, uint8_t grid_size, uint8_t difficulty,
+                         const uint8_t *board, uint8_t stride);
+bool picross_save_decode(const uint8_t *data, uint16_t data_size,
+                         uint8_t *completed, uint8_t *mistakes,
+                         uint8_t *grid_size, uint8_t *difficulty,
+                         uint8_t *board, uint8_t stride);
 enum class CellActionResult : uint8_t { unchanged, changed, mistake };
 CellActionResult picross_apply_cell_action(uint8_t *cell, bool fill_action,
                                            bool solution_filled, uint8_t unknown_value,

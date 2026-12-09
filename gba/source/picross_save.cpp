@@ -1,12 +1,16 @@
 #include "bn_sram.h"
 #include "picross_save.h"
 
-void picross_save_read(PicrossSaveData& data)
+namespace picross::save {
+
+void read(Data& data)
 {
     bn::sram::read(data);
 }
 
-void picross_save_write(const PicrossSaveData& data)
+void write(const Data& data)
 {
     bn::sram::write(data);
 }
+
+} // namespace picross::save

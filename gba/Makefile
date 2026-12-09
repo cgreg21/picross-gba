@@ -1,4 +1,5 @@
 # Picross GBA built with Butano and the Rust puzzle core.
+.DEFAULT_GOAL := all
 TARGET := picross-gba
 BUILD := build
 LIBBUTANO := ../butano/butano

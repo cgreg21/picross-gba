@@ -562,6 +562,40 @@ static void test_prepare_puzzle(void) {
         rows, NULL, clues, counts, clues));
 }
 
+
+static void test_smart_hint(void) {
+    uint8_t board[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    uint32_t solution[PICROSS_MAX_SIZE] = {0};
+    uint8_t row_counts[PICROSS_MAX_SIZE] = {1, 1, 1};
+    uint8_t col_counts[PICROSS_MAX_SIZE] = {1, 1, 1};
+    uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
+    picross::core::HintResult hint{};
+
+    solution[0] = 0x4u;
+    solution[1] = 0x2u;
+    solution[2] = 0x1u;
+    for (uint8_t i = 0; i < 3; i++) {
+        row_clues[i][0] = 1;
+        col_clues[i][0] = 1;
+    }
+
+    assert(picross::core::picross_find_smart_hint(&board[0][0], solution, 3,
+        PICROSS_MAX_SIZE, row_counts, row_clues, col_counts, col_clues,
+        0, 1, 2, 0, &hint));
+    assert(hint.row == 0 && hint.col == 1 && hint.target == 1 && !hint.is_correction);
+
+    board[0][0] = 1;
+    assert(picross::core::picross_find_smart_hint(&board[0][0], solution, 3,
+        PICROSS_MAX_SIZE, row_counts, row_clues, col_counts, col_clues,
+        0, 1, 2, 0, &hint));
+    assert(hint.row == 0 && hint.col == 0 && hint.target == 2 && hint.is_correction);
+
+    assert(!picross::core::picross_find_smart_hint(NULL, solution, 3,
+        PICROSS_MAX_SIZE, row_counts, row_clues, col_counts, col_clues,
+        0, 1, 2, 0, &hint));
+}
+
 static void test_puzzle_seed(void) {
     using picross::core::Difficulty;
     assert(picross::core::picross_puzzle_seed(0, 5, Difficulty::easy) == 0x50494352u + 5u * 31u);
@@ -599,6 +633,7 @@ int main(void) {
     test_exhaustive_grid_solver();
     test_reject_contradictory_grid();
     test_prepare_puzzle();
+    test_smart_hint();
     test_puzzle_seed();
     puts("Picross core tests passed.");
     return 0;

@@ -4,6 +4,7 @@
 #include "bn_sp_direct_bitmap_bg_ptr.h"
 #include "bn_sp_direct_bitmap_bg_painter.h"
 #include "bn_sprite_items_picross_banner.h"
+#include "bn_sprite_items_picross_cursor.h"
 #include "bn_sprite_items_picross_panel_stone.h"
 #include "bn_sprite_items_picross_panel_bronze.h"
 #include "bn_sprite_items_picross_panel_iron.h"
@@ -23,6 +24,7 @@ bn::optional<bn::sp_direct_bitmap_bg_ptr> background;
 bn::optional<bn::sprite_ptr> banner_left;
 bn::optional<bn::sprite_ptr> banner_middle;
 bn::optional<bn::sprite_ptr> banner_right;
+bn::optional<bn::sprite_ptr> cursor_sprite;
 bn::optional<bn::sprite_ptr> stone_panel[9];
 bn::optional<bn::sprite_ptr> bronze_panel[9];
 bn::optional<bn::sprite_ptr> iron_panel[9];
@@ -64,6 +66,7 @@ void show_panel(bn::optional<bn::sprite_ptr>* sprites, const bn::sprite_item& it
 
 void hide_banner()
 {
+    if(cursor_sprite) cursor_sprite->set_visible(false);
     if(banner_left) banner_left->set_visible(false);
     if(banner_middle) banner_middle->set_visible(false);
     if(banner_right) banner_right->set_visible(false);
@@ -71,6 +74,7 @@ void hide_banner()
     hide_panel(bronze_panel);
     hide_panel(iron_panel);
     hide_panel(gold_panel);
+    if(cursor_sprite) cursor_sprite->set_visible(false);
 }
 
 void draw_text(int x, int y, const char* value, uint16_t color)
@@ -183,8 +187,7 @@ void picross_butano_draw_board(int x, int y, int pixels, int grid_size,
                                            const uint16_t *filled, const uint16_t *filled_solved,
                                            const uint16_t *cross, const uint16_t *cross_error,
                                            uint16_t line_color, uint16_t stone_color,
-                                           uint16_t cell_color, uint16_t cursor_color,
-                                           uint16_t transparent)
+                                           uint16_t cell_color, uint16_t transparent)
 {
     if(! cells || ! row_solved || ! col_solved || grid_size <= 0 ||
        grid_size > cells_stride || grid_size > 20 || pixels <= 0) return;
@@ -223,12 +226,15 @@ void picross_butano_draw_board(int x, int y, int pixels, int grid_size,
         }
     }
 
-    int cursor_left = x + cursor_x * cell;
-    int cursor_top = y + cursor_y * cell;
-    picross_butano_rect(cursor_left, cursor_top, cell, 1, cursor_color);
-    picross_butano_rect(cursor_left, cursor_top + cell - 1, cell, 1, cursor_color);
-    picross_butano_rect(cursor_left, cursor_top, 1, cell, cursor_color);
-    picross_butano_rect(cursor_left + cell - 1, cursor_top, 1, cell, cursor_color);
+    if(! cursor_sprite)
+    {
+        cursor_sprite = bn::sprite_items::picross_cursor.create_sprite(0, 0);
+    }
+
+    cursor_sprite->set_position(bn::fixed(x + cursor_x * cell + cell / 2 - 120),
+                                bn::fixed(y + cursor_y * cell + cell / 2 - 80));
+    cursor_sprite->set_scale(bn::fixed(cell) / 8);
+    cursor_sprite->set_visible(true);
 }
 
 void picross_butano_clear(uint16_t color)

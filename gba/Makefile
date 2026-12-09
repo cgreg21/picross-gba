@@ -41,7 +41,8 @@ export LIBBUTANOABS := $(realpath $(LIBBUTANO))
 endif
 
 ifeq ($(BUILD),$(notdir $(CURDIR)))
-GRAPHICS := ../graphics
+SOURCES := ../source .
+GRAPHICS :=
 endif
 
 ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.c \

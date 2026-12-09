@@ -9,6 +9,8 @@
 #include "picross_cell_cross_error.h"
 #include "dwarf_ui_assets.h"
 
+#define WIDTH 240
+#define HEIGHT 160
 #define SAVE_MEMORY ((volatile uint8_t *)0x0E000000)
 #define SAVE_MAGIC 0x53
 #define MAX_GRID PICROSS_MAX_SIZE

@@ -50,6 +50,17 @@ def generate_panels():
         save_sprite(name, sheet, PATCH, PATCH, 4)
 
 
+def generate_cursor():
+    cursor = Image.new("RGBA", (8, 8), (255, 0, 255, 0))
+    color = (255, 236, 128, 255)
+    for position in range(8):
+        cursor.putpixel((position, 0), color)
+        cursor.putpixel((position, 7), color)
+        cursor.putpixel((0, position), color)
+        cursor.putpixel((7, position), color)
+    save_sprite("picross_cursor", cursor, 8, 8, 4)
+
+
 def main():
     source = Image.open(SOURCE).convert("RGBA")
     if source.size != (1376, 768):
@@ -68,6 +79,7 @@ def main():
     GRAPHICS.mkdir(parents=True, exist_ok=True)
     save_sprite("picross_banner", sheet, FRAME, FRAME)
     generate_panels()
+    generate_cursor()
 
 
 if __name__ == "__main__":

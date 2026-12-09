@@ -71,5 +71,6 @@ The original UI textures from `cgreg21/picross` are preserved in `assets/`:
 The build converts each source with its original 9-slice border into a 96 × 96
 RGB555 sprite. The stone panel is rendered behind the board and title screen;
 bronze and iron textures mark the selected grid size and difficulty; the gold
-texture is used for the title action and pause/victory overlays. The four generated
-sprites occupy 36 KiB in the ROM. Python 3 and Pillow are required at build time.
+texture is used for the title action and pause/victory overlays. The original forge banner is cropped to 144 × 54 pixels for the title screen.
+All five generated sprites occupy about 87.2 KiB in the ROM. Python 3 and Pillow
+are required at build time.

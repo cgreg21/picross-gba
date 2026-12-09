@@ -219,6 +219,14 @@ static void draw_asset(int x, int y, int width, int height,
         }
     }
 }
+static void draw_banner(int x,int y) {
+    for(int dy=0;dy<54;dy++)for(int dx=0;dx<144;dx++) {
+        uint16_t color=dwarf_forge_bannerBitmap[dy*144+dx];
+        if(color!=RGB(255,0,255) &&
+           x+dx>=0 && x+dx<WIDTH && y+dy>=0 && y+dy<HEIGHT)
+            FRAMEBUFFER[(y+dy)*WIDTH+x+dx]=color;
+    }
+}
 static void draw_board(void) {
     int cell=cell_size();
     bool row_solved[MAX_GRID], col_solved[MAX_GRID];
@@ -269,21 +277,21 @@ static void draw_game(void) {
 }
 static void draw_title(void) {
     clear(BG);
-    draw_nine_slice(18,19,204,121,dwarf_stone_panelBitmap,23);
-    text(69,37,"DWARF PICROSS",GOLD,2);
-    text(65,63,"THE FORGE OF LOGIC",TEXT,1);
-    rect(48,84,144,1,LINE);
-    text(62,96,"GRID SIZE",TEXT,1);
-    draw_nine_slice(97,91,50,17,dwarf_bronze_activeBitmap,6);
-    number(101,96,grid_size,GOLD);
-    text(62,108,"RANK",TEXT,1);
-    draw_nine_slice(97,103,75,17,dwarf_iron_buttonBitmap,6);
-    if(difficulty==PICROSS_EASY)text(101,108,"EASY",GREEN,1);
-    else if(difficulty==PICROSS_MEDIUM)text(101,108,"MEDIUM",GREEN,1);
-    else text(101,108,"HARD",GREEN,1);
-    draw_nine_slice(58,116,124,19,dwarf_gold_buttonBitmap,6);
-    text(68,123,"START TO FORGE",RGB(69,26,3),1);
-    text(62,136,"L R SIZE  UP DOWN RANK",MUTED,1);
+    draw_nine_slice(18,18,204,126,dwarf_stone_panelBitmap,23);
+    text(69,25,"DWARF PICROSS",GOLD,2);
+    draw_banner(48,39);
+    rect(40,93,160,1,LINE);
+    text(35,100,"GRID",TEXT,1);
+    draw_nine_slice(97,95,50,17,dwarf_bronze_activeBitmap,6);
+    number(101,101,grid_size,GOLD);
+    text(35,116,"RANK",TEXT,1);
+    draw_nine_slice(97,111,75,17,dwarf_iron_buttonBitmap,6);
+    if(difficulty==PICROSS_EASY)text(101,116,"EASY",GREEN,1);
+    else if(difficulty==PICROSS_MEDIUM)text(101,116,"MEDIUM",GREEN,1);
+    else text(101,116,"HARD",GREEN,1);
+    draw_nine_slice(58,128,124,18,dwarf_gold_buttonBitmap,6);
+    text(68,134,"START TO FORGE",RGB(69,26,3),1);
+    text(62,150,"L R SIZE  UP DOWN RANK",MUTED,1);
 }
 static void draw_overlay(const char *heading,const char *hint) {
     draw_game();

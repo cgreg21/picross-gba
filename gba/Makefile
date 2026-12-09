@@ -65,7 +65,7 @@ source/picross_cell_cross_error.c: assets/picross-cell-cross-error.png
 
 source/dwarf_ui_assets.c: assets/dwarf-stone-panel.png assets/dwarf-bronze-active.png \
                           assets/dwarf-iron-button.png assets/dwarf-gold-button.png \
-                          tools/generate_ui_assets.py
+                          assets/dwarf-forge-banner.png tools/generate_ui_assets.py
 	python3 tools/generate_ui_assets.py
 
 clean:

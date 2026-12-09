@@ -16,7 +16,7 @@ INCLUDES := include
 ARCH := -mthumb -mthumb-interwork
 CFLAGS := -g -Wall -Wextra -O2 -std=gnu11 -mcpu=arm7tdmi -mtune=arm7tdmi $(ARCH) -I$(DEVKITPRO)/libgba/include
 LDFLAGS := -g $(ARCH)
-LIBS := -lgba
+LIBS := -lgba $(RUST_LIB)
 LIBDIRS := $(LIBGBA)
 
 
@@ -26,11 +26,16 @@ export OUTPUT := $(CURDIR)/$(TARGET)
 export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
 export DEPSDIR := $(CURDIR)/$(BUILD)
 
-CFILES := $(filter-out dwarf_ui_assets.c,$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))) \
+RUST_TARGET := thumbv4t-none-eabi
+RUST_DIR := $(CURDIR)/rust
+RUST_LIB := $(RUST_DIR)/target/$(RUST_TARGET)/release/libpicross_core.a
+
+CFILES := $(filter-out dwarf_ui_assets.c picross.c,$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))) \
           dwarf_ui_assets.c picross_cell_filled.c picross_cell_filled_solved.c \
           picross_cell_cross.c picross_cell_cross_error.c
 OFILES_SOURCES := $(CFILES:.c=.o)
 export OFILES := $(OFILES_SOURCES)
+export RUST_LIB
 export LD := $(CC)
 
 export INCLUDE := $(foreach dir,$(INCLUDES),-iquote $(CURDIR)/$(dir)) \
@@ -78,7 +83,10 @@ else
 
 $(OUTPUT).gba: $(OUTPUT).elf
 
-$(OUTPUT).elf: $(OFILES)
+$(RUST_LIB): $(RUST_DIR)/Cargo.toml $(RUST_DIR)/src/lib.rs
+	cd $(RUST_DIR) && cargo +nightly build -Z build-std=core --target $(RUST_TARGET) --release
+
+$(OUTPUT).elf: $(OFILES) $(RUST_LIB)
 
 -include $(DEPSDIR)/*.d
 

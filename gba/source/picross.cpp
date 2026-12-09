@@ -1,5 +1,7 @@
 #include "picross.h"
 
+namespace picross::core {
+
 static bool block_is_clear(const int8_t *line, uint8_t start, uint8_t length) {
     for (uint8_t i = start; i < start + length; i++) {
         if (line[i] == -1) return false;
@@ -205,11 +207,11 @@ static uint32_t random_below(uint32_t *state, uint32_t limit) {
     return (random_next(state) >> 8) % limit;
 }
 
-static void generate_candidate(uint8_t size, PicrossDifficulty difficulty,
+static void generate_candidate(uint8_t size, Difficulty difficulty,
                                uint32_t *state, uint32_t *rows) {
     for (uint8_t row = 0; row < size; row++) {
         uint32_t bits = 0;
-        if (difficulty == PICROSS_EASY || difficulty == PICROSS_MEDIUM) {
+        if (difficulty == Difficulty::easy || difficulty == Difficulty::medium) {
             uint8_t chance = difficulty == PICROSS_EASY ? 47 : 40;
             uint8_t max_run = difficulty == PICROSS_EASY
                 ? (size * 55u / 100u) : (size * 35u / 100u);
@@ -247,7 +249,7 @@ bool picross_generate_puzzle(uint8_t size, uint32_t seed,
     int8_t solved_grid[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
     uint8_t passes, first_pass_percent;
     bool solved;
-    if (!rows || size == 0 || size > PICROSS_MAX_SIZE || difficulty > PICROSS_HARD) return false;
+    if (!rows || size == 0 || size > PICROSS_MAX_SIZE || difficulty > Difficulty::hard) return false;
 
     uint32_t state = seed ? seed : 1;
     uint32_t mask = (1u << size) - 1u;
@@ -304,3 +306,5 @@ bool picross_generate_puzzle(uint8_t size, uint32_t seed,
         rows[row] = (row % 2 == 0) ? mask : 0;
     return true;
 }
+
+} // namespace picross::core

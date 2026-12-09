@@ -72,13 +72,13 @@ void PicrossGame::draw_clues(void) {
     for(int row=0;row<grid_size;row++){
         int x=GRID_X-4-row_counts[row]*4;
         int y=GRID_Y+row*cell+(cell-5)/2;
-        uint8_t line[MAX_GRID], completed[MAX_GRID] = {0};
+        uint8_t line[MAX_GRID], completed_clues[MAX_GRID] = {0};
         for(int col=0;col<grid_size;col++) line[col]=(uint8_t)board[row][col];
         bool solved=false;
         picross::core::picross_line_clue_status(line,grid_size,row_clues[row],row_counts[row],
-            MARKED,UNKNOWN,EMPTY,completed,&solved);
+            MARKED,UNKNOWN,EMPTY,completed_clues,&solved);
         for(int i=0;i<row_counts[row];i++){
-            uint16_t color=row==cy?GOLD:(completed[i]?GREEN:TEXT);
+            uint16_t color=row==cy?GOLD:(completed_clues[i]?GREEN:TEXT);
             number(x,y,row_clues[row][i],color);
             x+=4;
         }
@@ -90,7 +90,7 @@ void PicrossGame::draw_clues(void) {
         for(int row=0;row<grid_size;row++) line[row]=(uint8_t)board[row][col];
         bool solved=false;
         picross::core::picross_line_clue_status(line,grid_size,col_clues[col],count,
-            MARKED,UNKNOWN,completed,&solved);
+            MARKED,UNKNOWN,EMPTY,completed_clues,&solved);
         for(int i=0;i<count;i++) {
             uint16_t color=col==cx?GOLD:(completed[i]?GREEN:TEXT);
             number(GRID_X+col*cell+(cell-3)/2,y+i*4,col_clues[col][i],color);
@@ -275,9 +275,8 @@ void PicrossGame::input_game(uint16_t keys) {
         for(int row=0;row<grid_size;row++)
             for(int col=0;col<grid_size;col++)
                 before[row][col]=(uint8_t)board[row][col];
-        Cell previous=board[cy][cx];
         picross::core::CellActionResult result = picross::core::picross_apply_cell_action(
-            (uint8_t *)&board[cy][cx], (keys & KEY_A) != 0,
+            &board[cy][cx], (keys & KEY_A) != 0,
             picross::core::picross_solution_cell(puzzle[cy], grid_size, cx),
             UNKNOWN, MARKED, EMPTY);
         if(result == picross::core::CellActionResult::mistake) {

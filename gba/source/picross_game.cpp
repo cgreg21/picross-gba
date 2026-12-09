@@ -86,13 +86,13 @@ void PicrossGame::draw_clues(void) {
     for(int col=0;col<grid_size;col++){
         int count=col_counts[col];
         int y=GRID_Y-count*4-2;
-        uint8_t line[MAX_GRID], completed[MAX_GRID] = {0};
+        uint8_t line[MAX_GRID], completed_clues[MAX_GRID] = {0};
         for(int row=0;row<grid_size;row++) line[row]=(uint8_t)board[row][col];
         bool solved=false;
         picross::core::picross_line_clue_status(line,grid_size,col_clues[col],count,
             MARKED,UNKNOWN,EMPTY,completed_clues,&solved);
         for(int i=0;i<count;i++) {
-            uint16_t color=col==cx?GOLD:(completed[i]?GREEN:TEXT);
+            uint16_t color=col==cx?GOLD:(completed_clues[i]?GREEN:TEXT);
             number(GRID_X+col*cell+(cell-3)/2,y+i*4,col_clues[col][i],color);
         }
     }

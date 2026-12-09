@@ -220,7 +220,7 @@ static void draw_title(void) {
     text(35,116,"RANK",TEXT,1);
     draw_panel(97,111,75,17,PANEL_IRON,6);
     if(difficulty==picross::core::Difficulty::easy)text(101,116,"EASY",GREEN,1);
-    else if(difficulty==PICROSS_MEDIUM)text(101,116,"MEDIUM",GREEN,1);
+    else if(difficulty==picross::core::Difficulty::medium)text(101,116,"MEDIUM",GREEN,1);
     else text(101,116,"HARD",GREEN,1);
     draw_panel(58,128,124,18,PANEL_GOLD,6);
     text(68,134,"START TO FORGE",RGB(69,26,3),1);
@@ -266,7 +266,7 @@ static void load(void) {
         if(grid_sizes[size_index]==stored_size)break;
     if(size_index>=sizeof(grid_sizes))return;
     grid_size=stored_size;
-    difficulty=(PicrossDifficulty)stored_difficulty;
+    difficulty=(picross::core::Difficulty)stored_difficulty;
     saved=true;completed=save_data.bytes[1];mistakes=save_data.bytes[2];
     for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
         int index=row*grid_size+col;
@@ -359,11 +359,11 @@ int main(void) {
                 prepare_puzzle();
             }
             if(keys&KEY_UP) {
-                difficulty=(PicrossDifficulty)((difficulty+2)%3);
+                difficulty=static_cast<picross::core::Difficulty>((static_cast<uint8_t>(difficulty)+2)%3);
                 prepare_puzzle();
             }
             if(keys&KEY_DOWN) {
-                difficulty=(PicrossDifficulty)((difficulty+1)%3);
+                difficulty=static_cast<picross::core::Difficulty>((static_cast<uint8_t>(difficulty)+1)%3);
                 prepare_puzzle();
             }
             if((keys&KEY_A)&&saved) {

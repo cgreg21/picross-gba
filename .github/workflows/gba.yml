@@ -26,6 +26,20 @@ jobs:
           cargo test --all-targets
           cargo test --release --all-targets
 
+  build-rust-gba:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src
+      - name: Cross-compile Rust core for GBA
+        run: |
+          set -euo pipefail
+          cd gba/rust
+          cargo build -Z build-std=core --target thumbv4t-none-eabi --release
+          test -s target/thumbv4t-none-eabi/release/libpicross_core.rlib
+
   test-core:
     runs-on: ubuntu-latest
     steps:

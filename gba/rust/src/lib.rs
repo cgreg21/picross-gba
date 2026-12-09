@@ -271,3 +271,42 @@ mod tests {
         }
     }
 }
+
+
+#[no_mangle]
+pub unsafe extern "C" fn picross_rs_line_matches(
+    bits: u32, size: u8, clues: *const u8, clue_count: u8,
+) -> bool {
+    if clues.is_null() || clue_count == 0 || clue_count as usize > MAX_SIZE {
+        return false;
+    }
+    let clues = core::slice::from_raw_parts(clues, clue_count as usize);
+    line_matches(bits, size as usize, clues)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn picross_rs_prepare_puzzle(
+    size: u8, seed: u32, difficulty: u8, rows: *mut u32,
+    row_counts: *mut u8, row_clues: *mut u8,
+    col_counts: *mut u8, col_clues: *mut u8,
+) -> bool {
+    if rows.is_null() || row_counts.is_null() || row_clues.is_null()
+        || col_counts.is_null() || col_clues.is_null() {
+        return false;
+    }
+    let rows = &mut *(rows as *mut [u32; MAX_SIZE]);
+    if !generate_puzzle(size as usize, seed, difficulty, rows) {
+        return false;
+    }
+    let row_counts = core::slice::from_raw_parts_mut(row_counts, MAX_SIZE);
+    let row_clues = &mut *(row_clues as *mut [[u8; MAX_SIZE]; MAX_SIZE]);
+    let col_counts = core::slice::from_raw_parts_mut(col_counts, MAX_SIZE);
+    let col_clues = &mut *(col_clues as *mut [[u8; MAX_SIZE]; MAX_SIZE]);
+    extract_clues(rows, size as usize, row_counts, row_clues, col_counts, col_clues)
+}
+
+#[cfg(target_os = "none")]
+#[panic_handler]
+fn panic(_info: &core::panic::PanicInfo) -> ! {
+    loop {}
+}

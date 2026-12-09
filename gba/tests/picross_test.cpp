@@ -5,21 +5,21 @@
 
 static void test_compute_clues(void) {
     uint8_t clues[PICROSS_MAX_SIZE];
-    const uint8_t count = picross_compute_clues(0x319u, 10, clues);
+    const uint8_t count = picross::core::picross_compute_clues(0x319u, 10, clues);
     assert(count == 3 && clues[0] == 2 && clues[1] == 2 && clues[2] == 1);
 }
 
 static void test_line_matches(void) {
     const uint8_t clues[] = {2, 2, 1};
-    assert(picross_line_matches(0x319u, 10, clues, 3));
-    assert(!picross_line_matches(0x31Du, 10, clues, 3));
+    assert(picross::core::picross_line_matches(0x319u, 10, clues, 3));
+    assert(!picross::core::picross_line_matches(0x31Du, 10, clues, 3));
 }
 
 static void test_forced_middle_cell(void) {
     const int8_t line[] = {0, 0, 0, 0, 0};
     const uint8_t clues[] = {3};
     int8_t next[PICROSS_MAX_SIZE]; bool changed = false;
-    assert(picross_solve_line(line, clues, 1, 5, next, &changed));
+    assert(picross::core::picross_solve_line(line, clues, 1, 5, next, &changed));
     assert(changed && next[2] == 1);
     assert(next[0] == 0 && next[1] == 0 && next[3] == 0 && next[4] == 0);
 }
@@ -29,7 +29,7 @@ static void test_propagate_known_cell(void) {
     const uint8_t clues[] = {3};
     const int8_t expected[] = {1, 1, 1, -1, -1};
     int8_t next[PICROSS_MAX_SIZE]; bool changed = false;
-    assert(picross_solve_line(line, clues, 1, 5, next, &changed));
+    assert(picross::core::picross_solve_line(line, clues, 1, 5, next, &changed));
     assert(changed);
     for (int i = 0; i < 5; i++) assert(next[i] == expected[i]);
 }
@@ -38,7 +38,7 @@ static void test_empty_line(void) {
     const int8_t line[] = {0, 0, 0, 0, 0};
     const uint8_t clues[] = {0};
     int8_t next[PICROSS_MAX_SIZE]; bool changed = false;
-    assert(picross_solve_line(line, clues, 1, 5, next, &changed));
+    assert(picross::core::picross_solve_line(line, clues, 1, 5, next, &changed));
     assert(changed);
     for (int i = 0; i < 5; i++) assert(next[i] == -1);
 }
@@ -47,7 +47,7 @@ static void test_invalid_line(void) {
     const int8_t line[] = {1, 0, 0, 0, 0};
     const uint8_t clues[] = {0};
     int8_t next[PICROSS_MAX_SIZE]; bool changed = false;
-    assert(!picross_solve_line(line, clues, 1, 5, next, &changed));
+    assert(!picross::core::picross_solve_line(line, clues, 1, 5, next, &changed));
 }
 
 
@@ -59,23 +59,23 @@ static void test_reject_invalid_solver_inputs(void) {
     uint8_t computed[PICROSS_MAX_SIZE];
     bool changed = false;
 
-    assert(!picross_solve_line(line, too_many_clues, PICROSS_MAX_SIZE + 1,
+    assert(!picross::core::picross_solve_line(line, too_many_clues, PICROSS_MAX_SIZE + 1,
                                5, next, &changed));
-    assert(!picross_solve_line(line, zero_in_sequence, 2, 5, next, &changed));
-    assert(picross_compute_clues(0, 0, computed) == 0);
-    assert(!picross_line_matches(0, 0, zero_in_sequence, 1));
-    assert(picross_compute_clues(0, 5, NULL) == 0);
-    assert(!picross_line_matches(0, 5, NULL, 1));
-    assert(!picross_solve_line(NULL, zero_in_sequence, 2, 5, next, &changed));
-    assert(!picross_solve_line(line, NULL, 2, 5, next, &changed));
-    assert(!picross_solve_line(line, zero_in_sequence, 2, 5, NULL, &changed));
-    assert(!picross_solve_line(line, zero_in_sequence, 2, 5, next, NULL));
+    assert(!picross::core::picross_solve_line(line, zero_in_sequence, 2, 5, next, &changed));
+    assert(picross::core::picross_compute_clues(0, 0, computed) == 0);
+    assert(!picross::core::picross_line_matches(0, 0, zero_in_sequence, 1));
+    assert(picross::core::picross_compute_clues(0, 5, NULL) == 0);
+    assert(!picross::core::picross_line_matches(0, 5, NULL, 1));
+    assert(!picross::core::picross_solve_line(NULL, zero_in_sequence, 2, 5, next, &changed));
+    assert(!picross::core::picross_solve_line(line, NULL, 2, 5, next, &changed));
+    assert(!picross::core::picross_solve_line(line, zero_in_sequence, 2, 5, NULL, &changed));
+    assert(!picross::core::picross_solve_line(line, zero_in_sequence, 2, 5, next, NULL));
 }
 
 static bool brute_line_matches(uint32_t filled, uint8_t size,
                                 const uint8_t *clues, uint8_t clue_count) {
     uint8_t actual[PICROSS_MAX_SIZE];
-    uint8_t count = picross_compute_clues(filled, size, actual);
+    uint8_t count = picross::core::picross_compute_clues(filled, size, actual);
     if (count != clue_count) return false;
     for (uint8_t i = 0; i < count; i++)
         if (actual[i] != clues[i]) return false;
@@ -90,7 +90,7 @@ static void test_exhaustive_line_solver(void) {
 
         for (uint32_t target = 0; target < patterns; target++) {
             uint8_t clues[PICROSS_MAX_SIZE];
-            uint8_t clue_count = picross_compute_clues(target, size, clues);
+            uint8_t clue_count = picross::core::picross_compute_clues(target, size, clues);
 
             for (uint32_t state = 0; state < line_states; state++) {
                 int8_t line[PICROSS_MAX_SIZE], next[PICROSS_MAX_SIZE];
@@ -122,7 +122,7 @@ static void test_exhaustive_line_solver(void) {
                         if (candidate & (1u << (size - 1u - i))) filled_count[i]++;
                 }
 
-                bool solver_ok = picross_solve_line(line, clues, clue_count, size, next, &changed);
+                bool solver_ok = picross::core::picross_solve_line(line, clues, clue_count, size, next, &changed);
                 if (solver_ok != (solution_count != 0)) {
                     fprintf(stderr, "solver mismatch: size=%u target=%lu state=%lu solutions=%lu clues=",
                             size, (unsigned long)target, (unsigned long)state,
@@ -151,7 +151,7 @@ static void test_extract_clues(void) {
     uint8_t row_counts[PICROSS_MAX_SIZE] = {0}, col_counts[PICROSS_MAX_SIZE] = {0};
     uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
     uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{0}};
-    picross_extract_clues(rows, 5, row_counts, row_clues, col_counts, col_clues);
+    picross::core::picross_extract_clues(rows, 5, row_counts, row_clues, col_counts, col_clues);
     assert(row_counts[0] == 1 && row_clues[0][0] == 5);
     for (int i = 1; i < 5; i++) assert(row_clues[i][0] == 0);
     for (int i = 0; i < 5; i++) assert(col_counts[i] == 1 && col_clues[i][0] == 1);
@@ -167,7 +167,7 @@ static void test_solve_grid(void) {
     row_clues[0][0] = 5;
     for (int i = 1; i < 5; i++) row_clues[i][0] = 0;
     for (int i = 0; i < 5; i++) col_clues[i][0] = 1;
-    assert(picross_solve_grid(5, row_counts, row_clues, col_counts,
+    assert(picross::core::picross_solve_grid(5, row_counts, row_clues, col_counts,
                               col_clues, grid, &passes, &first_pass_percent, &solved));
     assert(solved && passes > 0);
     for (int col = 0; col < 5; col++) assert(grid[0][col] == 1);
@@ -187,7 +187,7 @@ static bool brute_grid_matches(uint32_t candidate, uint8_t size,
             if (candidate & (1u << bit))
                 rows[row] |= 1u << (size - 1u - col);
         }
-        if (!picross_line_matches(rows[row], size, row_clues[row], row_counts[row]))
+        if (!picross::core::picross_line_matches(rows[row], size, row_clues[row], row_counts[row]))
             return false;
     }
     for (uint8_t col = 0; col < size; col++) {
@@ -195,7 +195,7 @@ static bool brute_grid_matches(uint32_t candidate, uint8_t size,
         for (uint8_t row = 0; row < size; row++)
             if (rows[row] & (1u << (size - 1u - col)))
                 bits |= 1u << (size - 1u - row);
-        if (!picross_line_matches(bits, size, col_clues[col], col_counts[col]))
+        if (!picross::core::picross_line_matches(bits, size, col_clues[col], col_counts[col]))
             return false;
     }
     return true;
@@ -220,7 +220,7 @@ static void test_exhaustive_grid_solver(void) {
                 if (target & (1u << (row * size + col)))
                     rows[row] |= 1u << (size - 1u - col);
 
-        picross_extract_clues(rows, size, row_counts, row_clues, col_counts, col_clues);
+        picross::core::picross_extract_clues(rows, size, row_counts, row_clues, col_counts, col_clues);
         for (uint32_t candidate = 0; candidate < patterns; candidate++) {
             if (!brute_grid_matches(candidate, size, row_counts, row_clues,
                                     col_counts, col_clues)) continue;
@@ -229,7 +229,7 @@ static void test_exhaustive_grid_solver(void) {
         }
 
         assert(solution_count > 0);
-        assert(picross_solve_grid(size, row_counts, row_clues, col_counts,
+        assert(picross::core::picross_solve_grid(size, row_counts, row_clues, col_counts,
                                   col_clues, grid, &passes, &first_pass_percent, &solved));
         assert(passes > 0);
 
@@ -273,14 +273,14 @@ static void test_reject_contradictory_grid(void) {
         row_clues[i][0] = 3;
         col_clues[i][0] = 0;
     }
-    assert(!picross_solve_grid(3, row_counts, row_clues, col_counts,
+    assert(!picross::core::picross_solve_grid(3, row_counts, row_clues, col_counts,
                                col_clues, grid, &passes, &first_pass_percent, &solved));
 }
 
 static void test_generate_solvable_sizes(void) {
     const uint8_t sizes[] = {5, 10, 15, 20};
     for (uint8_t s = 0; s < 4; s++) {
-        for (uint8_t d = PICROSS_EASY; d <= PICROSS_HARD; d++) {
+        for (uint8_t d = picross::core::Difficulty::easy; d <= picross::core::Difficulty::hard; d++) {
             uint32_t rows[PICROSS_MAX_SIZE] = {0};
             uint32_t repeated[PICROSS_MAX_SIZE] = {0};
             uint8_t row_counts[PICROSS_MAX_SIZE], col_counts[PICROSS_MAX_SIZE];
@@ -290,13 +290,13 @@ static void test_generate_solvable_sizes(void) {
             uint8_t passes, first_pass_percent;
             bool solved;
 
-            assert(picross_generate_puzzle(sizes[s], 1234u + s, (PicrossDifficulty)d, rows));
-            assert(picross_generate_puzzle(sizes[s], 1234u + s, (PicrossDifficulty)d, repeated));
+            assert(picross::core::picross_generate_puzzle(sizes[s], 1234u + s, (picross::core::Difficulty)d, rows));
+            assert(picross::core::picross_generate_puzzle(sizes[s], 1234u + s, (PicrossDifficulty)d, repeated));
             for (uint8_t row = 0; row < sizes[s]; row++)
                 assert(rows[row] == repeated[row]);
 
-            picross_extract_clues(rows, sizes[s], row_counts, row_clues, col_counts, col_clues);
-            assert(picross_solve_grid(sizes[s], row_counts, row_clues, col_counts,
+            picross::core::picross_extract_clues(rows, sizes[s], row_counts, row_clues, col_counts, col_clues);
+            assert(picross::core::picross_solve_grid(sizes[s], row_counts, row_clues, col_counts,
                                       col_clues, grid, &passes, &first_pass_percent, &solved));
             assert(solved && passes > 0);
         }

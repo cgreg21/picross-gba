@@ -43,9 +43,9 @@ endif
 ASSET_SOURCES := source/picross_cell_filled.cpp source/picross_cell_filled_solved.cpp \
                  source/picross_cell_cross.cpp source/picross_cell_cross_error.cpp
 
-$(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp graphics/picross_cursor.bmp
+$(BUILD): $(ASSET_SOURCES) source/picross_title_background.h graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp graphics/picross_cursor.bmp
 
-graphics/picross_banner.bmp: assets/dwarf-forge-banner.png assets/dwarf-stone-panel.png \
+source/picross_title_background.h: assets/dwarf-forge-banner.png tools/generate_butano_graphics.py\n\tpython3 tools/generate_butano_graphics.py\n\ngraphics/picross_banner.bmp: assets/dwarf-forge-banner.png assets/dwarf-stone-panel.png \
                                 assets/dwarf-bronze-active.png assets/dwarf-iron-button.png \
                                 assets/dwarf-gold-button.png tools/generate_butano_graphics.py
 	python3 tools/generate_butano_graphics.py

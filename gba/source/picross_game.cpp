@@ -5,7 +5,7 @@
 #include "picross_cell_filled.h"
 #include "picross_cell_filled_solved.h"
 #include "picross_cell_cross.h"
-#include "picross_cell_cross_error.h"
+#include "picross_cell_cross_error.h"\n#include "picross_title_background.h"
 
 #define WIDTH 240
 #define HEIGHT 160
@@ -169,6 +169,7 @@ void PicrossGame::draw_game(void) {
 void PicrossGame::draw_title(void) {
     picross::butano::text_begin();
     clear(BG);
+    picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
     draw_panel(18,18,204,126,picross::butano::PanelStyle::stone,23);
     text(69,25,"DWARF PICROSS",GOLD,2);
     draw_banner(48,39);

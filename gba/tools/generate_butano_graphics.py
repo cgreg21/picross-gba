@@ -35,6 +35,36 @@ def save_sprite(name, sheet, width, height, bpp=8):
     (GRAPHICS / (name + ".json")).write_text(metadata)
 
 
+def generate_title_background():
+    source = Image.open(SOURCE).convert("RGB")
+    target_ratio = 240 / 160
+    source_ratio = source.width / source.height
+    if source_ratio > target_ratio:
+        width = round(source.height * target_ratio)
+        left = (source.width - width) // 2
+        source = source.crop((left, 0, left + width, source.height))
+    else:
+        height = round(source.width / target_ratio)
+        top = (source.height - height) // 2
+        source = source.crop((0, top, source.width, top + height))
+    source = source.resize((240, 160), Image.Resampling.LANCZOS)
+    pixels = []
+    for red, green, blue in source.getdata():
+        red, green, blue = (channel * 2 // 5 for channel in (red, green, blue))
+        pixels.append((red >> 3) | ((green >> 3) << 5) | ((blue >> 3) << 10))
+
+    output = ROOT / "source" / "picross_title_background.h"
+    rows = [", ".join(f"0x{pixel:04X}" for pixel in pixels[i:i + 12])
+            for i in range(0, len(pixels), 12)]
+    output.write_text(
+        "#ifndef PICROSS_TITLE_BACKGROUND_H\\n#define PICROSS_TITLE_BACKGROUND_H\\n"
+        "#include <stdint.h>\\n"
+        "static const uint16_t picross_title_background[240 * 160] = {\\n"
+        + ",\\n".join(rows)
+        + "\\n};\\n#endif\\n"
+    )
+
+
 def generate_panels():
     for filename, name, border in PANELS:
         source = Image.open(ROOT / "assets" / filename).convert("RGBA")
@@ -78,6 +108,7 @@ def main():
 
     GRAPHICS.mkdir(parents=True, exist_ok=True)
     save_sprite("picross_banner", sheet, FRAME, FRAME, 4)
+    generate_title_background()
     generate_panels()
     generate_cursor()
 

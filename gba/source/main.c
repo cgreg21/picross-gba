@@ -29,7 +29,8 @@
 #define CURSOR RGB(255,236,128)
 #define GREEN RGB(103,169,105)
 
-typedef enum { UNKNOWN, MARKED, EMPTY } Cell;
+typedef uint8_t Cell;
+enum { UNKNOWN, MARKED, EMPTY };
 typedef enum { TITLE, PLAY, PAUSE, WIN } Screen;
 
 static const uint8_t grid_sizes[] = {5, 10, 15, 20};
@@ -189,37 +190,21 @@ static void draw_clues(void) {
 static void draw_panel(int x, int y, int width, int height, int type, int border) {
     picross_butano_panel(x, y, width, height, type, border);
 }
-static void draw_asset(int x, int y, int width, int height,
-                       const uint16_t *pixels) {
-    picross_butano_blit_scaled(x,y,width,height,pixels,96,96,RGB(255,0,255));
-}
 static void draw_banner(int x,int y) {
     picross_butano_banner(x,y);
 }
 static void draw_board(void) {
-    int cell=cell_size();
     bool row_solved[MAX_GRID], col_solved[MAX_GRID];
     for(int i=0;i<grid_size;i++) {
         row_solved[i]=picross_rs_line_matches(player_row(i),grid_size,row_clues[i],row_counts[i]);
         col_solved[i]=picross_rs_line_matches(player_column(i),grid_size,col_clues[i],col_counts[i]);
     }
-    rect(GRID_X-1,GRID_Y-1,BOARD_PIXELS+2,BOARD_PIXELS+2,LINE);
-    rect(GRID_X,GRID_Y,BOARD_PIXELS,BOARD_PIXELS,STONE);
-    for(int row=0;row<grid_size;row++)for(int col=0;col<grid_size;col++){
-        int x=GRID_X+col*cell+1,y=GRID_Y+row*cell+1;
-        int width=cell-1,height=cell-1;
-        rect(x,y,width,height,PANEL);
-        if(board[row][col]==MARKED) {
-            const uint16_t *sprite=(row_solved[row]&&col_solved[col])
-                ? picross_cell_filled_solvedBitmap : picross_cell_filledBitmap;
-            draw_asset(x,y,width,height,sprite);
-        } else if(board[row][col]==EMPTY) {
-            const uint16_t *sprite=(error_x==col&&error_y==row)
-                ? picross_cell_cross_errorBitmap : picross_cell_crossBitmap;
-            draw_asset(x,y,width,height,sprite);
-        }
-    }
-    frame(GRID_X+cx*cell,GRID_Y+cy*cell,cell,cell,CURSOR);
+    picross_butano_draw_board(GRID_X, GRID_Y, BOARD_PIXELS, grid_size, MAX_GRID, cx, cy,
+                              (const uint8_t *)board, row_solved, col_solved,
+                              error_x, error_y, picross_cell_filledBitmap,
+                              picross_cell_filled_solvedBitmap, picross_cell_crossBitmap,
+                              picross_cell_cross_errorBitmap, LINE, STONE, PANEL,
+                              CURSOR, RGB(255,0,255));
 }
 static void draw_game(void) {
     picross_butano_hide_panels();

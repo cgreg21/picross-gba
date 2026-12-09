@@ -144,6 +144,62 @@ extern "C" void picross_butano_panel(int x, int y, int width, int height, int ty
     }
 }
 
+
+extern "C" void picross_butano_draw_board(int x, int y, int pixels, int grid_size,
+                                           int cells_stride, int cursor_x, int cursor_y,
+                                           const uint8_t *cells, const bool *row_solved,
+                                           const bool *col_solved, int error_x, int error_y,
+                                           const uint16_t *filled, const uint16_t *filled_solved,
+                                           const uint16_t *cross, const uint16_t *cross_error,
+                                           uint16_t line_color, uint16_t stone_color,
+                                           uint16_t cell_color, uint16_t cursor_color,
+                                           uint16_t transparent)
+{
+    if(! cells || ! row_solved || ! col_solved || grid_size <= 0 ||
+       grid_size > cells_stride || grid_size > 20 || pixels <= 0) return;
+
+    int cell = pixels / grid_size;
+    picross_butano_rect(x - 1, y - 1, pixels + 2, pixels + 2, line_color);
+    picross_butano_rect(x, y, pixels, pixels, stone_color);
+
+    for(int row = 0; row < grid_size; ++row)
+    {
+        for(int col = 0; col < grid_size; ++col)
+        {
+            int draw_x = x + col * cell + 1;
+            int draw_y = y + row * cell + 1;
+            int width = cell - 1;
+            int height = cell - 1;
+            int value = cells[row * cells_stride + col];
+
+            picross_butano_rect(draw_x, draw_y, width, height, cell_color);
+
+            const uint16_t *asset = nullptr;
+            if(value == 1)
+            {
+                asset = row_solved[row] && col_solved[col] ? filled_solved : filled;
+            }
+            else if(value == 2)
+            {
+                asset = error_x == col && error_y == row ? cross_error : cross;
+            }
+
+            if(asset)
+            {
+                picross_butano_blit_scaled(draw_x, draw_y, width, height, asset,
+                                            96, 96, transparent);
+            }
+        }
+    }
+
+    int cursor_left = x + cursor_x * cell;
+    int cursor_top = y + cursor_y * cell;
+    picross_butano_rect(cursor_left, cursor_top, cell, 1, cursor_color);
+    picross_butano_rect(cursor_left, cursor_top + cell - 1, cell, 1, cursor_color);
+    picross_butano_rect(cursor_left, cursor_top, 1, cell, cursor_color);
+    picross_butano_rect(cursor_left + cell - 1, cursor_top, 1, cell, cursor_color);
+}
+
 extern "C" void picross_butano_clear(uint16_t color)
 {
     hide_banner();

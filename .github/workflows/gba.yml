@@ -59,6 +59,7 @@ jobs:
           /tmp/picross-tests
 
   build:
+    needs: build-rust-gba
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkitarm:latest

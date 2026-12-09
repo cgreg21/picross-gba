@@ -212,15 +212,15 @@ static void generate_candidate(uint8_t size, Difficulty difficulty,
     for (uint8_t row = 0; row < size; row++) {
         uint32_t bits = 0;
         if (difficulty == Difficulty::easy || difficulty == Difficulty::medium) {
-            uint8_t chance = difficulty == PICROSS_EASY ? 47 : 40;
-            uint8_t max_run = difficulty == PICROSS_EASY
+            uint8_t chance = difficulty == Difficulty::easy ? 47 : 40;
+            uint8_t max_run = difficulty == Difficulty::easy
                 ? (size * 55u / 100u) : (size * 35u / 100u);
             if (max_run < 2) max_run = 2;
             uint8_t col = 0;
             while (col < size) {
                 if (random_below(state, 100) < chance) {
                     uint8_t run = (uint8_t)(random_below(state, max_run) + 1);
-                    if (difficulty == PICROSS_EASY && run < 2) run = 2;
+                    if (difficulty == Difficulty::easy && run < 2) run = 2;
                     if (run > size - col) run = size - col;
                     for (uint8_t i = 0; i < run; i++)
                         bits |= 1u << (size - 1u - (col + i));
@@ -241,7 +241,7 @@ static void generate_candidate(uint8_t size, Difficulty difficulty,
 }
 
 bool picross_generate_puzzle(uint8_t size, uint32_t seed,
-                             PicrossDifficulty difficulty,
+                             Difficulty difficulty,
                              uint32_t rows[PICROSS_MAX_SIZE]) {
     uint8_t row_counts[PICROSS_MAX_SIZE], col_counts[PICROSS_MAX_SIZE];
     uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
@@ -276,10 +276,10 @@ bool picross_generate_puzzle(uint8_t size, uint32_t seed,
 
         int32_t score;
         bool exact = false;
-        if (difficulty == PICROSS_EASY) {
+        if (difficulty == Difficulty::easy) {
             score = first_pass_percent * 10 - passes * 60;
             exact = passes <= 3 && first_pass_percent >= 48;
-        } else if (difficulty == PICROSS_MEDIUM) {
+        } else if (difficulty == Difficulty::medium) {
             int32_t delta = (int32_t)first_pass_percent - 35;
             if (delta < 0) delta = -delta;
             score = 1000 - delta * 14 + (passes < 6 ? passes : 6) * 40;

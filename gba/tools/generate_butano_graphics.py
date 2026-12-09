@@ -14,7 +14,7 @@ PANELS = (
     ("dwarf-iron-button.png", "picross_panel_iron", 144),
     ("dwarf-gold-button.png", "picross_panel_gold", 144),
 )
-PATCH = 32
+PATCH = 16
 
 
 def save_sprite(name, sheet, width, height, bpp=8):

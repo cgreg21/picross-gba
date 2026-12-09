@@ -103,6 +103,51 @@ bool picross_find_smart_hint(const uint8_t *cells, const uint32_t *solution_rows
 
 enum class Difficulty : uint8_t { easy, medium, hard };
 
+enum class CampaignClass : uint8_t { prospector, warden, runecaster };
+enum class CampaignRelic : uint8_t { none, mithril_pickaxe, rune_compass, ember_heart };
+enum class CampaignBoost : uint8_t { rune_hint, iron_ward, lucky_ore };
+
+struct CampaignProfile {
+    uint16_t gold;
+    uint8_t best_floor;
+    uint8_t boss_sigils;
+    CampaignClass selected_class;
+    uint8_t owned_relics;
+    CampaignRelic equipped_relic;
+};
+
+struct CampaignRun {
+    uint8_t floor;
+    uint8_t hearts;
+    uint8_t max_hearts;
+    uint8_t free_hints;
+    uint8_t ward_charges;
+    uint8_t reward_multiplier_halves;
+    bool between_floors;
+};
+
+struct CampaignReward {
+    uint16_t gold;
+    uint8_t boss_sigils;
+    uint8_t floor;
+    bool boss;
+};
+
+enum class CampaignPurchaseResult : uint8_t { success, unavailable, insufficient_gold, already_owned };
+
+void picross_campaign_profile_reset(CampaignProfile *profile);
+bool picross_campaign_start(const CampaignProfile *profile, CampaignRun *run);
+bool picross_campaign_buy_boost(CampaignProfile *profile, CampaignRun *run, CampaignBoost boost);
+bool picross_campaign_buy_relic(CampaignProfile *profile, CampaignRun *run, CampaignRelic relic);
+bool picross_campaign_equip_relic(const CampaignProfile *profile, const CampaignRun *run,
+                                  CampaignRelic relic);
+bool picross_campaign_apply_mistakes(CampaignRun *run, uint8_t mistakes, bool *defeated);
+bool picross_campaign_complete_floor(CampaignProfile *profile, CampaignRun *run,
+                                     uint8_t size, Difficulty difficulty,
+                                     CampaignReward *reward);
+
+
+
 uint32_t picross_puzzle_seed(uint32_t completed, uint8_t size, Difficulty difficulty);
 
 bool picross_generate_puzzle(uint8_t size, uint32_t seed,

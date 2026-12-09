@@ -596,6 +596,66 @@ static void test_smart_hint(void) {
         0, 1, 2, 0, &hint));
 }
 
+
+static void test_campaign(void) {
+    using namespace picross::core;
+    CampaignProfile profile{};
+    CampaignRun run{};
+    CampaignReward reward{};
+    bool defeated = false;
+
+    picross_campaign_profile_reset(&profile);
+    assert(profile.gold == 80 && profile.best_floor == 1);
+    assert(profile.selected_class == CampaignClass::prospector);
+    assert(picross_campaign_start(&profile, &run));
+    assert(run.floor == 1 && run.hearts == 3 && run.max_hearts == 3);
+    assert(!run.between_floors);
+
+    assert(picross_campaign_buy_relic(&profile, NULL, CampaignRelic::mithril_pickaxe));
+    assert(profile.gold == 0 && profile.equipped_relic == CampaignRelic::mithril_pickaxe);
+    assert(!picross_campaign_buy_relic(&profile, NULL, CampaignRelic::mithril_pickaxe));
+    assert(!picross_campaign_buy_boost(&profile, &run, CampaignBoost::rune_hint));
+
+    profile.gold = 200;
+    assert(picross_campaign_complete_floor(&profile, &run, 10, Difficulty::hard, &reward));
+    assert(reward.floor == 1 && !reward.boss);
+    assert(reward.gold == 34); // (10 + 10 + 2 + 8) * 1.2, rounded
+    assert(profile.gold == 234 && run.floor == 2 && run.between_floors);
+    assert(run.hearts == 3);
+
+    assert(picross_campaign_buy_boost(&profile, &run, CampaignBoost::rune_hint));
+    assert(run.free_hints == 1 && profile.gold == 209);
+    assert(picross_campaign_buy_boost(&profile, &run, CampaignBoost::iron_ward));
+    assert(run.ward_charges == 1 && profile.gold == 174);
+    assert(picross_campaign_apply_mistakes(&run, 2, &defeated));
+    assert(run.ward_charges == 0 && run.hearts == 2 && !defeated);
+
+    profile.selected_class = CampaignClass::warden;
+    profile.equipped_relic = CampaignRelic::ember_heart;
+    profile.owned_relics |= 1u << static_cast<uint8_t>(CampaignRelic::ember_heart);
+    assert(picross_campaign_start(&profile, &run));
+    assert(run.hearts == 5 && run.max_hearts == 5);
+
+    profile.selected_class = CampaignClass::runecaster;
+    assert(picross_campaign_start(&profile, &run));
+    assert(run.free_hints == 1);
+    assert(picross_campaign_apply_mistakes(&run, 5, &defeated));
+    assert(run.hearts == 0 && defeated);
+    assert(!picross_campaign_apply_mistakes(&run, 1, &defeated));
+
+    profile.selected_class = CampaignClass::prospector;
+    profile.equipped_relic = CampaignRelic::none;
+    profile.gold = 1000;
+    run = {5, 2, 3, 0, 0, 2, false};
+    assert(picross_campaign_complete_floor(&profile, &run, 15, Difficulty::easy, &reward));
+    assert(reward.boss && reward.boss_sigils == 1 && reward.floor == 5);
+    assert(profile.boss_sigils == 1 && profile.best_floor == 6);
+    assert(run.floor == 6 && run.hearts == 3 && run.reward_multiplier_halves == 2);
+    assert(picross_campaign_buy_relic(&profile, &run, CampaignRelic::rune_compass));
+    assert(profile.equipped_relic == CampaignRelic::rune_compass);
+    assert(picross_campaign_buy_boost(&profile, &run, CampaignBoost::lucky_ore));
+}
+
 static void test_puzzle_seed(void) {
     using picross::core::Difficulty;
     assert(picross::core::picross_puzzle_seed(0, 5, Difficulty::easy) == 0x50494352u + 5u * 31u);
@@ -635,6 +695,7 @@ int main(void) {
     test_prepare_puzzle();
     test_smart_hint();
     test_puzzle_seed();
+    test_campaign();
     puts("Picross core tests passed.");
     return 0;
 }

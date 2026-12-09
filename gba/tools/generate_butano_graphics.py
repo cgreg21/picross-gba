@@ -17,18 +17,21 @@ PANELS = (
 PATCH = 32
 
 
-def save_sprite(name, sheet, width, height):
+def save_sprite(name, sheet, width, height, bpp=8):
     rgb = Image.new("RGB", sheet.size, (255, 0, 255))
     rgb.paste(sheet, mask=sheet.getchannel("A"))
-    quantized = rgb.quantize(colors=255, method=Image.Quantize.FASTOCTREE)
+    colors = 255 if bpp == 8 else 15
+    quantized = rgb.quantize(colors=colors, method=Image.Quantize.FASTOCTREE)
     indexed = Image.new("P", sheet.size)
-    indexed.putpalette([255, 0, 255] + quantized.getpalette()[:765])
+    palette_size = colors * 3
+    palette = [255, 0, 255] + quantized.getpalette()[:palette_size]
+    indexed.putpalette(palette + [0] * (768 - len(palette)))
     indexed.putdata([
         0 if alpha < 128 else value + 1
         for value, alpha in zip(quantized.getdata(), sheet.getchannel("A").getdata())
     ])
     indexed.save(GRAPHICS / (name + ".bmp"))
-    metadata = '{\n    "type": "sprite",\n    "width": ' + str(width) + ',\n    "height": ' + str(height) + ',\n    "bpp_mode": "bpp_8"\n}\n'
+    metadata = '{\n    "type": "sprite",\n    "width": ' + str(width) + ',\n    "height": ' + str(height) + ',\n    "bpp_mode": "bpp_' + str(bpp) + '"\n}\n'
     (GRAPHICS / (name + ".json")).write_text(metadata)
 
 
@@ -44,7 +47,7 @@ def generate_panels():
                 patch = source.crop((edges[col], edges[row], edges[col + 1], edges[row + 1]))
                 patch = patch.resize((PATCH, PATCH), Image.Resampling.NEAREST)
                 sheet.paste(patch, ((row * 3 + col) * PATCH, 0))
-        save_sprite(name, sheet, PATCH, PATCH)
+        save_sprite(name, sheet, PATCH, PATCH, 4)
 
 
 def main():

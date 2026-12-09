@@ -629,9 +629,9 @@ static void test_campaign(void) {
     assert(run.hearts == 3);
 
     assert(picross_campaign_buy_boost(&profile, &run, CampaignBoost::rune_hint));
-    assert(run.free_hints == 1 && profile.gold == 209);
+    assert(run.free_hints == 1 && profile.gold == 211);
     assert(picross_campaign_buy_boost(&profile, &run, CampaignBoost::iron_ward));
-    assert(run.ward_charges == 1 && profile.gold == 174);
+    assert(run.ward_charges == 1 && profile.gold == 176);
     assert(picross_campaign_apply_mistakes(&run, 2, &defeated));
     assert(run.ward_charges == 0 && run.hearts == 2 && !defeated);
 

@@ -26,51 +26,20 @@
 #define CROSSED RGB(95,76,69)
 #define GREEN RGB(103,169,105)
 
-void PicrossGame::copy_board(uint8_t target[MAX_GRID][MAX_GRID]) {
-    for(int row=0;row<grid_size;row++)
-        for(int col=0;col<grid_size;col++)
-            target[row][col]=(uint8_t)board[row][col];
-}
-void PicrossGame::restore_board(const uint8_t source[MAX_GRID][MAX_GRID]) {
-    for(int row=0;row<grid_size;row++)
-        for(int col=0;col<grid_size;col++)
-            board[row][col]=(Cell)source[row][col];
-}
-void PicrossGame::push_snapshot(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID],
-                          uint8_t *count,
-                          const uint8_t snapshot[MAX_GRID][MAX_GRID]) {
-    if(*count==HISTORY_LIMIT) {
-        for(int i=1;i<HISTORY_LIMIT;i++)
-            for(int row=0;row<grid_size;row++)
-                for(int col=0;col<grid_size;col++)
-                    history[i-1][row][col]=history[i][row][col];
-        (*count)--;
-    }
-    for(int row=0;row<grid_size;row++)
-        for(int col=0;col<grid_size;col++)
-            history[*count][row][col]=snapshot[row][col];
-    (*count)++;
-}
-void PicrossGame::push_history(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID],
-                         uint8_t *count) {
-    uint8_t snapshot[MAX_GRID][MAX_GRID]={{0}};
-    copy_board(snapshot);
-    push_snapshot(history,count,snapshot);
-}
 void PicrossGame::clear_history(void) {
     undo_count=redo_count=0;
 }
 void PicrossGame::undo_move(void) {
-    if(!undo_count)return;
-    push_history(redo_history,&redo_count);
-    restore_board(undo_history[--undo_count]);
-    save();
+    if(!picross::core::picross_history_push((uint8_t *)redo_history, &redo_count,
+            HISTORY_LIMIT, (const uint8_t *)board, grid_size, MAX_GRID)) return;
+    if(picross::core::picross_history_pop((uint8_t *)undo_history, &undo_count,
+            HISTORY_LIMIT, (uint8_t *)board, grid_size, MAX_GRID)) save();
 }
 void PicrossGame::redo_move(void) {
-    if(!redo_count)return;
-    push_history(undo_history,&undo_count);
-    restore_board(redo_history[--redo_count]);
-    save();
+    if(!picross::core::picross_history_push((uint8_t *)undo_history, &undo_count,
+            HISTORY_LIMIT, (const uint8_t *)board, grid_size, MAX_GRID)) return;
+    if(picross::core::picross_history_pop((uint8_t *)redo_history, &redo_count,
+            HISTORY_LIMIT, (uint8_t *)board, grid_size, MAX_GRID)) save();
 }
 
 void PicrossGame::clear(uint16_t color) {
@@ -309,7 +278,9 @@ void PicrossGame::input_game(uint16_t keys) {
     if(keys&KEY_R)redo_move();
     if(keys&(KEY_A|KEY_B)) {
         uint8_t before[MAX_GRID][MAX_GRID]={{0}};
-        copy_board(before);
+        for(int row=0;row<grid_size;row++)
+            for(int col=0;col<grid_size;col++)
+                before[row][col]=(uint8_t)board[row][col];
         Cell previous=board[cy][cx];
         picross::core::CellActionResult result = picross::core::picross_apply_cell_action(
             (uint8_t *)&board[cy][cx], (keys & KEY_A) != 0,
@@ -320,7 +291,8 @@ void PicrossGame::input_game(uint16_t keys) {
             error_x=cx;error_y=cy;
         }
         if(result != picross::core::CellActionResult::unchanged) {
-            push_snapshot(undo_history,&undo_count,before);
+            picross::core::picross_history_push((uint8_t *)undo_history, &undo_count,
+                HISTORY_LIMIT, (const uint8_t *)before, grid_size, MAX_GRID);
             redo_count=0;
         }
     }

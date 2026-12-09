@@ -39,11 +39,6 @@ private:
     uint8_t redo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID]{};
     uint8_t undo_count = 0, redo_count = 0;
 
-    void copy_board(uint8_t target[MAX_GRID][MAX_GRID]);
-    void restore_board(const uint8_t source[MAX_GRID][MAX_GRID]);
-    void push_snapshot(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID], uint8_t *count,
-                       const uint8_t snapshot[MAX_GRID][MAX_GRID]);
-    void push_history(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID], uint8_t *count);
     void clear_history();
     void undo_move();
     void redo_move();

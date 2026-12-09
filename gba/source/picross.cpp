@@ -2,6 +2,42 @@
 
 namespace picross::core {
 
+bool picross_history_push(uint8_t *history, uint8_t *count, uint8_t capacity,
+                          const uint8_t *board, uint8_t size, uint8_t stride) {
+    if (!history || !count || !board || capacity == 0 || *count > capacity ||
+        size == 0 || size > PICROSS_MAX_SIZE || stride < size) return false;
+
+    if (*count == capacity) {
+        for (uint8_t i = 1; i < capacity; i++)
+            for (uint8_t row = 0; row < size; row++)
+                for (uint8_t col = 0; col < size; col++)
+                    history[(i - 1) * PICROSS_MAX_SIZE * PICROSS_MAX_SIZE +
+                            row * PICROSS_MAX_SIZE + col] =
+                        history[i * PICROSS_MAX_SIZE * PICROSS_MAX_SIZE +
+                                row * PICROSS_MAX_SIZE + col];
+        (*count)--;
+    }
+
+    uint8_t *snapshot = history + *count * PICROSS_MAX_SIZE * PICROSS_MAX_SIZE;
+    for (uint8_t row = 0; row < size; row++)
+        for (uint8_t col = 0; col < size; col++)
+            snapshot[row * PICROSS_MAX_SIZE + col] = board[row * stride + col];
+    (*count)++;
+    return true;
+}
+
+bool picross_history_pop(uint8_t *history, uint8_t *count, uint8_t capacity,
+                         uint8_t *board, uint8_t size, uint8_t stride) {
+    if (!history || !count || !board || *count == 0 || *count > capacity ||
+        size == 0 || size > PICROSS_MAX_SIZE || stride < size) return false;
+
+    const uint8_t *snapshot = history + (--(*count)) * PICROSS_MAX_SIZE * PICROSS_MAX_SIZE;
+    for (uint8_t row = 0; row < size; row++)
+        for (uint8_t col = 0; col < size; col++)
+            board[row * stride + col] = snapshot[row * PICROSS_MAX_SIZE + col];
+    return true;
+}
+
 bool picross_solution_cell(uint32_t solution_row, uint8_t size, uint8_t col) {
     if (size == 0 || size > PICROSS_MAX_SIZE || col >= size) return false;
     return (solution_row & (1u << (size - 1u - col))) != 0;

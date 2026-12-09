@@ -28,6 +28,32 @@ static void test_apply_cell_action(void) {
            == picross::core::CellActionResult::unchanged);
 }
 
+static void test_history(void) {
+    uint8_t history[2][PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{{0}}};
+    uint8_t count = 0;
+    uint8_t board[2][PICROSS_MAX_SIZE] = {{1, 2}, {3, 4}};
+
+    assert(picross::core::picross_history_push(&history[0][0][0], &count, 2,
+        &board[0][0], 2, PICROSS_MAX_SIZE));
+    board[0][0] = 9;
+    assert(picross::core::picross_history_push(&history[0][0][0], &count, 2,
+        &board[0][0], 2, PICROSS_MAX_SIZE));
+    board[0][0] = 8;
+    assert(picross::core::picross_history_push(&history[0][0][0], &count, 2,
+        &board[0][0], 2, PICROSS_MAX_SIZE));
+    assert(count == 2);
+    assert(picross::core::picross_history_pop(&history[0][0][0], &count, 2,
+        &board[0][0], 2, PICROSS_MAX_SIZE));
+    assert(board[0][0] == 9);
+    assert(picross::core::picross_history_pop(&history[0][0][0], &count, 2,
+        &board[0][0], 2, PICROSS_MAX_SIZE));
+    assert(board[0][0] == 1);
+    assert(!picross::core::picross_history_pop(&history[0][0][0], &count, 2,
+        &board[0][0], 2, PICCROSS_MAX_SIZE));
+    assert(!picross::core::picross_history_push(NULL, &count, 2,
+        &board[0][0], 2, PICCROSS_MAX_SIZE));
+}
+
 static void test_solution_cell(void) {
     const uint32_t row = 0x11u;
     assert(picross::core::picross_solution_cell(row, 5, 0));
@@ -423,6 +449,7 @@ static void test_generate_solvable_sizes(void) {
 }
 
 int main(void) {
+    test_history();
     test_solution_cell();
     test_apply_cell_action();
     test_board_line_bits();

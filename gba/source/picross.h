@@ -36,6 +36,10 @@ uint32_t picross_board_column_bits(const uint8_t *cells, uint8_t size,
                                    uint8_t stride, uint8_t col, uint8_t marked_value);
 
 bool picross_solution_cell(uint32_t solution_row, uint8_t size, uint8_t col);
+bool picross_history_push(uint8_t *history, uint8_t *count, uint8_t capacity,
+                          const uint8_t *board, uint8_t size, uint8_t stride);
+bool picross_history_pop(uint8_t *history, uint8_t *count, uint8_t capacity,
+                         uint8_t *board, uint8_t size, uint8_t stride);
 enum class CellActionResult : uint8_t { unchanged, changed, mistake };
 CellActionResult picross_apply_cell_action(uint8_t *cell, bool fill_action,
                                            bool solution_filled, uint8_t unknown_value,

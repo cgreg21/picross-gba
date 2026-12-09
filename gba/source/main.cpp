@@ -27,7 +27,7 @@
 #define CROSSED RGB(95,76,69)
 #define GREEN RGB(103,169,105)
 
-static PicrossSaveData save_data;
+static picross::save::Data save_data;
 
 typedef uint8_t Cell;
 enum { UNKNOWN, MARKED, EMPTY };
@@ -255,7 +255,7 @@ static void save(void) {
         save_data.bytes[offset]=(uint8_t)((value&~(3u<<shift))|((uint8_t)board[row][col]<<shift));
     }
     saved=true;
-    picross_save_write(save_data);
+    picross::save::write(save_data);
 }
 static void load(void) {
     if(save_data.bytes[0]!=SAVE_MAGIC)return;
@@ -341,7 +341,7 @@ static void input_game(uint16_t keys) {
 int main(void) {
     bool redraw = true;
     picross::platform::init();
-    picross_save_read(save_data);
+    picross::save::read(save_data);
     load();
     prepare_puzzle();
 

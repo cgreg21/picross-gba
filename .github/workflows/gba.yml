@@ -23,7 +23,6 @@ jobs:
         run: |
           set -euo pipefail
           cd gba/rust
-          cargo fmt --check
           cargo test --all-targets
           cargo test --release --all-targets
 

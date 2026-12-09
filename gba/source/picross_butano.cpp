@@ -11,6 +11,11 @@
 #include "bn_sprite_item.h"
 #include "bn_fixed.h"
 #include "bn_sprite_ptr.h"
+#include "bn_sprite_text_generator.h"
+#include "bn_sprite_palette_item.h"
+#include "bn_bpp_mode.h"
+#include "bn_vector.h"
+#include "common_variable_8x8_sprite_font.h"
 #include "picross_butano.h"
 
 namespace {
@@ -22,6 +27,7 @@ bn::optional<bn::sprite_ptr> stone_panel[9];
 bn::optional<bn::sprite_ptr> bronze_panel[9];
 bn::optional<bn::sprite_ptr> iron_panel[9];
 bn::optional<bn::sprite_ptr> gold_panel[9];
+bn::vector<bn::sprite_ptr, 128> text_sprites;
 
 void hide_panel(bn::optional<bn::sprite_ptr>* sprites)
 {
@@ -66,6 +72,20 @@ void hide_banner()
     hide_panel(iron_panel);
     hide_panel(gold_panel);
 }
+
+void draw_text(int x, int y, const char* value, uint16_t color)
+{
+    bn::color colors[16];
+    colors[0] = bn::color(0);
+    for(int index = 1; index < 16; ++index)
+    {
+        colors[index] = bn::color(color);
+    }
+
+    bn::sprite_palette_item palette(bn::span<const bn::color>(colors), bn::bpp_mode::BPP_4);
+    bn::sprite_text_generator generator(common::variable_8x8_sprite_font, palette);
+    generator.generate_top_left(x - 120, y - 80, value, text_sprites);
+}
 }
 
 void picross_butano_init(void)
@@ -74,6 +94,17 @@ void picross_butano_init(void)
     background = bn::sp_direct_bitmap_bg_ptr::create();
     bn::sp_direct_bitmap_bg_painter painter(*background);
     painter.fill(bn::color(0));
+}
+
+void picross_butano_text_begin(void)
+{
+    text_sprites.clear();
+}
+
+void picross_butano_text(int x, int y, const char* value, uint16_t color)
+{
+    if(!value) return;
+    draw_text(x, y, value, color);
 }
 
 void picross_butano_update(void)

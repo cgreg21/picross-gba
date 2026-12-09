@@ -4,6 +4,12 @@
 #include "bn_sp_direct_bitmap_bg_ptr.h"
 #include "bn_sp_direct_bitmap_bg_painter.h"
 #include "bn_sprite_items_picross_banner.h"
+#include "bn_sprite_items_picross_panel_stone.h"
+#include "bn_sprite_items_picross_panel_bronze.h"
+#include "bn_sprite_items_picross_panel_iron.h"
+#include "bn_sprite_items_picross_panel_gold.h"
+#include "bn_sprite_item.h"
+#include "bn_fixed.h"
 #include "bn_sprite_ptr.h"
 #include "picross_butano.h"
 
@@ -12,12 +18,53 @@ bn::optional<bn::sp_direct_bitmap_bg_ptr> background;
 bn::optional<bn::sprite_ptr> banner_left;
 bn::optional<bn::sprite_ptr> banner_middle;
 bn::optional<bn::sprite_ptr> banner_right;
+bn::optional<bn::sprite_ptr> stone_panel[9];
+bn::optional<bn::sprite_ptr> bronze_panel[9];
+bn::optional<bn::sprite_ptr> iron_panel[9];
+bn::optional<bn::sprite_ptr> gold_panel[9];
+
+void hide_panel(bn::optional<bn::sprite_ptr>* sprites)
+{
+    for(int index = 0; index < 9; ++index)
+    {
+        if(sprites[index]) sprites[index]->set_visible(false);
+    }
+}
+
+void show_panel(bn::optional<bn::sprite_ptr>* sprites, const bn::sprite_item& item,
+                int x, int y, int width, int height, int border)
+{
+    int middle_width = width - border * 2;
+    int middle_height = height - border * 2;
+    int sizes_x[3] = { border, middle_width, border };
+    int sizes_y[3] = { border, middle_height, border };
+    int positions_x[3] = { x + border / 2, x + border + middle_width / 2, x + width - border / 2 };
+    int positions_y[3] = { y + border / 2, y + border + middle_height / 2, y + height - border / 2 };
+
+    for(int row = 0; row < 3; ++row)
+    {
+        for(int col = 0; col < 3; ++col)
+        {
+            int index = row * 3 + col;
+            if(! sprites[index]) sprites[index] = item.create_sprite(0, 0, index);
+            sprites[index]->set_position(bn::fixed(positions_x[col] - 120),
+                                         bn::fixed(positions_y[row] - 80));
+            sprites[index]->set_scale(bn::fixed(sizes_x[col]) / 32,
+                                      bn::fixed(sizes_y[row]) / 32);
+            sprites[index]->set_visible(true);
+        }
+    }
+}
 
 void hide_banner()
 {
     if(banner_left) banner_left->set_visible(false);
     if(banner_middle) banner_middle->set_visible(false);
     if(banner_right) banner_right->set_visible(false);
+    hide_panel(stone_panel);
+    hide_panel(bronze_panel);
+    hide_panel(iron_panel);
+    hide_panel(gold_panel);
 }
 }
 
@@ -65,6 +112,36 @@ extern "C" void picross_butano_banner(int x, int y)
     banner_left->set_visible(true);
     banner_middle->set_visible(true);
     banner_right->set_visible(true);
+}
+
+
+extern "C" void picross_butano_hide_panels(void)
+{
+    hide_panel(stone_panel);
+    hide_panel(bronze_panel);
+    hide_panel(iron_panel);
+    hide_panel(gold_panel);
+}
+
+extern "C" void picross_butano_panel(int x, int y, int width, int height, int type, int border)
+{
+    if(border <= 0 || width <= border * 2 || height <= border * 2) return;
+
+    switch(type)
+    {
+    case PANEL_STONE:
+        show_panel(stone_panel, bn::sprite_items::picross_panel_stone, x, y, width, height, border);
+        break;
+    case PANEL_BRONZE:
+        show_panel(bronze_panel, bn::sprite_items::picross_panel_bronze, x, y, width, height, border);
+        break;
+    case PANEL_IRON:
+        show_panel(iron_panel, bn::sprite_items::picross_panel_iron, x, y, width, height, border);
+        break;
+    case PANEL_GOLD:
+        show_panel(gold_panel, bn::sprite_items::picross_panel_gold, x, y, width, height, border);
+        break;
+    }
 }
 
 extern "C" void picross_butano_clear(uint16_t color)

@@ -8,6 +8,43 @@ SOURCE = ROOT / "assets" / "dwarf-forge-banner.png"
 GRAPHICS = ROOT / "graphics"
 FRAME = 64
 BANNER = (144, 54)
+PANELS = (
+    ("dwarf-stone-panel.png", "picross_panel_stone", 248),
+    ("dwarf-bronze-active.png", "picross_panel_bronze", 216),
+    ("dwarf-iron-button.png", "picross_panel_iron", 144),
+    ("dwarf-gold-button.png", "picross_panel_gold", 144),
+)
+PATCH = 32
+
+
+def save_sprite(name, sheet, width, height):
+    rgb = Image.new("RGB", sheet.size, (255, 0, 255))
+    rgb.paste(sheet, mask=sheet.getchannel("A"))
+    quantized = rgb.quantize(colors=255, method=Image.Quantize.FASTOCTREE)
+    indexed = Image.new("P", sheet.size)
+    indexed.putpalette([255, 0, 255] + quantized.getpalette()[:765])
+    indexed.putdata([
+        0 if alpha < 128 else value + 1
+        for value, alpha in zip(quantized.getdata(), sheet.getchannel("A").getdata())
+    ])
+    indexed.save(GRAPHICS / (name + ".bmp"))
+    metadata = '{{\n    "type": "sprite",\n    "width": ' + str(width) + ',\n    "height": ' + str(height) + ',\n    "bpp_mode": "bpp_8"\n}}\n'
+    (GRAPHICS / (name + ".json")).write_text(metadata)
+
+
+def generate_panels():
+    for filename, name, border in PANELS:
+        source = Image.open(ROOT / "assets" / filename).convert("RGBA")
+        if source.size != (1024, 1024):
+            raise ValueError(f"{filename}: expected 1024x1024, got {source.size}")
+        edges = (0, border, 1024 - border, 1024)
+        sheet = Image.new("RGBA", (PATCH * 9, PATCH), (255, 0, 255, 0))
+        for row in range(3):
+            for col in range(3):
+                patch = source.crop((edges[col], edges[row], edges[col + 1], edges[row + 1]))
+                patch = patch.resize((PATCH, PATCH), Image.Resampling.NEAREST)
+                sheet.paste(patch, ((row * 3 + col) * PATCH, 0))
+        save_sprite(name, sheet, PATCH, PATCH)
 
 
 def main():
@@ -38,10 +75,8 @@ def main():
     ])
 
     GRAPHICS.mkdir(parents=True, exist_ok=True)
-    indexed.save(GRAPHICS / "picross_banner.bmp")
-    (GRAPHICS / "picross_banner.json").write_text(
-        '{\n    "type": "sprite",\n    "width": 64,\n    "height": 64,\n    "bpp_mode": "bpp_8"\n}\n'
-    )
+    save_sprite("picross_banner", sheet, FRAME, FRAME)
+    generate_panels()
 
 
 if __name__ == "__main__":

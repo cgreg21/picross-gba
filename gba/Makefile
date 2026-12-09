@@ -41,15 +41,15 @@ export LIBBUTANOABS := $(realpath $(LIBBUTANO))
 endif
 
 ifeq ($(BUILD),$(notdir $(CURDIR)))
-OFILES_SOURCES += picross_banner_bn_gfx.o
-OFILES += picross_banner_bn_gfx.o
+OFILES_SOURCES += picross_banner_bn_gfx.o picross_panel_stone_bn_gfx.o picross_panel_bronze_bn_gfx.o picross_panel_iron_bn_gfx.o picross_panel_gold_bn_gfx.o
+OFILES += picross_banner_bn_gfx.o picross_panel_stone_bn_gfx.o picross_panel_bronze_bn_gfx.o picross_panel_iron_bn_gfx.o picross_panel_gold_bn_gfx.o
 endif
 
 ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.c \
                  source/picross_cell_cross.c source/picross_cell_cross_error.c \
                  source/dwarf_ui_assets.c
 
-$(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp
+$(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp
 
 graphics/picross_banner.bmp: assets/dwarf-forge-banner.png tools/generate_butano_graphics.py
 	python3 tools/generate_butano_graphics.py

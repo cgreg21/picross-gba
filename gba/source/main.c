@@ -7,7 +7,6 @@
 #include "picross_cell_filled_solved.h"
 #include "picross_cell_cross.h"
 #include "picross_cell_cross_error.h"
-#include "dwarf_ui_assets.h"
 
 #define WIDTH 240
 #define HEIGHT 160
@@ -187,23 +186,8 @@ static void draw_clues(void) {
             number(GRID_X+col*cell+(cell-3)/2,y+i*6,col_clues[col][i],color);
     }
 }
-static int slice_coord(int pos,int length,int border) {
-    if(pos<border)return pos;
-    if(pos>=length-border)return 96-(length-pos);
-    return border+(pos-border)*(96-2*border)/(length-2*border);
-}
-static void draw_nine_slice(int x,int y,int width,int height,
-                            const uint16_t *pixels,int border) {
-    for(int dy=0;dy<height;dy++) {
-        int sy=slice_coord(dy,height,border);
-        for(int dx=0;dx<width;dx++) {
-            int sx=slice_coord(dx,width,border);
-            uint16_t color=pixels[sy*96+sx];
-            if(color!=RGB(255,0,255) &&
-               x+dx>=0 && x+dx<WIDTH && y+dy>=0 && y+dy<HEIGHT)
-                picross_butano_plot(x+dx,y+dy,color);
-        }
-    }
+static void draw_panel(int x, int y, int width, int height, int type, int border) {
+    picross_butano_panel(x, y, width, height, type, border);
 }
 static void draw_asset(int x, int y, int width, int height,
                        const uint16_t *pixels) {
@@ -238,6 +222,7 @@ static void draw_board(void) {
     frame(GRID_X+cx*cell,GRID_Y+cy*cell,cell,cell,CURSOR);
 }
 static void draw_game(void) {
+    picross_butano_hide_panels();
     /* Remove a possible pause/victory panel without clearing the whole frame. */
     rect(43,58,154,46,BG);
     rect(0,0,WIDTH,12,PANEL);
@@ -249,7 +234,7 @@ static void draw_game(void) {
     text(160,3,"FLOOR",TEXT,1);
     number(190,3,completed+1,GOLD);
 
-    draw_nine_slice(96,53,98,98,dwarf_stone_panelBitmap,23);
+    draw_panel(96,53,98,98,PANEL_STONE,23);
     draw_clues();
     draw_board();
 
@@ -262,26 +247,26 @@ static void draw_game(void) {
 }
 static void draw_title(void) {
     clear(BG);
-    draw_nine_slice(18,18,204,126,dwarf_stone_panelBitmap,23);
+    draw_panel(18,18,204,126,PANEL_STONE,23);
     text(69,25,"DWARF PICROSS",GOLD,2);
     draw_banner(48,39);
     rect(40,93,160,1,LINE);
     text(35,100,"GRID",TEXT,1);
-    draw_nine_slice(97,95,50,17,dwarf_bronze_activeBitmap,6);
+    draw_panel(97,95,50,17,PANEL_BRONZE,6);
     number(101,101,grid_size,GOLD);
     text(35,116,"RANK",TEXT,1);
-    draw_nine_slice(97,111,75,17,dwarf_iron_buttonBitmap,6);
+    draw_panel(97,111,75,17,PANEL_IRON,6);
     if(difficulty==PICROSS_EASY)text(101,116,"EASY",GREEN,1);
     else if(difficulty==PICROSS_MEDIUM)text(101,116,"MEDIUM",GREEN,1);
     else text(101,116,"HARD",GREEN,1);
-    draw_nine_slice(58,128,124,18,dwarf_gold_buttonBitmap,6);
+    draw_panel(58,128,124,18,PANEL_GOLD,6);
     text(68,134,"START TO FORGE",RGB(69,26,3),1);
     if(saved)text(40,150,"A CONTINUE LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
     else text(48,150,"LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
 }
 static void draw_overlay(const char *heading,const char *hint) {
     draw_game();
-    draw_nine_slice(43,58,154,46,dwarf_gold_buttonBitmap,14);
+    draw_panel(43,58,154,46,PANEL_GOLD,14);
     frame(43,58,154,46,GOLD);
     text(81,67,heading,GREEN,2);text(64,88,hint,TEXT,1);
 }

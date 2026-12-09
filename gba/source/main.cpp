@@ -2,6 +2,7 @@
 
 int main()
 {
-    picross_game_run();
+    static PicrossGame game;
+    game.run();
     return 0;
 }

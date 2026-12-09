@@ -1,6 +1,73 @@
 #ifndef PICROSS_GAME_H
 #define PICROSS_GAME_H
 
-void picross_game_run(void);
+#include <stdint.h>
+#include "picross_save.h"
+#include "picross.h"
+
+#define MAX_GRID PICROSS_MAX_SIZE
+#define HISTORY_LIMIT 16
+
+class PicrossGame {
+public:
+    void run();
+
+private:
+    typedef uint8_t Cell;
+    enum { UNKNOWN, MARKED, EMPTY };
+    enum Screen { TITLE, PLAY, PAUSE, WIN };
+
+    picross::save::Data save_data{};
+    const uint8_t grid_sizes[4] = {5, 10, 15, 20};
+    uint8_t size_index = 1;
+    uint8_t grid_size = 10;
+    picross::core::Difficulty difficulty = picross::core::Difficulty::medium;
+    uint32_t puzzle[MAX_GRID]{};
+    Cell board[MAX_GRID][MAX_GRID]{};
+    uint8_t row_counts[PICROSS_MAX_SIZE]{};
+    uint8_t col_counts[PICROSS_MAX_SIZE]{};
+    uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]{};
+    uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]{};
+    Screen screen = TITLE;
+    int cx = 0, cy = 0, mistakes = 0, completed = 0;
+    bool saved = false;
+    int error_x = -1, error_y = -1;
+    uint8_t undo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID]{};
+    uint8_t redo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID]{};
+    uint8_t undo_count = 0, redo_count = 0;
+
+    void copy_board(uint8_t target[MAX_GRID][MAX_GRID]);
+    void restore_board(const uint8_t source[MAX_GRID][MAX_GRID]);
+    void push_snapshot(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID], uint8_t *count,
+                       const uint8_t snapshot[MAX_GRID][MAX_GRID]);
+    void push_history(uint8_t history[HISTORY_LIMIT][MAX_GRID][MAX_GRID], uint8_t *count);
+    void clear_history();
+    void undo_move();
+    void redo_move();
+    void clear(uint16_t color);
+    void rect(int x, int y, int w, int h, uint16_t color);
+    void frame(int x, int y, int w, int h, uint16_t color);
+    void text(int x, int y, const char *value, uint16_t color, int scale);
+    void number(int x, int y, int value, uint16_t color);
+    uint32_t player_row(int row);
+    uint32_t player_column(int col);
+    int progress_percent();
+    int cell_size();
+    void draw_clues();
+    void draw_panel(int x, int y, int width, int height, int type, int border);
+    void draw_banner(int x, int y);
+    void draw_board();
+    void draw_game();
+    void draw_title();
+    void draw_overlay(const char *heading, const char *hint);
+    bool complete();
+    void save();
+    void load();
+    void reset_board();
+    void prepare_puzzle();
+    void next_puzzle();
+    void mark_completed_lines();
+    void input_game(uint16_t keys);
+};
 
 #endif

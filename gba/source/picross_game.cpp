@@ -240,9 +240,8 @@ void PicrossGame::reset_board(void) {
 }
 void PicrossGame::prepare_puzzle(void) {
     uint32_t seed = 0x50494352u + (uint32_t)completed * 7919u + grid_size * 31u + (uint32_t)difficulty * 997u;
-    if(!picross::core::picross_generate_puzzle(grid_size, seed, difficulty, puzzle)) return;
-    picross::core::picross_extract_clues(puzzle, grid_size, row_counts, row_clues,
-                          col_counts, col_clues);
+    picross::core::picross_prepare_puzzle(grid_size, seed, difficulty, puzzle,
+        row_counts, row_clues, col_counts, col_clues);
 }
 void PicrossGame::next_puzzle(void) {
     clear_history();

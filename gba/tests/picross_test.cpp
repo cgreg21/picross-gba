@@ -486,7 +486,7 @@ static void test_reject_contradictory_grid(void) {
                                col_clues, grid, &passes, &first_pass_percent, &solved));
 }
 
-static void test_generate_solvable_sizes(void) {
+static void test_prepare_puzzle(void) {
     const uint8_t sizes[] = {5, 10, 15, 20};
     for (uint8_t s = 0; s < 4; s++) {
         for (uint8_t d = 0; d <= 2; d++) {
@@ -499,17 +499,27 @@ static void test_generate_solvable_sizes(void) {
             uint8_t passes, first_pass_percent;
             bool solved;
 
-            assert(picross::core::picross_generate_puzzle(sizes[s], 1234u + s, (picross::core::Difficulty)d, rows));
-            assert(picross::core::picross_generate_puzzle(sizes[s], 1234u + s, (picross::core::Difficulty)d, repeated));
+            assert(picross::core::picross_prepare_puzzle(sizes[s], 1234u + s,
+                (picross::core::Difficulty)d, rows, row_counts, row_clues,
+                col_counts, col_clues));
+            assert(picross::core::picross_prepare_puzzle(sizes[s], 1234u + s,
+                (picross::core::Difficulty)d, repeated, row_counts, row_clues,
+                col_counts, col_clues));
             for (uint8_t row = 0; row < sizes[s]; row++)
                 assert(rows[row] == repeated[row]);
 
-            picross::core::picross_extract_clues(rows, sizes[s], row_counts, row_clues, col_counts, col_clues);
             assert(picross::core::picross_solve_grid(sizes[s], row_counts, row_clues, col_counts,
-                                      col_clues, grid, &passes, &first_pass_percent, &solved));
+                col_clues, grid, &passes, &first_pass_percent, &solved));
             assert(solved && passes > 0);
         }
     }
+
+    uint32_t rows[PICROSS_MAX_SIZE];
+    uint8_t counts[PICROSS_MAX_SIZE], clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE];
+    assert(!picross::core::picross_prepare_puzzle(5, 1, picross::core::Difficulty::easy,
+        NULL, counts, clues, counts, clues));
+    assert(!picross::core::picross_prepare_puzzle(5, 1, picross::core::Difficulty::easy,
+        rows, NULL, clues, counts, clues));
 }
 
 int main(void) {
@@ -537,7 +547,7 @@ int main(void) {
     test_solve_grid();
     test_exhaustive_grid_solver();
     test_reject_contradictory_grid();
-    test_generate_solvable_sizes();
+    test_prepare_puzzle();
     puts("Picross core tests passed.");
     return 0;
 }

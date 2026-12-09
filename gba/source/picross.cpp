@@ -523,4 +523,16 @@ bool picross_generate_puzzle(uint8_t size, uint32_t seed,
     return true;
 }
 
+bool picross_prepare_puzzle(uint8_t size, uint32_t seed, Difficulty difficulty,
+                            uint32_t rows[PICROSS_MAX_SIZE],
+                            uint8_t row_counts[PICROSS_MAX_SIZE],
+                            uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                            uint8_t col_counts[PICROSS_MAX_SIZE],
+                            uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]) {
+    if (!rows || !row_counts || !row_clues || !col_counts || !col_clues) return false;
+    if (!picross_generate_puzzle(size, seed, difficulty, rows)) return false;
+    picross_extract_clues(rows, size, row_counts, row_clues, col_counts, col_clues);
+    return true;
+}
+
 } // namespace picross::core

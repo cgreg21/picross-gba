@@ -82,6 +82,13 @@ enum class Difficulty : uint8_t { easy, medium, hard };
 bool picross_generate_puzzle(uint8_t size, uint32_t seed,
                              Difficulty difficulty,
                              uint32_t rows[PICROSS_MAX_SIZE]);
+bool picross_prepare_puzzle(uint8_t size, uint32_t seed,
+                             Difficulty difficulty,
+                             uint32_t rows[PICROSS_MAX_SIZE],
+                             uint8_t row_counts[PICROSS_MAX_SIZE],
+                             uint8_t row_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE],
+                             uint8_t col_counts[PICROSS_MAX_SIZE],
+                             uint8_t col_clues[PICROSS_MAX_SIZE][PICROSS_MAX_SIZE]);
 
 } // namespace picross::core
 

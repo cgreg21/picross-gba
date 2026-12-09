@@ -68,6 +68,30 @@ static void test_save_rejects_invalid_data(void) {
         &mistakes, &size, &difficulty, &board[0][0], PICROSS_MAX_SIZE));
 }
 
+static void test_board_reset(void) {
+    uint8_t board[3][PICROSS_MAX_SIZE];
+    for (uint8_t row = 0; row < 3; row++)
+        for (uint8_t col = 0; col < PICROSS_MAX_SIZE; col++)
+            board[row][col] = 9;
+
+    picross::core::picross_board_reset(&board[0][0], 2, PICROSS_MAX_SIZE, 0);
+    for (uint8_t row = 0; row < 2; row++) {
+        for (uint8_t col = 0; col < 2; col++) assert(board[row][col] == 0);
+        for (uint8_t col = 2; col < PICROSS_MAX_SIZE; col++) assert(board[row][col] == 9);
+    }
+    assert(board[2][0] == 9);
+    picross::core::picross_board_reset(NULL, 2, PICROSS_MAX_SIZE, 0);
+    picross::core::picross_board_reset(&board[0][0], 2, 1, 0);
+}
+
+static void test_history_clear(void) {
+    uint8_t undo_count = 4, redo_count = 7;
+    picross::core::picross_history_clear(&undo_count, &redo_count);
+    assert(undo_count == 0 && redo_count == 0);
+    picross::core::picross_history_clear(NULL, &redo_count);
+    assert(redo_count == 0);
+}
+
 static void test_history(void) {
     uint8_t history[2][PICROSS_MAX_SIZE][PICROSS_MAX_SIZE] = {{{0}}};
     uint8_t count = 0;
@@ -492,6 +516,8 @@ int main(void) {
     test_save_round_trip();
     test_save_rejects_invalid_data();
     test_history();
+    test_history_clear();
+    test_board_reset();
     test_solution_cell();
     test_apply_cell_action();
     test_board_line_bits();

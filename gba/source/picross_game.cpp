@@ -26,7 +26,7 @@
 #define GREEN RGB(103,169,105)
 
 void PicrossGame::clear_history(void) {
-    undo_count=redo_count=0;
+    picross::core::picross_history_clear(&undo_count, &redo_count);
 }
 void PicrossGame::undo_move(void) {
     if(!undo_count)return;
@@ -235,8 +235,7 @@ void PicrossGame::load(void) {
     mistakes=stored_mistakes;
 }
 void PicrossGame::reset_board(void) {
-    for(int row=0;row<grid_size;row++)
-        for(int col=0;col<grid_size;col++)board[row][col]=UNKNOWN;
+    picross::core::picross_board_reset((uint8_t *)board, grid_size, MAX_GRID, UNKNOWN);
     cx=cy=mistakes=0;save();
 }
 void PicrossGame::prepare_puzzle(void) {

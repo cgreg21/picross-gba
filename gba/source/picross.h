@@ -40,6 +40,9 @@ bool picross_history_push(uint8_t *history, uint8_t *count, uint8_t capacity,
                           const uint8_t *board, uint8_t size, uint8_t stride);
 bool picross_history_pop(uint8_t *history, uint8_t *count, uint8_t capacity,
                          uint8_t *board, uint8_t size, uint8_t stride);
+void picross_history_clear(uint8_t *undo_count, uint8_t *redo_count);
+void picross_board_reset(uint8_t *cells, uint8_t size, uint8_t stride,
+                         uint8_t unknown_value);
 #define PICROSS_SAVE_MAGIC 0x53
 #define PICROSS_SAVE_HEADER_SIZE 5
 #define PICROSS_SAVE_DATA_SIZE (PICROSS_SAVE_HEADER_SIZE + (PICROSS_MAX_SIZE * PICROSS_MAX_SIZE + 3) / 4)

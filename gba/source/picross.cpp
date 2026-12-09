@@ -39,6 +39,21 @@ bool picross_history_pop(uint8_t *history, uint8_t *count, uint8_t capacity,
 }
 
 
+
+void picross_history_clear(uint8_t *undo_count, uint8_t *redo_count) {
+    if (!undo_count || !redo_count) return;
+    *undo_count = 0;
+    *redo_count = 0;
+}
+
+void picross_board_reset(uint8_t *cells, uint8_t size, uint8_t stride,
+                         uint8_t unknown_value) {
+    if (!cells || size == 0 || size > PICROSS_MAX_SIZE || stride < size) return;
+    for (uint8_t row = 0; row < size; row++)
+        for (uint8_t col = 0; col < size; col++)
+            cells[row * stride + col] = unknown_value;
+}
+
 static bool valid_save_size(uint8_t size) {
     return size == 5 || size == 10 || size == 15 || size == 20;
 }

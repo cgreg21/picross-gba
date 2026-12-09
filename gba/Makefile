@@ -1,4 +1,4 @@
-# Picross GBA built with Butano and the Rust puzzle core.
+# Picross GBA built with C++ and Butano.
 TARGET := picross-gba
 BUILD := build
 
@@ -25,16 +25,11 @@ USERCXXFLAGS :=
 USERASFLAGS :=
 USERLDFLAGS :=
 USERLIBDIRS := $(DEVKITPRO)/libgba
-USERLIBS = $(RUST_LIB) -lgba
+USERLIBS = -lgba
 DEFAULTLIBS :=
 STACKTRACE :=
 USERBUILD :=
 EXTTOOL :=
-
-RUST_TARGET ?= thumbv4t-none-eabi
-RUST_DIR ?= $(CURDIR)/rust
-RUST_LIB ?= $(RUST_DIR)/target/$(RUST_TARGET)/release/libpicross_core.a
-export RUST_DIR RUST_LIB RUST_TARGET
 
 ifndef LIBBUTANOABS
 export LIBBUTANOABS := $(realpath $(LIBBUTANO))
@@ -77,11 +72,4 @@ GENERATED_OBJECTS := $(notdir $(ASSET_SOURCES:.c=.o))
 OFILES_SOURCES += $(GENERATED_OBJECTS)
 OFILES += $(GENERATED_OBJECTS)
 export OFILES_SOURCES OFILES
-endif
-
-ifeq ($(BUILD),$(notdir $(CURDIR)))
-$(RUST_LIB): $(RUST_DIR)/Cargo.toml $(RUST_DIR)/src/lib.rs
-	cd $(RUST_DIR) && cargo +nightly build -Z build-std=core --target $(RUST_TARGET) --release
-
-$(OUTPUT).elf: $(RUST_LIB)
 endif

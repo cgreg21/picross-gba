@@ -68,7 +68,7 @@ void hide_banner()
 }
 }
 
-extern "C" void picross_butano_init(void)
+void picross_butano_init(void)
 {
     bn::core::init();
     background = bn::sp_direct_bitmap_bg_ptr::create();
@@ -76,12 +76,12 @@ extern "C" void picross_butano_init(void)
     painter.fill(bn::color(0));
 }
 
-extern "C" void picross_butano_update(void)
+void picross_butano_update(void)
 {
     bn::core::update();
 }
 
-extern "C" uint16_t picross_butano_keys_down(void)
+uint16_t picross_butano_keys_down(void)
 {
     uint16_t keys = 0;
     if(bn::keypad::a_pressed()) keys |= KEY_A;
@@ -97,7 +97,7 @@ extern "C" uint16_t picross_butano_keys_down(void)
     return keys;
 }
 
-extern "C" void picross_butano_banner(int x, int y)
+void picross_butano_banner(int x, int y)
 {
     if(! banner_left)
     {
@@ -115,7 +115,7 @@ extern "C" void picross_butano_banner(int x, int y)
 }
 
 
-extern "C" void picross_butano_hide_panels(void)
+void picross_butano_hide_panels(void)
 {
     hide_panel(stone_panel);
     hide_panel(bronze_panel);
@@ -123,7 +123,7 @@ extern "C" void picross_butano_hide_panels(void)
     hide_panel(gold_panel);
 }
 
-extern "C" void picross_butano_panel(int x, int y, int width, int height, int type, int border)
+void picross_butano_panel(int x, int y, int width, int height, int type, int border)
 {
     if(border <= 0 || width <= border * 2 || height <= border * 2) return;
 
@@ -145,7 +145,7 @@ extern "C" void picross_butano_panel(int x, int y, int width, int height, int ty
 }
 
 
-extern "C" void picross_butano_draw_board(int x, int y, int pixels, int grid_size,
+void picross_butano_draw_board(int x, int y, int pixels, int grid_size,
                                            int cells_stride, int cursor_x, int cursor_y,
                                            const uint8_t *cells, const bool *row_solved,
                                            const bool *col_solved, int error_x, int error_y,
@@ -200,28 +200,28 @@ extern "C" void picross_butano_draw_board(int x, int y, int pixels, int grid_siz
     picross_butano_rect(cursor_left + cell - 1, cursor_top, 1, cell, cursor_color);
 }
 
-extern "C" void picross_butano_clear(uint16_t color)
+void picross_butano_clear(uint16_t color)
 {
     hide_banner();
     bn::sp_direct_bitmap_bg_painter painter(*background);
     painter.fill(bn::color(color));
 }
 
-extern "C" void picross_butano_rect(int x, int y, int width, int height, uint16_t color)
+void picross_butano_rect(int x, int y, int width, int height, uint16_t color)
 {
     if(width <= 0 || height <= 0) return;
     bn::sp_direct_bitmap_bg_painter painter(*background);
     painter.rectangle(x, y, x + width - 1, y + height - 1, bn::color(color));
 }
 
-extern "C" void picross_butano_plot(int x, int y, uint16_t color)
+void picross_butano_plot(int x, int y, uint16_t color)
 {
     if(x < 0 || x >= 240 || y < 0 || y >= 160) return;
     bn::sp_direct_bitmap_bg_painter painter(*background);
     painter.plot(x, y, bn::color(color));
 }
 
-extern "C" void picross_butano_blit_scaled(int x, int y, int width, int height,
+void picross_butano_blit_scaled(int x, int y, int width, int height,
                                             const uint16_t *pixels, int source_width,
                                             int source_height, uint16_t transparent)
 {

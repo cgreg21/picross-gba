@@ -12,54 +12,19 @@ permissions:
   contents: read
 
 jobs:
-  test-rust-core:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
-      - name: Test Rust core
-        run: |
-          set -euo pipefail
-          cd gba/rust
-          cargo test --all-targets
-          cargo test --release --all-targets
-
-  build-rust-gba:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@nightly
-        with:
-          components: rust-src
-      - name: Cross-compile Rust core for GBA
-        run: |
-          set -euo pipefail
-          cd gba/rust
-          cargo build -Z build-std=core --target thumbv4t-none-eabi --release
-      - name: Upload Rust GBA library
-        uses: actions/upload-artifact@v4
-        with:
-          name: picross-rust-core
-          path: gba/rust/target/thumbv4t-none-eabi/release/libpicross_core.a
-          if-no-files-found: error
-          retention-days: 1
-
   test-core:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Test Picross core
+      - name: Test C++ Picross core
         run: |
           set -euo pipefail
-          gcc -std=c11 -Wall -Wextra -Werror -Igba/source \
-            gba/tests/picross_test.c gba/source/picross.c \
+          g++ -std=c++17 -Wall -Wextra -Werror -Igba/source \
+            gba/tests/picross_test.cpp gba/source/picross.cpp \
             -o /tmp/picross-tests
           /tmp/picross-tests
 
   build:
-    needs: build-rust-gba
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkitarm:latest
@@ -71,11 +36,6 @@ jobs:
           repository: GValiente/butano
           ref: d8e7e19c2af7bcde1f3dc6e0c1f305b343552633
           path: butano
-      - name: Download Rust GBA library
-        uses: actions/download-artifact@v4
-        with:
-          name: picross-rust-core
-          path: gba/rust/target/thumbv4t-none-eabi/release
       - name: Install image converter
         shell: bash
         run: |

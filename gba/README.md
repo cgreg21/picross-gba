@@ -10,7 +10,6 @@ Python 3 and Pillow (`python3-pil` on Debian/Ubuntu). From the repository root:
 ```sh
 git clone https://github.com/GValiente/butano.git
 cd gba
-cargo +nightly build -Z build-std=core --target thumbv4t-none-eabi --release
 make
 ```
 
@@ -38,8 +37,8 @@ The ROM is generated at `gba/picross-gba.gba` and published in the repository as
 
 ## Current implementation
 
-- Butano initializes and updates the main frame loop; the current renderer still uses the native 240 × 160 GBA Mode 3 framebuffer.
-- Native 240 × 160 display using GBA Mode 3.
+- The game loop, puzzle engine, input handling and renderer are implemented in C++ using Butano.
+- Native 240 × 160 display managed by Butano.
 - Selectable 5 × 5, 10 × 10, 15 × 15 and 20 × 20 grids.
 - Three heuristic puzzle difficulty levels.
 - Automatic error marking and completed-line crossing.

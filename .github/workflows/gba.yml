@@ -38,6 +38,13 @@ jobs:
           set -euo pipefail
           cd gba/rust
           cargo build -Z build-std=core --target thumbv4t-none-eabi --release
+      - name: Upload Rust GBA library
+        uses: actions/upload-artifact@v4
+        with:
+          name: picross-rust-core
+          path: gba/rust/target/thumbv4t-none-eabi/release/libpicross_core.a
+          if-no-files-found: error
+          retention-days: 1
 
   test-core:
     runs-on: ubuntu-latest
@@ -57,9 +64,11 @@ jobs:
       image: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@nightly
+      - name: Download Rust GBA library
+        uses: actions/download-artifact@v4
         with:
-          components: rust-src
+          name: picross-rust-core
+          path: gba/rust/target/thumbv4t-none-eabi/release
       - name: Install image converter
         shell: bash
         run: |

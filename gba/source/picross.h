@@ -35,6 +35,11 @@ uint32_t picross_board_row_bits(const uint8_t *cells, uint8_t size,
 uint32_t picross_board_column_bits(const uint8_t *cells, uint8_t size,
                                    uint8_t stride, uint8_t col, uint8_t marked_value);
 
+bool picross_line_clue_status(const uint8_t *line, uint8_t size,
+                               const uint8_t *clues, uint8_t clue_count,
+                               uint8_t marked_value, uint8_t unknown_value,
+                               uint8_t *completed_clues, bool *line_complete);
+
 uint8_t picross_move_cursor(uint8_t position, uint8_t size, int8_t delta);
 
 bool picross_solution_cell(uint32_t solution_row, uint8_t size, uint8_t col);

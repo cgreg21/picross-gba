@@ -118,6 +118,35 @@ static void test_history(void) {
         &board[0][0], 2, PICROSS_MAX_SIZE));
 }
 
+static void test_line_clue_status(void) {
+    const uint8_t clues[] = {2, 1};
+    uint8_t completed[3] = {0};
+    bool line_complete = false;
+    const uint8_t front[] = {1, 1, 2, 0, 0};
+    assert(picross::core::picross_line_clue_status(front, 5, clues, 2, 1, 0,
+        completed, &line_complete));
+    assert(completed[0] == 1 && completed[1] == 0 && !line_complete);
+
+    const uint8_t back[] = {0, 0, 2, 1, 1};
+    const uint8_t back_clues[] = {1, 2};
+    assert(picross::core::picross_line_clue_status(back, 5, back_clues, 2, 1, 0,
+        completed, &line_complete));
+    assert(completed[0] == 0 && completed[1] == 1 && !line_complete);
+
+    const uint8_t solved[] = {1, 1, 2, 1, 2};
+    assert(picross::core::picross_line_clue_status(solved, 5, clues, 2, 1, 0,
+        completed, &line_complete));
+    assert(completed[0] == 1 && completed[1] == 1 && line_complete);
+
+    const uint8_t empty_clue[] = {0};
+    const uint8_t crossed[] = {2, 2, 2};
+    assert(picross::core::picross_line_clue_status(crossed, 3, empty_clue, 1, 1, 0,
+        completed, &line_complete));
+    assert(completed[0] == 1 && line_complete);
+    assert(!picross::core::picross_line_clue_status(NULL, 5, clues, 2, 1, 0,
+        completed, &line_complete));
+}
+
 static void test_move_cursor(void) {
     using picross::core::picross_move_cursor;
     assert(picross_move_cursor(0, 5, -1) == 4);
@@ -548,6 +577,7 @@ int main(void) {
     test_history();
     test_history_clear();
     test_board_reset();
+    test_line_clue_status();
     test_move_cursor();
     test_solution_cell();
     test_apply_cell_action();

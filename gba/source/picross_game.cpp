@@ -72,10 +72,13 @@ void PicrossGame::draw_clues(void) {
     for(int row=0;row<grid_size;row++){
         int x=GRID_X-4-row_counts[row]*4;
         int y=GRID_Y+row*cell+(cell-5)/2;
-        bool solved=picross::core::picross_line_matches(picross::core::picross_board_row_bits((const uint8_t *)board, grid_size, MAX_GRID, row, MARKED),grid_size,
-                                         row_clues[row],row_counts[row]);
-        uint16_t color=row==cy?GOLD:(solved?GREEN:TEXT);
+        uint8_t line[MAX_GRID], completed[MAX_GRID] = {0};
+        for(int col=0;col<grid_size;col++) line[col]=(uint8_t)board[row][col];
+        bool solved=false;
+        picross::core::picross_line_clue_status(line,grid_size,row_clues[row],row_counts[row],
+            MARKED,UNKNOWN,completed,&solved);
         for(int i=0;i<row_counts[row];i++){
+            uint16_t color=row==cy?GOLD:(completed[i]?GREEN:TEXT);
             number(x,y,row_clues[row][i],color);
             x+=4;
         }
@@ -83,11 +86,15 @@ void PicrossGame::draw_clues(void) {
     for(int col=0;col<grid_size;col++){
         int count=col_counts[col];
         int y=GRID_Y-count*4-2;
-        bool solved=picross::core::picross_line_matches(picross::core::picross_board_column_bits((const uint8_t *)board, grid_size, MAX_GRID, col, MARKED),grid_size,
-                                         col_clues[col],col_counts[col]);
-        uint16_t color=col==cx?GOLD:(solved?GREEN:TEXT);
-        for(int i=0;i<count;i++)
+        uint8_t line[MAX_GRID], completed[MAX_GRID] = {0};
+        for(int row=0;row<grid_size;row++) line[row]=(uint8_t)board[row][col];
+        bool solved=false;
+        picross::core::picross_line_clue_status(line,grid_size,col_clues[col],count,
+            MARKED,UNKNOWN,completed,&solved);
+        for(int i=0;i<count;i++) {
+            uint16_t color=col==cx?GOLD:(completed[i]?GREEN:TEXT);
             number(GRID_X+col*cell+(cell-3)/2,y+i*4,col_clues[col][i],color);
+        }
     }
 }
 void PicrossGame::draw_panel(int x, int y, int width, int height, picross::butano::PanelStyle style, int border) {

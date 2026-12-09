@@ -62,6 +62,8 @@ private:
     void draw_board();
     void draw_game();
     void draw_title();
+    void draw_options();
+    void draw_credits();
     void draw_overlay(const char *heading, const char *hint);
     bool complete();
     void save();

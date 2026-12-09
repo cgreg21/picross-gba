@@ -141,7 +141,7 @@ void PicrossGame::draw_board(void) {
 }
 void PicrossGame::draw_game(void) {
     picross::butano::text_begin();
-    picross::butano::hide_panels();
+    clear(BG);
     picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
 
     rect(0,0,WIDTH,12,PANEL);
@@ -153,7 +153,6 @@ void PicrossGame::draw_game(void) {
     draw_panel(4,20,31,119,picross::butano::PanelStyle::stone,6);
     text(8,27,"THE",TEXT,1);
     text(8,36,"FORGE",GOLD,1);
-    draw_banner(7,53);
     text(8,91,"GRID",MUTED,1);
     number(8,102,grid_size,TEXT);
     text(8,119,"PROG",MUTED,1);
@@ -167,7 +166,9 @@ void PicrossGame::draw_game(void) {
     text(196,32,"TIME",MUTED,1);
     number(193,48,(int)(elapsed_frames / 3600),GOLD);
     text(203,48,":",GOLD,1);
-    number(210,48,(int)((elapsed_frames / 60) % 60),GOLD);
+    int seconds = (int)((elapsed_frames / 60) % 60);
+    if(seconds < 10) number(206,48,0,GOLD);
+    number(210,48,seconds,GOLD);
     draw_panel(187,80,49,48,picross::butano::PanelStyle::bronze,6);
     text(191,89,"ERRORS",MUTED,1);
     number(202,106,mistakes,GOLD);
@@ -288,6 +289,7 @@ void PicrossGame::prepare_puzzle(void) {
 }
 void PicrossGame::next_puzzle(void) {
     clear_history();
+    elapsed_frames=0;
     completed++;
     prepare_puzzle();
     reset_board();
@@ -349,6 +351,7 @@ void PicrossGame::run() {
             if(keys&KEY_A) {
                 switch(menu_index) {
                 case 0:
+                    elapsed_frames=0;
                     clear_history();
                     grid_size=grid_sizes[size_index];
                     prepare_puzzle();
@@ -357,6 +360,7 @@ void PicrossGame::run() {
                     break;
                 case 1:
                     if(saved) {
+                        elapsed_frames=0;
                         clear_history();
                         load();
                         prepare_puzzle();
@@ -369,6 +373,7 @@ void PicrossGame::run() {
                 }
             }
             if(keys&KEY_START) {
+                elapsed_frames=0;
                 menu_index=0;
                 clear_history();
                 grid_size=grid_sizes[size_index];

@@ -24,6 +24,7 @@ void clear(uint16_t color);
 void banner(int x, int y);
 void panel(int x, int y, int width, int height, PanelStyle style, int border);
 void hide_panels(void);
+void move_cursor(int x, int y, int pixels, int grid_size, int cursor_x, int cursor_y);
 void draw_board(int x, int y, int pixels, int grid_size,
                               int cells_stride, int cursor_x, int cursor_y,
                               const uint8_t *cells, const bool *row_solved,

@@ -189,6 +189,17 @@ void panel(int x, int y, int width, int height, PanelStyle style, int border)
     (void) border;
 }
 
+void move_cursor(int x, int y, int pixels, int grid_size, int cursor_x, int cursor_y)
+{
+    if(grid_size <= 0 || pixels <= 0) return;
+    int cell = pixels / grid_size;
+    if(! cursor_sprite) cursor_sprite = bn::sprite_items::picross_cursor.create_sprite(0, 0);
+    cursor_sprite->set_position(bn::fixed(x + cursor_x * cell + cell / 2 - 120),
+                                bn::fixed(y + cursor_y * cell + cell / 2 - 80));
+    cursor_sprite->set_scale(bn::fixed(cell) / 8);
+    cursor_sprite->set_visible(true);
+}
+
 void draw_board(int x, int y, int pixels, int grid_size,
                                            int cells_stride, int cursor_x, int cursor_y,
                                            const uint8_t *cells, const bool *row_solved,
@@ -235,15 +246,7 @@ void draw_board(int x, int y, int pixels, int grid_size,
         }
     }
 
-    if(! cursor_sprite)
-    {
-        cursor_sprite = bn::sprite_items::picross_cursor.create_sprite(0, 0);
-    }
-
-    cursor_sprite->set_position(bn::fixed(x + cursor_x * cell + cell / 2 - 120),
-                                bn::fixed(y + cursor_y * cell + cell / 2 - 80));
-    cursor_sprite->set_scale(bn::fixed(cell) / 8);
-    cursor_sprite->set_visible(true);
+    move_cursor(x, y, pixels, grid_size, cursor_x, cursor_y);
 }
 
 void clear(uint16_t color)

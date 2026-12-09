@@ -38,6 +38,9 @@ private:
     picross::core::CampaignRun campaign_run{};
     picross::core::CampaignReward campaign_reward{};
     bool campaign_active = false;
+    bool board_dirty = false;
+    bool stats_dirty = false;
+    bool cursor_dirty = false;
     int error_x = -1, error_y = -1;
     uint8_t undo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID]{};
     uint8_t redo_history[HISTORY_LIMIT][MAX_GRID][MAX_GRID]{};
@@ -75,6 +78,7 @@ private:
     void start_campaign_floor();
     void mark_completed_lines();
     void input_game(uint16_t keys);
+    void draw_game_updates();
 };
 
 #endif

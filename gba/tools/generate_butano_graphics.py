@@ -30,7 +30,6 @@ def main():
     quantized = rgb.quantize(colors=255, method=Image.Quantize.FASTOCTREE)
 
     indexed = Image.new("P", sheet.size)
-    indexed.putdata([value + 1 for value in quantized.getdata()])
     palette = [255, 0, 255] + quantized.getpalette()[:765]
     indexed.putpalette(palette)
     indexed.putdata([

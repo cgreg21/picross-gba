@@ -72,7 +72,7 @@ source/picross_cell_cross_error.cpp: assets/picross-cell-cross-error.png
 include $(LIBBUTANOABS)/butano.mak
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
-GENERATED_OBJECTS := $(notdir $(ASSET_SOURCES:.c=.o))
+GENERATED_OBJECTS := $(notdir $(ASSET_SOURCES:.cpp=.o))
 OFILES_SOURCES += $(GENERATED_OBJECTS)
 OFILES += $(GENERATED_OBJECTS)
 export OFILES_SOURCES OFILES

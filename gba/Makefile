@@ -44,7 +44,7 @@ ASSET_SOURCES := source/picross_cell_filled.c source/picross_cell_filled_solved.
                  source/picross_cell_cross.c source/picross_cell_cross_error.c \
                  source/dwarf_ui_assets.c
 
-$(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp graphics/picross_banner.json
+$(BUILD): $(ASSET_SOURCES) graphics/picross_banner.bmp
 
 graphics/picross_banner.bmp graphics/picross_banner.json: assets/dwarf-forge-banner.png tools/generate_butano_graphics.py
 	python3 tools/generate_butano_graphics.py

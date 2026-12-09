@@ -291,7 +291,8 @@ static void draw_title(void) {
     else text(101,116,"HARD",GREEN,1);
     draw_nine_slice(58,128,124,18,dwarf_gold_buttonBitmap,6);
     text(68,134,"START TO FORGE",RGB(69,26,3),1);
-    text(62,150,"L R SIZE  UP DOWN RANK",MUTED,1);
+    if(saved)text(40,150,"A CONTINUE LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
+    else text(48,150,"LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
 }
 static void draw_overlay(const char *heading,const char *hint) {
     draw_game();

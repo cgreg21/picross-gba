@@ -1,11 +1,12 @@
 # Picross GBA built with Butano and the Rust puzzle core.
-ifneq ($(BUILD),$(notdir $(CURDIR)))
-.DEFAULT_GOAL := all
-.else
-.DEFAULT_GOAL := $(abspath $(CURDIR)/../$(TARGET).gba)
-.endif
 TARGET := picross-gba
 BUILD := build
+
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+.DEFAULT_GOAL := all
+else
+.DEFAULT_GOAL := $(abspath $(CURDIR)/../$(TARGET).gba)
+endif
 LIBBUTANO := ../butano/butano
 PYTHON := python3
 SOURCES := source

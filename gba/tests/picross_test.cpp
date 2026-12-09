@@ -280,7 +280,7 @@ static void test_reject_contradictory_grid(void) {
 static void test_generate_solvable_sizes(void) {
     const uint8_t sizes[] = {5, 10, 15, 20};
     for (uint8_t s = 0; s < 4; s++) {
-        for (uint8_t d = picross::core::Difficulty::easy; d <= picross::core::Difficulty::hard; d++) {
+        for (uint8_t d = 0; d <= 2; d++) {
             uint32_t rows[PICROSS_MAX_SIZE] = {0};
             uint32_t repeated[PICROSS_MAX_SIZE] = {0};
             uint8_t row_counts[PICROSS_MAX_SIZE], col_counts[PICROSS_MAX_SIZE];
@@ -291,7 +291,7 @@ static void test_generate_solvable_sizes(void) {
             bool solved;
 
             assert(picross::core::picross_generate_puzzle(sizes[s], 1234u + s, (picross::core::Difficulty)d, rows));
-            assert(picross::core::picross_generate_puzzle(sizes[s], 1234u + s, (PicrossDifficulty)d, repeated));
+            assert(picross::core::picross_generate_puzzle(sizes[s], 1234u + s, (picross::core::Difficulty)d, repeated));
             for (uint8_t row = 0; row < sizes[s]; row++)
                 assert(rows[row] == repeated[row]);
 

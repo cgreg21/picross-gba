@@ -16,11 +16,12 @@ public:
 private:
     typedef uint8_t Cell;
     enum { UNKNOWN, MARKED, EMPTY };
-    enum Screen { TITLE, PLAY, PAUSE, WIN };
+    enum Screen { TITLE, PLAY, PAUSE, WIN, OPTIONS, CREDITS };
 
     picross::save::Data save_data{};
     const uint8_t grid_sizes[4] = {5, 10, 15, 20};
     uint8_t size_index = 1;
+    uint8_t menu_index = 0;
     uint8_t grid_size = 10;
     picross::core::Difficulty difficulty = picross::core::Difficulty::medium;
     uint32_t puzzle[MAX_GRID]{};

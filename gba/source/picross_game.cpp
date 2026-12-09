@@ -168,22 +168,55 @@ void PicrossGame::draw_title(void) {
     picross::butano::text_begin();
     clear(BG);
     picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
-    draw_panel(18,18,204,126,picross::butano::PanelStyle::stone,23);
-    text(69,25,"DWARF PICROSS",GOLD,2);
-    draw_banner(48,39);
-    rect(40,93,160,1,LINE);
-    text(35,100,"GRID",TEXT,1);
-    draw_panel(97,95,50,17,picross::butano::PanelStyle::bronze,6);
-    number(101,101,grid_size,GOLD);
-    text(35,116,"RANK",TEXT,1);
-    draw_panel(97,111,75,17,picross::butano::PanelStyle::iron,6);
-    if(difficulty==picross::core::Difficulty::easy)text(101,116,"EASY",GREEN,1);
-    else if(difficulty==picross::core::Difficulty::medium)text(101,116,"MEDIUM",GREEN,1);
-    else text(101,116,"HARD",GREEN,1);
-    draw_panel(58,128,124,18,picross::butano::PanelStyle::gold,6);
-    text(68,134,"START TO FORGE",RGB(69,26,3),1);
-    if(saved)text(40,150,"A CONTINUE LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
-    else text(48,150,"LEFT RIGHT SIZE UP DOWN RANK",MUTED,1);
+
+    draw_panel(8, 12, 224, 136, picross::butano::PanelStyle::stone, 23);
+    draw_banner(18, 24);
+    text(18, 82, "DWARF", GOLD, 2);
+    text(18, 98, "PICROSS GBA", TEXT, 1);
+    text(18, 119, "A DIG, B MARK", MUTED, 1);
+
+    draw_panel(112, 22, 108, 116, picross::butano::PanelStyle::iron, 18);
+    text(132, 28, "MAIN MENU", GOLD, 1);
+    const char *items[4] = {"NEW GAME", "CONTINUE", "OPTIONS", "CREDITS"};
+    for(int i = 0; i < 4; i++) {
+        int y = 47 + i * 21;
+        picross::butano::PanelStyle style = i == menu_index
+            ? picross::butano::PanelStyle::gold
+            : picross::butano::PanelStyle::bronze;
+        draw_panel(120, y, 92, 18, style, 6);
+        uint16_t color = i == menu_index ? RGB(69,26,3) : TEXT;
+        if(i == 1 && !saved) color = MUTED;
+        text(130, y + 6, items[i], color, 1);
+    }
+    text(18, 151, "UP DOWN SELECT", TEXT, 1);
+}
+void PicrossGame::draw_options(void) {
+    picross::butano::text_begin();
+    clear(BG);
+    picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
+    draw_panel(20, 15, 200, 130, picross::butano::PanelStyle::stone, 23);
+    text(88, 25, "OPTIONS", GOLD, 2);
+    text(42, 59, "GRID SIZE", TEXT, 1);
+    draw_panel(119, 53, 65, 20, picross::butano::PanelStyle::bronze, 6);
+    number(144, 60, grid_size, GOLD);
+    text(42, 88, "DIFFICULTY", TEXT, 1);
+    draw_panel(119, 82, 75, 20, picross::butano::PanelStyle::iron, 6);
+    if(difficulty == picross::core::Difficulty::easy) text(129, 89, "EASY", GREEN, 1);
+    else if(difficulty == picross::core::Difficulty::medium) text(129, 89, "MEDIUM", GREEN, 1);
+    else text(129, 89, "HARD", GREEN, 1);
+    text(42, 119, "LEFT RIGHT / UP DOWN", MUTED, 1);
+    text(85, 151, "B BACK", TEXT, 1);
+}
+void PicrossGame::draw_credits(void) {
+    picross::butano::text_begin();
+    clear(BG);
+    picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
+    draw_panel(20, 15, 200, 130, picross::butano::PanelStyle::stone, 23);
+    text(91, 28, "CREDITS", GOLD, 2);
+    text(48, 62, "DWARF PICROSS GBA", TEXT, 1);
+    text(63, 81, "BUILT WITH BUTANO", MUTED, 1);
+    text(63, 99, "THANKS FOR PLAYING", GREEN, 1);
+    text(85, 151, "B BACK", TEXT, 1);
 }
 void PicrossGame::draw_overlay(const char *heading,const char *hint) {
     draw_game();
@@ -303,21 +336,29 @@ void PicrossGame::run() {
                 grid_size=grid_sizes[size_index];
                 prepare_puzzle();
             }
-            if(keys&KEY_UP) {
-                difficulty=static_cast<picross::core::Difficulty>((static_cast<uint8_t>(difficulty)+2)%3);
-                prepare_puzzle();
-            }
-            if(keys&KEY_DOWN) {
-                difficulty=static_cast<picross::core::Difficulty>((static_cast<uint8_t>(difficulty)+1)%3);
-                prepare_puzzle();
-            }
-            if((keys&KEY_A)&&saved) {
-                clear_history();
-                load();
-                prepare_puzzle();
-                screen=PLAY;
+            if(keys&KEY_A) {
+                switch(menu_index) {
+                case 0:
+                    clear_history();
+                    grid_size=grid_sizes[size_index];
+                    prepare_puzzle();
+                    reset_board();
+                    screen=PLAY;
+                    break;
+                case 1:
+                    if(saved) {
+                        clear_history();
+                        load();
+                        prepare_puzzle();
+                        screen=PLAY;
+                    }
+                    break;
+                case 2: screen=OPTIONS; break;
+                case 3: screen=CREDITS; break;
+                }
             }
             if(keys&KEY_START) {
+                menu_index=0;
                 clear_history();
                 grid_size=grid_sizes[size_index];
                 prepare_puzzle();
@@ -331,6 +372,22 @@ void PicrossGame::run() {
                 input_game(keys);
                 redraw=true;
             }
+            break;
+        case OPTIONS:
+            if(keys&KEY_LEFT)size_index=(size_index+3)%4;
+            if(keys&KEY_RIGHT)size_index=(size_index+1)%4;
+            if(keys&KEY_UP) difficulty=static_cast<picross::core::Difficulty>((static_cast<uint8_t>(difficulty)+2)%3);
+            if(keys&KEY_DOWN) difficulty=static_cast<picross::core::Difficulty>((static_cast<uint8_t>(difficulty)+1)%3);
+            if(keys&(KEY_LEFT|KEY_RIGHT|KEY_UP|KEY_DOWN)) {
+                grid_size=grid_sizes[size_index];
+                prepare_puzzle();
+            }
+            if(keys&KEY_B)screen=TITLE;
+            if(keys)redraw=true;
+            break;
+        case CREDITS:
+            if(keys&KEY_B)screen=TITLE;
+            if(keys)redraw=true;
             break;
         case PAUSE:
             if(keys&KEY_START)screen=PLAY;
@@ -346,12 +403,16 @@ void PicrossGame::run() {
         if(redraw) {
             switch(screen) {
             case TITLE: draw_title(); break;
+            case OPTIONS: draw_options(); break;
+            case CREDITS: draw_credits(); break;
             case PLAY:
                 if(previous_screen==TITLE)clear(BG);
                 draw_game();
                 break;
             case PAUSE: draw_overlay("PAUSED","START RESUME"); break;
             case WIN: draw_overlay("WELL DONE","START NEXT FLOOR"); break;
+            case OPTIONS:
+            case CREDITS: break;
             }
             redraw=false;
         }

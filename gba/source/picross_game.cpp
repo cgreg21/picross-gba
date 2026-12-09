@@ -257,10 +257,10 @@ void PicrossGame::mark_completed_lines(void) {
         row_counts, row_clues, col_counts, col_clues);
 }
 void PicrossGame::input_game(uint16_t keys) {
-    if(keys&KEY_UP){cy=(cy+grid_size-1)%grid_size;error_x=error_y=-1;}
-    if(keys&KEY_DOWN){cy=(cy+1)%grid_size;error_x=error_y=-1;}
-    if(keys&KEY_LEFT){cx=(cx+grid_size-1)%grid_size;error_x=error_y=-1;}
-    if(keys&KEY_RIGHT){cx=(cx+1)%grid_size;error_x=error_y=-1;}
+    if(keys&KEY_UP){cy=picross::core::picross_move_cursor(cy,grid_size,-1);error_x=error_y=-1;}
+    if(keys&KEY_DOWN){cy=picross::core::picross_move_cursor(cy,grid_size,1);error_x=error_y=-1;}
+    if(keys&KEY_LEFT){cx=picross::core::picross_move_cursor(cx,grid_size,-1);error_x=error_y=-1;}
+    if(keys&KEY_RIGHT){cx=picross::core::picross_move_cursor(cx,grid_size,1);error_x=error_y=-1;}
     if(keys&KEY_L)undo_move();
     if(keys&KEY_R)redo_move();
     if(keys&(KEY_A|KEY_B)) {

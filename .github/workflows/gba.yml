@@ -107,16 +107,16 @@ jobs:
         with:
           name: picross-gba
           path: dist
-      - name: Install mGBA and virtual display
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y mgba-sdl xvfb x11-apps xdotool imagemagick python3-pil libgl1-mesa-dri mesa-utils
       - name: Download Butano reference ROM
         uses: actions/download-artifact@v4
         with:
           name: butano-reference
           path: reference
+      - name: Install mGBA and virtual display
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y mgba-sdl xvfb x11-apps xdotool imagemagick python3-pil libgl1-mesa-dri mesa-utils
       - name: Boot ROM in mGBA and capture screen
         shell: bash
         run: |
@@ -156,52 +156,6 @@ jobs:
           set -euo pipefail
           test -s reference/reference.gba
           emulator="$(dpkg -L mgba-sdl | grep -E '/(mgba-sdl|mgba)$' | head -n 1)"
-          timeout 25s xvfb-run -a -s "-screen 0 640x480x24" bash -euo pipefail -c '
-            SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software LIBGL_ALWAYS_SOFTWARE=1 "$1" -l 7 "$2" > emulator-artifacts/reference-mgba.log 2>&1 &
-            emulator_pid=$!
-            trap "kill -TERM $emulator_pid 2>/dev/null || true" EXIT
-            sleep 5
-            window_id="$(xdotool search --onlyvisible --name "mGBA" | head -n 1)"
-            test -n "$window_id"
-            xwd -silent -id "$window_id" -out emulator-artifacts/reference-screen.xwd
-            convert emulator-artifacts/reference-screen.xwd emulator-artifacts/reference-screen.png
-            python3 -c "from PIL import Image; im=Image.open(\"emulator-artifacts/reference-screen.png\").convert(\"RGB\"); colors=len(im.getcolors(im.width * im.height) or []); assert colors > 8, (im.size, colors); print(f\"Butano reference rendered {colors} colors\")"
-          ' _ "$emulator" "$PWD/reference/reference.gba"
-      - name: Upload emulator evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: picross-gba-emulator-evidence
-          path: emulator-artifacts/
-          if-no-files-found: warn
-          retention-days: 14
-
-  publish:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Download ROM
-        uses: actions/download-artifact@v4
-        with:
-          name: picross-gba
-          path: dist
-      - name: Publish ROM in repository
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s dist/picross-gba.gba
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/picross-gba.gba
-          if ! git diff --cached --quiet; then
-            git commit -m "build: publish GBA ROM in dist"
-            git push origin HEAD:main
-          fi
- | head -n 1)"
           timeout 25s xvfb-run -a -s "-screen 0 640x480x24" bash -euo pipefail -c '
             SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software LIBGL_ALWAYS_SOFTWARE=1 "$1" -l 7 "$2" > emulator-artifacts/reference-mgba.log 2>&1 &
             emulator_pid=$!

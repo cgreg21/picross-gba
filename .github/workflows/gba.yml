@@ -116,7 +116,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y mgba-sdl xvfb x11-apps xdotool imagemagick python3-pil libgl1-mesa-dri mesa-utils
+          sudo apt-get install -y mgba-sdl xvfb fluxbox x11-apps xdotool imagemagick python3-pil libgl1-mesa-dri mesa-utils
       - name: Boot ROM in mGBA and capture screen
         shell: bash
         run: |
@@ -126,6 +126,9 @@ jobs:
           test -x "$emulator"
           mkdir -p emulator-artifacts
           timeout 25s xvfb-run -a -s "-screen 0 640x480x24" bash -euo pipefail -c '
+            fluxbox > emulator-artifacts/window-manager.log 2>&1 &
+            wm_pid=$!
+            sleep 2
             SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software LIBGL_ALWAYS_SOFTWARE=1 "$1" -l 7 "$2" > emulator-artifacts/mgba.log 2>&1 &
             emulator_pid=$!
             cleanup() {
@@ -133,6 +136,7 @@ jobs:
               sleep 1
               kill -KILL "$emulator_pid" 2>/dev/null || true
               wait "$emulator_pid" 2>/dev/null || true
+              kill -TERM "$wm_pid" 2>/dev/null || true
             }
             trap cleanup EXIT
             sleep 5
@@ -157,9 +161,12 @@ jobs:
           test -s reference/reference.gba
           emulator="$(dpkg -L mgba-sdl | grep -E '/(mgba-sdl|mgba)$' | head -n 1)"
           timeout 25s xvfb-run -a -s "-screen 0 640x480x24" bash -euo pipefail -c '
+            fluxbox > emulator-artifacts/reference-window-manager.log 2>&1 &
+            wm_pid=$!
+            sleep 2
             SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software LIBGL_ALWAYS_SOFTWARE=1 "$1" -l 7 "$2" > emulator-artifacts/reference-mgba.log 2>&1 &
             emulator_pid=$!
-            trap "kill -TERM $emulator_pid 2>/dev/null || true" EXIT
+            trap "kill -TERM $emulator_pid 2>/dev/null || true; kill -TERM $wm_pid 2>/dev/null || true" EXIT
             sleep 5
             window_id="$(xdotool search --onlyvisible --name "mGBA" | head -n 1)"
             test -n "$window_id"

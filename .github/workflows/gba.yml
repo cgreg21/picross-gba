@@ -150,7 +150,20 @@ jobs:
         run: |
           set -euo pipefail
           test -s reference/reference.gba
-          emulator="$(dpkg -L mgba-sdl | grep -E '/(mgba-sdl|mgba)        if: always()
+          emulator="$(dpkg -L mgba-sdl | grep -E '/(mgba-sdl|mgba)$' | head -n 1)"
+          timeout 25s xvfb-run -a -s "-screen 0 640x480x24" bash -euo pipefail -c '
+            SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software LIBGL_ALWAYS_SOFTWARE=1 "$1" -l 7 "$2" > emulator-artifacts/reference-mgba.log 2>&1 &
+            emulator_pid=$!
+            trap "kill -TERM $emulator_pid 2>/dev/null || true" EXIT
+            sleep 5
+            window_id="$(xdotool search --onlyvisible --name "mGBA" | head -n 1)"
+            test -n "$window_id"
+            xwd -silent -id "$window_id" -out emulator-artifacts/reference-screen.xwd
+            convert emulator-artifacts/reference-screen.xwd emulator-artifacts/reference-screen.png
+            python3 -c "from PIL import Image; im=Image.open(\"emulator-artifacts/reference-screen.png\").convert(\"RGB\"); colors=len(im.getcolors(im.width * im.height) or []); assert colors > 8, (im.size, colors); print(f\"Butano reference rendered {colors} colors\")"
+          ' _ "$emulator" "$PWD/reference/reference.gba"
+      - name: Upload emulator evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: picross-gba-emulator-evidence

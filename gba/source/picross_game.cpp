@@ -436,7 +436,6 @@ void PicrossGame::run() {
     prepare_puzzle();
 
     while(1) {
-        picross::butano::update();
         if(screen==SCREEN_PLAY) ++elapsed_frames;
         uint16_t keys=picross::butano::keys_down();
         Screen previous_screen=screen;
@@ -561,5 +560,6 @@ void PicrossGame::run() {
             }
             redraw=false;
         }
+        picross::butano::update();
     }
 }

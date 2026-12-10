@@ -100,7 +100,6 @@ jobs:
   emulator-smoke-test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 3
     steps:
       - name: Download GBA ROM
         uses: actions/download-artifact@v4
@@ -112,76 +111,19 @@ jobs:
         with:
           name: butano-reference
           path: reference
-      - name: Install mGBA and virtual display
+      - name: Install mGBA core
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y mgba-sdl xvfb fluxbox x11-apps xdotool imagemagick python3-pil libgl1-mesa-dri mesa-utils
-      - name: Boot ROM in mGBA and capture screen
-        shell: bash
+          sudo apt-get install -y libmgba-dev
+      - name: Build headless mGBA smoke test
         run: |
           set -euo pipefail
-          test -s dist/picross-gba.gba
-          emulator="$(dpkg -L mgba-sdl | grep -E '/(mgba-sdl|mgba)$' | head -n 1)"
-          test -x "$emulator"
-          mkdir -p emulator-artifacts
-          timeout 25s xvfb-run -a -s "-screen 0 640x480x24" bash -euo pipefail -c '
-            fluxbox > emulator-artifacts/window-manager.log 2>&1 &
-            wm_pid=$!
-            sleep 2
-            SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software LIBGL_ALWAYS_SOFTWARE=1 "$1" -l 7 "$2" > emulator-artifacts/mgba.log 2>&1 &
-            emulator_pid=$!
-            cleanup() {
-              kill -TERM "$emulator_pid" 2>/dev/null || true
-              sleep 1
-              kill -KILL "$emulator_pid" 2>/dev/null || true
-              wait "$emulator_pid" 2>/dev/null || true
-              kill -TERM "$wm_pid" 2>/dev/null || true
-            }
-            trap cleanup EXIT
-            sleep 5
-            kill -0 "$emulator_pid"
-            xdotool search --onlyvisible --name ".*" > emulator-artifacts/windows.txt || true
-            window_id="$(xdotool search --onlyvisible --name "mGBA" | head -n 1)"
-            test -n "$window_id"
-            xdotool windowactivate --sync "$window_id" || true
-            xwd -silent -id "$window_id" -out emulator-artifacts/screen.xwd
-            convert emulator-artifacts/screen.xwd emulator-artifacts/screen.png
-            python3 -c "from PIL import Image; im=Image.open(\"emulator-artifacts/screen.png\").convert(\"RGB\"); colors=len(im.getcolors(im.width * im.height) or []); assert im.width >= 240 and im.height >= 160 and colors > 8, (im.size, colors); print(f\"mGBA rendered {im.width}x{im.height} with {colors} colors\")"
-          ' _ "$emulator" "$PWD/dist/picross-gba.gba"
-          if grep -Eiq 'fatal error|segmentation fault|assertion failed|failed to load' emulator-artifacts/mgba.log; then
-            cat emulator-artifacts/mgba.log
-            exit 1
-          fi
-      - name: Verify mGBA renders the official Butano reference
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s reference/reference.gba
-          emulator="$(dpkg -L mgba-sdl | grep -E '/(mgba-sdl|mgba)$' | head -n 1)"
-          timeout 25s xvfb-run -a -s "-screen 0 640x480x24" bash -euo pipefail -c '
-            fluxbox > emulator-artifacts/reference-window-manager.log 2>&1 &
-            wm_pid=$!
-            sleep 2
-            SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software LIBGL_ALWAYS_SOFTWARE=1 "$1" -l 7 "$2" > emulator-artifacts/reference-mgba.log 2>&1 &
-            emulator_pid=$!
-            trap "kill -TERM $emulator_pid 2>/dev/null || true; kill -TERM $wm_pid 2>/dev/null || true" EXIT
-            sleep 5
-            window_id="$(xdotool search --onlyvisible --name "mGBA" | head -n 1)"
-            test -n "$window_id"
-            xwd -silent -id "$window_id" -out emulator-artifacts/reference-screen.xwd
-            convert emulator-artifacts/reference-screen.xwd emulator-artifacts/reference-screen.png
-            python3 -c "from PIL import Image; im=Image.open(\"emulator-artifacts/reference-screen.png\").convert(\"RGB\"); colors=len(im.getcolors(im.width * im.height) or []); assert colors > 8, (im.size, colors); print(f\"Butano reference rendered {colors} colors\")"
-          ' _ "$emulator" "$PWD/reference/reference.gba"
-      - name: Upload emulator evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: picross-gba-emulator-evidence
-          path: emulator-artifacts/
-          if-no-files-found: warn
-          retention-days: 14
+          cc -std=c11 -Wall -Wextra -Werror gba/tests/mgba_smoke.c -lmgba -o /tmp/mgba-smoke
+      - name: Run Picross ROM in mGBA core
+        run: /tmp/mgba-smoke dist/picross-gba.gba
+      - name: Run official Butano reference ROM in mGBA core
+        run: /tmp/mgba-smoke reference/reference.gba
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

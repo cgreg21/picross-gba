@@ -67,6 +67,21 @@ jobs:
             test -s "gba/build/bn_sprite_items_picross_panel_${panel}.h"
             grep -q "sprite_item picross_panel_${panel}" "gba/build/bn_sprite_items_picross_panel_${panel}.h"
           done
+      - name: Build Butano bitmap reference ROM
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd butano/examples/sp_direct_bitmap_bgs
+          make AUDIOBACKEND=null AUDIO= DMGAUDIOBACKEND=null DMGAUDIO=
+          test -s sp_direct_bitmap_bgs.gba
+          mkdir -p "$GITHUB_WORKSPACE/reference"
+          cp sp_direct_bitmap_bgs.gba "$GITHUB_WORKSPACE/reference/reference.gba"
+      - name: Upload Butano reference ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: butano-reference
+          path: reference/reference.gba
+          if-no-files-found: error
       - name: Copy ROM to dist
         shell: bash
         run: |
@@ -97,21 +112,11 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y mgba-sdl xvfb x11-apps xdotool imagemagick python3-pil libgl1-mesa-dri mesa-utils
-      - name: Checkout Butano reference example
-        uses: actions/checkout@v4
+      - name: Download Butano reference ROM
+        uses: actions/download-artifact@v4
         with:
-          repository: GValiente/butano
-          ref: d8e7e19c2af7bcde1f3dc6e0c1f305b343552633
-          path: butano
-      - name: Build Butano bitmap reference ROM
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd butano/examples/sp_direct_bitmap_bgs
-          make AUDIOBACKEND=null AUDIO= DMGAUDIOBACKEND=null DMGAUDIO=
-          test -s sp_direct_bitmap_bgs.gba
-          mkdir -p "$GITHUB_WORKSPACE/reference"
-          cp sp_direct_bitmap_bgs.gba "$GITHUB_WORKSPACE/reference/reference.gba"
+          name: butano-reference
+          path: reference
       - name: Boot ROM in mGBA and capture screen
         shell: bash
         run: |

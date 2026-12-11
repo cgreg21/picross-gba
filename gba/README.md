@@ -98,7 +98,8 @@ clues and digits use the navy, gold and parchment palette from
 `tools/run_sim.py` regenerates the header when it is missing or outdated.
 
 To avoid flashes, drawing goes to an EWRAM back buffer
-(`source/butano/picross_bitmap.cpp`): each frame only the changed line spans
+(`source/butano/picross_bitmap.bn_iwram.cpp`, ARM code in IWRAM for speed):
+each frame only the changed line spans
 are copied to the visible bitmap right after VBlank, together with sprites.
 
 ## Audio

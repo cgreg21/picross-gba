@@ -25,7 +25,7 @@ uint16_t* vram()
 }
 
 // Clips the area to the screen and marks it dirty; false when nothing is left.
-bool touch(int& x, int& y, int& width, int& height)
+BN_CODE_IWRAM bool touch(int& x, int& y, int& width, int& height)
 {
     int left = x < 0 ? 0 : x;
     int top = y < 0 ? 0 : y;
@@ -65,7 +65,7 @@ void reset_dirty()
     }
 }
 
-void fill(int x, int y, int width, int height, uint16_t color)
+BN_CODE_IWRAM void fill(int x, int y, int width, int height, uint16_t color)
 {
     if(width > 0 && height > 0 && touch(x, y, width, height))
     {
@@ -97,7 +97,7 @@ void init(void)
     present();
 }
 
-void present(void)
+BN_CODE_IWRAM void present(void)
 {
     uint16_t* screen = vram();
     for(int row = 0; row < SCREEN_HEIGHT; ++row)
@@ -133,7 +133,7 @@ void rect(int x, int y, int width, int height, uint16_t color)
     fill(x, y, width, height, color);
 }
 
-void checker(int x, int y, int width, int height, uint16_t color)
+BN_CODE_IWRAM void checker(int x, int y, int width, int height, uint16_t color)
 {
     int left = x;
     int top = y;
@@ -152,7 +152,7 @@ void checker(int x, int y, int width, int height, uint16_t color)
     }
 }
 
-void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t color, int scale)
+BN_CODE_IWRAM void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t color, int scale)
 {
     if(! rows || width <= 0 || width > 8 || height <= 0 || scale <= 0)
     {
@@ -196,7 +196,7 @@ void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t co
     }
 }
 
-void image(int x, int y, const uint16_t* pixels, int stride, int width, int height)
+BN_CODE_IWRAM void image(int x, int y, const uint16_t* pixels, int stride, int width, int height)
 {
     if(! pixels || width <= 0 || height <= 0 || stride < width)
     {

@@ -24,7 +24,7 @@ constexpr int SHADOW_INDEX = 12;
 constexpr uint16_t LIGHT_SHADOW = (214 >> 3) | ((188 >> 3) << 5) | ((140 >> 3) << 10);
 constexpr uint16_t DARK_SHADOW = (24 >> 3) | ((14 >> 3) << 5) | ((8 >> 3) << 10);
 
-bn::optional<bn::sp_direct_bitmap_bg_ptr> bitmap;
+bn::optional<bn::sp_direct_bitmap_bg_ptr> bitmap_layer;
 bn::optional<bn::sprite_text_generator> generator;
 bn::vector<bn::sprite_ptr, 125> text_sprites;
 bn::vector<bn::sprite_ptr, 3> banner_sprites;
@@ -82,8 +82,8 @@ void init(void)
     bn::core::init();
 
     // The bitmap must stay behind sprites (same priority as their default).
-    bitmap = bn::sp_direct_bitmap_bg_ptr::create();
-    bitmap->set_priority(3);
+    bitmap_layer = bn::sp_direct_bitmap_bg_ptr::create();
+    bitmap_layer->set_priority(3);
     picross::bitmap::init();
     generator.emplace(common::variable_8x8_sprite_font, text_palette(0x7FFF));
 }

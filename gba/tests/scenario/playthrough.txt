@@ -46,6 +46,9 @@ shot options-10-med
 press B
 press A               # NEW GAME
 wait 90
+shot prestart
+press B               # start without help
+wait 5
 shot play-10
 press START
 wait 5                # the pause veil takes a few frames
@@ -62,6 +65,8 @@ press B
 press DOWN            # NEW GAME
 press A
 wait 180
+press B
+wait 5
 shot play-15
 press START
 wait 5                # the pause veil takes a few frames
@@ -77,6 +82,8 @@ press B
 press DOWN
 press A
 wait 180
+press B
+wait 5
 hold B+DOWN 40        # cross stroke down the first column
 wait 5
 shot play-20
@@ -95,7 +102,9 @@ press B
 press DOWN
 press A
 wait 40
-shot play-5
+press A               # WITH HELP: a row and a column are revealed
+wait 120
+shot play-5-help
 
 # --- Free play actions, pause and win ---
 press A
@@ -119,6 +128,8 @@ expect8 122 165       # stats magic
 expect16 124 1        # one puzzle solved
 press A               # next puzzle
 wait 40
+press B
+wait 5
 shot play-next
 press START
 wait 5                # the pause veil takes a few frames
@@ -140,6 +151,8 @@ shot hub-clan
 press UP              # START RUN
 press A
 wait 40
+press B
+wait 5
 shot run-floor-1
 press START
 wait 5                # the pause veil takes a few frames
@@ -165,6 +178,8 @@ press B
 wait 5
 press A               # DESCEND
 wait 40
+press B
+wait 5
 shot run-floor-2
 press SELECT          # spend the rune
 wait 5

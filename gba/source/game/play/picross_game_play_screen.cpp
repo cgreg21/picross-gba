@@ -11,10 +11,21 @@ void PicrossGame::draw_play()
     compute_layout();
     draw_hud();
     draw_board();
+    if(prestart == PRESTART_CHOICE)
+    {
+        draw_prestart();
+    }
 }
 
 void PicrossGame::input_play()
 {
+    if(prestart != PRESTART_NONE)
+    {
+        // The timer waits until the start help is over.
+        input_prestart();
+        return;
+    }
+
     ++frames;
     if(pressed & KEY_START)
     {

@@ -23,6 +23,7 @@ private:
     enum Screen : uint8_t { TITLE, OPTIONS, STATS, RULES, CREDITS, HUB, SHOP, PLAY, PAUSE, WIN, CLEARED, DEFEAT };
     enum Mode : uint8_t { FREE, RUN };
     enum Stroke : uint8_t { STROKE_NONE, STROKE_FILL, STROKE_CROSS, STROKE_UNCROSS };
+    enum Prestart : uint8_t { PRESTART_NONE, PRESTART_CHOICE, PRESTART_REVEAL };
 
     struct Layout
     {
@@ -79,6 +80,13 @@ private:
     bool stroke_pushed = false;
     bool defeated = false;
 
+    // Start help (play/picross_game_prestart.cpp): one row and one column
+    // revealed before a fresh puzzle, as in the web version.
+    Prestart prestart = PRESTART_NONE;
+    uint8_t reveal_row = 0;
+    uint8_t reveal_col = 0;
+    uint8_t reveal_index = 0;
+
     // Board view cache
     Layout layout{};
     uint8_t drawn[MAX][MAX]{};
@@ -134,7 +142,7 @@ private:
     // play/picross_game_puzzle.cpp
     void start_free(bool resume);
     void start_floor(bool resume);
-    void begin_puzzle(uint32_t seed);
+    void begin_puzzle(uint32_t seed, bool fresh);
     void reset_board(bool counters);
     void restart_puzzle();
     uint32_t elapsed_seconds() const;
@@ -176,6 +184,13 @@ private:
     void draw_play();
     void input_play();
     void move_cursor();
+
+    // play/picross_game_prestart.cpp
+    void draw_prestart();
+    void draw_prestart_button(int index);
+    void input_prestart();
+    void start_reveal();
+    void reveal_next();
 
     // screens/*.cpp
     void draw_frame(const char* title);

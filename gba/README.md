@@ -58,7 +58,9 @@ Up / Down selects an item, A opens it and B goes back.
 - Pause menu and result screens with rank, new best time and expedition rewards.
 - SRAM persistence for both boards (cursor, timer, hints), the expedition profile, stats and options.
 - Looping fantasy background theme and UI sound effects (Maxmod), each switchable in Options.
-- Not yet ported: the pre-start hint/countdown flow.
+- Start help, as in the web version: each new or restarted puzzle first offers
+  WITH HELP (one random row and one random column are revealed cell by cell,
+  counted as one hint) or NO HELP (B). The timer starts afterwards.
 
 This is an independent native port. The original browser project is not modified.
 

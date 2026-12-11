@@ -11,6 +11,7 @@
 - Hold A or B while moving to fill or cross several cells.
 - 16-step undo and redo history for board edits.
 - Smart hint (Select).
+- Start help from the browser version: WITH HELP reveals one row and one column before the timer starts.
 
 ### Expedition mode
 - Floor-by-floor runs with hearts, iron wards, runes and a boss every fifth floor.
@@ -33,5 +34,4 @@
 
 ## Planned
 
-- Pre-start hint and countdown flow from the browser version.
 - Remove the legacy asset conversions that the new interface no longer uses (cell sprites, panel textures).

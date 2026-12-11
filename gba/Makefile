@@ -9,8 +9,8 @@ else
 endif
 LIBBUTANO := ../butano/butano
 PYTHON := python3
-SOURCES := source
-INCLUDES := include ../butano/common/include
+SOURCES := source source/core source/butano source/game source/game/screens source/game/play source/game/persist source/game/run
+INCLUDES := include source source/core source/butano source/game source/game/screens source/game/play source/game/persist source/game/run ../butano/common/include
 DATA :=
 GRAPHICS := graphics ../butano/common/graphics
 AUDIO :=

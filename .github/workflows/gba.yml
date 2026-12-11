@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           g++ -std=c++17 -Wall -Wextra -Werror -Igba/source \
-            gba/tests/picross_test.cpp gba/source/picross.cpp \
+            gba/tests/core/*.cpp gba/source/core/*.cpp \
             -o /tmp/picross-tests
           /tmp/picross-tests
 

@@ -101,6 +101,13 @@ void rect(int x, int y, int width, int height, uint16_t color) {
     sim::fill(x, y, width, height, sim::checked(color));
 }
 
+void checker(int x, int y, int width, int height, uint16_t color) {
+    uint16_t value = sim::checked(color);
+    for (int row = 0; row < height; ++row) {
+        for (int col = row & 1; col < width; col += 2) sim::fill(x + col, y + row, 1, 1, value);
+    }
+}
+
 void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t color, int scale) {
     if (!rows || width <= 0 || width > 8 || height <= 0 || scale <= 0) return;
     uint16_t value = sim::checked(color);

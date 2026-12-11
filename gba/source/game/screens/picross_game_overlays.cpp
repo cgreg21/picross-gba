@@ -58,14 +58,7 @@ void result_time(int y, uint32_t seconds)
 // Checkered shade over the board area so the modal panel stands out.
 void veil()
 {
-    static constexpr uint8_t CHECKER[8] = {0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55};
-    for(int y = 0; y < 160; y += 8)
-    {
-        for(int x = BOARD_LEFT; x < 240; x += 8)
-        {
-            bt::glyph(x, y, CHECKER, 8, 8, SHADOW, 1);
-        }
-    }
+    bt::checker(BOARD_LEFT, 0, 240 - BOARD_LEFT, 160, SHADOW);
 }
 
 }

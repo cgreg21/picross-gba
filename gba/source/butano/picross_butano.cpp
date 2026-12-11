@@ -182,6 +182,23 @@ void rect(int x, int y, int width, int height, uint16_t color)
     painter->rectangle(x, y, x + width - 1, y + height - 1, bn::color(color));
 }
 
+void checker(int x, int y, int width, int height, uint16_t color)
+{
+    int left = x < 0 ? 0 : x;
+    int top = y < 0 ? 0 : y;
+    int right = x + width > SCREEN_WIDTH ? SCREEN_WIDTH : x + width;
+    int bottom = y + height > SCREEN_HEIGHT ? SCREEN_HEIGHT : y + height;
+    uint16_t* screen = reinterpret_cast<uint16_t*>(vram());
+    for(int row = top; row < bottom; ++row)
+    {
+        uint16_t* target = screen + row * SCREEN_WIDTH;
+        for(int col = left + ((left - x + row - y) & 1); col < right; col += 2)
+        {
+            target[col] = color;
+        }
+    }
+}
+
 void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t color, int scale)
 {
     if(! rows || width <= 0 || width > 8 || height <= 0 || scale <= 0)

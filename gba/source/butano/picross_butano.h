@@ -41,6 +41,8 @@ void clear(uint16_t color);
 // Full screen darkened forge artwork.
 void background(void);
 void rect(int x, int y, int width, int height, uint16_t color);
+// Lights every other pixel of the area (checkerboard, top-left pixel lit).
+void checker(int x, int y, int width, int height, uint16_t color);
 // 1bpp pattern: bit (width - 1 - column) of rows[row] lights a pixel.
 // width <= 8; every pattern pixel becomes a scale x scale block.
 void glyph(int x, int y, const uint8_t* rows, int width, int height,

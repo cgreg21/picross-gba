@@ -7,7 +7,7 @@
 # are lost), so every puzzle start is followed by a long wait.
 
 # --- Title (blank save: NEW GAME is selected) ---
-wait 10
+wait 20
 shot title
 
 # --- Menus ---
@@ -48,6 +48,7 @@ press A               # NEW GAME
 wait 90
 shot play-10
 press START
+wait 5                # the pause veil takes a few frames
 press DOWN 2          # MAIN MENU (a save exists: CONTINUE is selected)
 press A
 wait 5
@@ -63,6 +64,7 @@ press A
 wait 180
 shot play-15
 press START
+wait 5                # the pause veil takes a few frames
 press DOWN 2
 press A
 wait 5
@@ -82,6 +84,7 @@ hold DOWN 30          # past the middle row: the view shows the last rows
 wait 5
 shot play-20-scrolled
 press START
+wait 5                # the pause veil takes a few frames
 press DOWN 2
 press A
 wait 5
@@ -118,6 +121,7 @@ press A               # next puzzle
 wait 40
 shot play-next
 press START
+wait 5                # the pause veil takes a few frames
 press DOWN 2
 press A
 wait 5
@@ -138,6 +142,7 @@ press A
 wait 40
 shot run-floor-1
 press START
+wait 5                # the pause veil takes a few frames
 press B
 solve run
 wait 40

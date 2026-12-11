@@ -10,7 +10,8 @@ namespace {
 using picross::butano::SCREEN_WIDTH;
 using picross::butano::SCREEN_HEIGHT;
 
-BN_DATA_EWRAM_BSS uint16_t back[SCREEN_WIDTH * SCREEN_HEIGHT];
+// Word alignment matches VRAM rows, so copies take the fast 32-bit path.
+alignas(4) BN_DATA_EWRAM_BSS uint16_t back[SCREEN_WIDTH * SCREEN_HEIGHT];
 
 // Changed columns [dirty_left, dirty_right) of every line since the last present().
 int16_t dirty_left[SCREEN_HEIGHT];
@@ -158,13 +159,38 @@ void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t co
         return;
     }
 
+    int left = x;
+    int top = y;
+    int box_width = width * scale;
+    int box_height = height * scale;
+    if(! touch(left, top, box_width, box_height))
+    {
+        return;
+    }
+
+    int right = left + box_width;
+    int bottom = top + box_height;
     for(int row = 0; row < height; ++row)
     {
-        for(int col = 0; col < width; ++col)
+        unsigned bits = rows[row];
+        int row_top = y + row * scale;
+        for(int col = 0; bits && col < width; ++col)
         {
-            if(rows[row] & (1u << (width - 1 - col)))
+            if(! (bits & (1u << (width - 1 - col))))
             {
-                fill(x + col * scale, y + row * scale, scale, scale, color);
+                continue;
+            }
+
+            int cell_left = x + col * scale;
+            int from_x = cell_left < left ? left : cell_left;
+            int to_x = cell_left + scale > right ? right : cell_left + scale;
+            for(int py = row_top < top ? top : row_top; py < row_top + scale && py < bottom; ++py)
+            {
+                uint16_t* target = back + py * SCREEN_WIDTH;
+                for(int px = from_x; px < to_x; ++px)
+                {
+                    target[px] = color;
+                }
             }
         }
     }

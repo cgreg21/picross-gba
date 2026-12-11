@@ -168,16 +168,16 @@ void PicrossGame::draw_title(void) {
 
     draw_panel(112, 15, 108, 131, picross::butano::PanelStyle::iron, 18);
     text(132, 21, "MAIN MENU", GOLD, 1);
-    const char *items[5] = {"NEW GAME", "CONTINUE", "EXPEDITION", "OPTIONS", "CREDITS"};
-    for(int i = 0; i < 5; i++) {
-        int y = 39 + i * 20;
+    const char *items[7] = {"NEW GAME", "CONTINUE", "EXPEDITION", "STATS", "RULES", "OPTIONS", "CREDITS"};
+    for(int i = 0; i < 7; i++) {
+        int y = 36 + i * 15;
         picross::butano::PanelStyle style = i == menu_index
             ? picross::butano::PanelStyle::gold
             : picross::butano::PanelStyle::bronze;
-        draw_panel(120, y, 92, 17, style, 6);
+        draw_panel(120, y, 92, 14, style, 6);
         uint16_t color = i == menu_index ? RGB(69,26,3) : TEXT;
         if(i == 1 && !saved) color = MUTED;
-        text(126, y + 6, items[i], color, 1);
+        text(126, y + 4, items[i], color, 1);
     }
     text(18, 151, "UP DOWN SELECT", TEXT, 1);
 }
@@ -239,6 +239,57 @@ void PicrossGame::draw_campaign(void) {
         text(188, 31, "F", GOLD, 1);
     }
 }
+void PicrossGame::draw_stats(void) {
+    picross::butano::text_begin();
+    clear(BG);
+    picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
+    draw_panel(20, 15, 200, 130, picross::butano::PanelStyle::stone, 23);
+    text(91, 25, "STATS", GOLD, 1);
+    text(40, 44, "SOLVED", MUTED, 1);
+    number(120, 44, player_stats.total_solved, GREEN);
+    text(40, 58, "STREAK", MUTED, 1);
+    number(120, 58, player_stats.current_streak, GREEN);
+    text(86, 76, "EASY", MUTED, 1);
+    text(124, 76, "MED", MUTED, 1);
+    text(162, 76, "HARD", MUTED, 1);
+    const char *sizes[4] = {"5X5", "10X10", "15X15", "20X20"};
+    for(int size = 0; size < 4; ++size) {
+        int y = 88 + size * 12;
+        text(40, y, sizes[size], TEXT, 1);
+        for(int difficulty = 0; difficulty < 3; ++difficulty) {
+            int x = 86 + difficulty * 38;
+            uint16_t seconds = player_stats.best_seconds[size][difficulty];
+            if(seconds == picross::core::PICROSS_NO_TIME) {
+                text(x, y, "--", MUTED, 1);
+                continue;
+            }
+            int minutes = seconds / 60;
+            if(minutes > 99) minutes = 99;
+            char buffer[6] = {
+                static_cast<char>('0' + minutes / 10), static_cast<char>('0' + minutes % 10), ':',
+                static_cast<char>('0' + (seconds % 60) / 10), static_cast<char>('0' + seconds % 10), 0
+            };
+            text(x, y, buffer, TEXT, 1);
+        }
+    }
+    text(85, 151, "B BACK", TEXT, 1);
+}
+void PicrossGame::draw_rules(void) {
+    picross::butano::text_begin();
+    clear(BG);
+    picross::butano::blit_scaled(0, 0, WIDTH, HEIGHT, picross_title_background, WIDTH, HEIGHT, 0xFFFF);
+    draw_panel(12, 10, 216, 140, picross::butano::PanelStyle::stone, 23);
+    text(92, 18, "RULES", GOLD, 1);
+    text(22, 36, "1 READ THE RUNES", GOLD, 1);
+    text(22, 48, "NUMBERS ARE GOLD RUNS", TEXT, 1);
+    text(22, 60, "2 A FILLS, B CROSSES", GOLD, 1);
+    text(22, 72, "CROSS ROCK KNOWN EMPTY", TEXT, 1);
+    text(22, 84, "3 NO GUESSING NEEDED", GOLD, 1);
+    text(22, 96, "EVERY STONE IS SOLVABLE", TEXT, 1);
+    text(22, 112, "SEL HINT L UNDO R REDO", MUTED, 1);
+    text(22, 124, "SEL+B RESTART BOARD", MUTED, 1);
+    text(85, 151, "B BACK", TEXT, 1);
+}
 void PicrossGame::draw_overlay(const char *heading,const char *hint) {
     draw_game();
     draw_panel(43,58,154,46,picross::butano::PanelStyle::gold,14);
@@ -256,6 +307,7 @@ void PicrossGame::save(void) {
         (const uint8_t *)board, MAX_GRID)) return;
     saved=true;
     save_campaign();
+    picross::core::picross_stats_encode(&player_stats, save_data.stats, sizeof(save_data.stats));
     picross::save::write(save_data);
 }
 void PicrossGame::load(void) {
@@ -358,6 +410,30 @@ void PicrossGame::mark_completed_lines(void) {
         (uint8_t *)board, grid_size, MAX_GRID, UNKNOWN, MARKED, EMPTY,
         row_counts, row_clues, col_counts, col_clues);
 }
+void PicrossGame::use_hint(void) {
+    if(campaign_active && campaign_run.free_hints == 0) return;
+    picross::core::HintResult hint{};
+    if(!picross::core::picross_find_smart_hint((const uint8_t *)board, puzzle, grid_size, MAX_GRID,
+        row_counts, row_clues, col_counts, col_clues, UNKNOWN, MARKED, EMPTY,
+        (uint8_t)(elapsed_frames % grid_size), &hint)) return;
+
+    uint8_t before[MAX_GRID][MAX_GRID]={{0}};
+    for(int row=0;row<grid_size;row++)
+        for(int col=0;col<grid_size;col++)
+            before[row][col]=(uint8_t)board[row][col];
+    board[hint.row][hint.col]=hint.target;
+    if(campaign_active) campaign_run.free_hints--;
+    cx=hint.col; cy=hint.row;
+    error_x=error_y=-1;
+    picross::core::picross_history_push((uint8_t *)undo_history, &undo_count,
+        HISTORY_LIMIT, (const uint8_t *)before, grid_size, MAX_GRID);
+    redo_count=0;
+    board_dirty=true;
+}
+void PicrossGame::record_win(void) {
+    picross::core::picross_stats_record_win(&player_stats, grid_size, difficulty,
+        elapsed_frames / 60, (uint8_t)(mistakes > 255 ? 255 : mistakes));
+}
 void PicrossGame::input_game(uint16_t keys) {
     if(keys&KEY_UP){cy=picross::core::picross_move_cursor(cy,grid_size,-1);error_x=error_y=-1;cursor_dirty=true;}
     if(keys&KEY_DOWN){cy=picross::core::picross_move_cursor(cy,grid_size,1);error_x=error_y=-1;cursor_dirty=true;}
@@ -365,7 +441,7 @@ void PicrossGame::input_game(uint16_t keys) {
     if(keys&KEY_RIGHT){cx=picross::core::picross_move_cursor(cx,grid_size,1);error_x=error_y=-1;cursor_dirty=true;}
     if(keys&KEY_L)undo_move();
     if(keys&KEY_R)redo_move();
-    if(keys&(KEY_A|KEY_B)) {
+    if((keys&(KEY_A|KEY_B)) && !(keys&KEY_SELECT)) {
         uint8_t before[MAX_GRID][MAX_GRID]={{0}};
         for(int row=0;row<grid_size;row++)
             for(int col=0;col<grid_size;col++)
@@ -395,15 +471,18 @@ void PicrossGame::input_game(uint16_t keys) {
         }
     }
     if(keys&KEY_START)screen=SCREEN_PAUSE;
-    if(keys&KEY_SELECT){clear_history();reset_board();}
+    if((keys&KEY_SELECT) && (keys&KEY_B)) {clear_history();reset_board();}
+    else if(keys&KEY_SELECT) use_hint();
     mark_completed_lines();
     if(complete()) {
         if(campaign_active) {
             if(picross::core::picross_campaign_complete_floor(&campaign_profile, &campaign_run,
                 grid_size, difficulty, &campaign_reward)) {
+                record_win();
                 screen = SCREEN_WIN;
             }
         } else {
+            record_win();
             screen=SCREEN_WIN;
         }
     }
@@ -433,6 +512,8 @@ void PicrossGame::run() {
     picross::save::read(save_data);
     load();
     load_campaign();
+    if(!picross::core::picross_stats_decode(save_data.stats, sizeof(save_data.stats), &player_stats))
+        picross::core::picross_stats_reset(&player_stats);
     prepare_puzzle();
 
     while(1) {
@@ -443,8 +524,8 @@ void PicrossGame::run() {
 
         switch(screen) {
         case SCREEN_TITLE:
-            if(keys&KEY_UP)menu_index=(menu_index+4)%5;
-            if(keys&KEY_DOWN)menu_index=(menu_index+1)%5;
+            if(keys&KEY_UP)menu_index=(menu_index+6)%7;
+            if(keys&KEY_DOWN)menu_index=(menu_index+1)%7;
             if(keys&KEY_A) {
                 switch(menu_index) {
                 case 0:
@@ -465,8 +546,10 @@ void PicrossGame::run() {
                     }
                     break;
                 case 2: screen=SCREEN_CAMPAIGN; break;
-                case 3: screen=SCREEN_OPTIONS; break;
-                case 4: screen=SCREEN_CREDITS; break;
+                case 3: screen=SCREEN_STATS; break;
+                case 4: screen=SCREEN_RULES; break;
+                case 5: screen=SCREEN_OPTIONS; break;
+                case 6: screen=SCREEN_CREDITS; break;
                 default: break;
                 }
             }
@@ -500,6 +583,11 @@ void PicrossGame::run() {
             if(keys)redraw=true;
             break;
         case SCREEN_CREDITS:
+            if(keys&KEY_B)screen=SCREEN_TITLE;
+            if(keys)redraw=true;
+            break;
+        case SCREEN_STATS:
+        case SCREEN_RULES:
             if(keys&KEY_B)screen=SCREEN_TITLE;
             if(keys)redraw=true;
             break;
@@ -543,6 +631,8 @@ void PicrossGame::run() {
             case SCREEN_OPTIONS: draw_options(); break;
             case SCREEN_CREDITS: draw_credits(); break;
             case SCREEN_CAMPAIGN: draw_campaign(); break;
+            case SCREEN_STATS: draw_stats(); break;
+            case SCREEN_RULES: draw_rules(); break;
             case SCREEN_PLAY:
                 if(previous_screen==SCREEN_TITLE)clear(BG);
                 draw_game();

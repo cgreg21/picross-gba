@@ -149,6 +149,21 @@ bool picross_campaign_complete_floor(CampaignProfile *profile, CampaignRun *run,
 
 
 
+constexpr uint8_t PICROSS_STATS_BYTES = 29;
+constexpr uint16_t PICROSS_NO_TIME = 0xFFFF;
+
+struct PlayerStats {
+    uint16_t total_solved;
+    uint8_t current_streak;
+    uint16_t best_seconds[4][3];
+};
+
+void picross_stats_reset(PlayerStats *stats);
+bool picross_stats_decode(const uint8_t *data, uint8_t length, PlayerStats *stats);
+bool picross_stats_encode(const PlayerStats *stats, uint8_t *data, uint8_t length);
+void picross_stats_record_win(PlayerStats *stats, uint8_t size, Difficulty difficulty,
+                              uint32_t seconds, uint8_t mistakes);
+
 uint32_t picross_puzzle_seed(uint32_t completed, uint8_t size, Difficulty difficulty);
 
 bool picross_generate_puzzle(uint8_t size, uint32_t seed,

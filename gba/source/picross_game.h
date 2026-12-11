@@ -16,7 +16,7 @@ public:
 private:
     typedef uint8_t Cell;
     enum { UNKNOWN, MARKED, EMPTY };
-    enum Screen { SCREEN_TITLE, SCREEN_PLAY, SCREEN_PAUSE, SCREEN_WIN, SCREEN_OPTIONS, SCREEN_CREDITS, SCREEN_CAMPAIGN };
+    enum Screen { SCREEN_TITLE, SCREEN_PLAY, SCREEN_PAUSE, SCREEN_WIN, SCREEN_OPTIONS, SCREEN_CREDITS, SCREEN_CAMPAIGN, SCREEN_STATS, SCREEN_RULES };
 
     picross::save::Data save_data{};
     const uint8_t grid_sizes[4] = {5, 10, 15, 20};
@@ -37,6 +37,7 @@ private:
     picross::core::CampaignProfile campaign_profile{};
     picross::core::CampaignRun campaign_run{};
     picross::core::CampaignReward campaign_reward{};
+    picross::core::PlayerStats player_stats{};
     bool campaign_active = false;
     bool board_dirty = false;
     bool cursor_dirty = false;
@@ -67,6 +68,10 @@ private:
     void draw_options();
     void draw_credits();
     void draw_campaign();
+    void draw_stats();
+    void draw_rules();
+    void use_hint();
+    void record_win();
     void draw_overlay(const char *heading, const char *hint);
     bool complete();
     void save();

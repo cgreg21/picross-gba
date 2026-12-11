@@ -27,13 +27,16 @@ The ROM is generated at `gba/picross-gba.gba` and published in the repository as
 | L | Undo last move |
 | R | Redo last move |
 | Start | Pause / resume |
-| Select | Restart board |
+| Select | Smart hint (uses a campaign free hint when a campaign run is active) |
+| Select + B | Restart board |
 
 ## Title screen
 
 - Left / Right: select grid size.
-- Up / Down: select puzzle difficulty.
-- Start: begin a puzzle.
+- Up / Down: select menu item (New game, Continue, Expedition, Stats, Rules, Options, Credits).
+- Start: open the selected item.
+
+The Stats screen shows total solved puzzles, the current win streak and the best time per grid size and difficulty. The Rules screen summarises the rules and controls. Both return with B.
 
 ## Current implementation
 
@@ -47,6 +50,8 @@ The ROM is generated at `gba/picross-gba.gba` and published in the repository as
 - 16-step undo and redo history for board edits.
 - Title, pause and victory screens.
 - SRAM persistence for the board, mistakes and progress counter.
+- Smart hint (Select), lifetime stats (solved count, streak, best times) and in-game rules screen.
+- Not yet ported: sound and the pre-start hint/countdown flow.
 
 This is an independent native port. The original browser project is not modified.
 

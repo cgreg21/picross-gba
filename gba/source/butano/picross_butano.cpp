@@ -8,11 +8,11 @@
 #include "bn_sprite_text_generator.h"
 #include "bn_sprite_palette_item.h"
 #include "bn_sp_direct_bitmap_bg_ptr.h"
-#include "bn_sp_direct_bitmap_bg_painter.h"
 #include "bn_sprite_items_picross_banner.h"
 #include "common_variable_8x8_sprite_font.h"
+#include "picross_audio.h"
+#include "picross_bitmap.h"
 #include "picross_butano.h"
-#include "picross_title_background.h"
 
 namespace {
 
@@ -24,8 +24,7 @@ constexpr int SHADOW_INDEX = 12;
 constexpr uint16_t LIGHT_SHADOW = (214 >> 3) | ((188 >> 3) << 5) | ((140 >> 3) << 10);
 constexpr uint16_t DARK_SHADOW = (24 >> 3) | ((14 >> 3) << 5) | ((8 >> 3) << 10);
 
-bn::optional<bn::sp_direct_bitmap_bg_ptr> bitmap;
-bn::optional<bn::sp_direct_bitmap_bg_painter> painter;
+bn::optional<bn::sp_direct_bitmap_bg_ptr> bitmap_layer;
 bn::optional<bn::sprite_text_generator> generator;
 bn::vector<bn::sprite_ptr, 125> text_sprites;
 bn::vector<bn::sprite_ptr, 3> banner_sprites;
@@ -74,13 +73,6 @@ bn::sprite_palette_item text_palette(uint16_t color)
     return bn::sprite_palette_item(bn::span<const bn::color>(palette_colors[index]), bn::bpp_mode::BPP_4);
 }
 
-bn::color* vram()
-{
-    // Not painter->page(): Butano's page() casts the address of its static
-    // _page() function instead of calling it, so it points into ROM.
-    return bn::hw::bitmap_bg::sp_direct_vram();
-}
-
 }
 
 namespace picross::butano {
@@ -90,16 +82,18 @@ void init(void)
     bn::core::init();
 
     // The bitmap must stay behind sprites (same priority as their default).
-    bitmap = bn::sp_direct_bitmap_bg_ptr::create();
-    bitmap->set_priority(3);
-    painter.emplace(*bitmap);
-    painter->fill(bn::color(0));
+    bitmap_layer = bn::sp_direct_bitmap_bg_ptr::create();
+    bitmap_layer->set_priority(3);
+    picross::bitmap::init();
     generator.emplace(common::variable_8x8_sprite_font, text_palette(0x7FFF));
 }
 
 void update(void)
 {
+    picross::audio::tick();
     bn::core::update();
+    // Right after VBlank, together with the sprites committed by update().
+    picross::bitmap::present();
 }
 
 uint16_t keys_held(void)
@@ -158,121 +152,6 @@ void banner(int x, int y)
         int center_x = x + 24 + index * 48 - SCREEN_WIDTH / 2;
         int center_y = y + 27 - SCREEN_HEIGHT / 2;
         banner_sprites.push_back(bn::sprite_items::picross_banner.create_sprite(center_x, center_y, index));
-    }
-}
-
-void clear(uint16_t color)
-{
-    painter->fill(bn::color(color));
-}
-
-void background(void)
-{
-    bn::memory::copy(picross_title_background[0], SCREEN_WIDTH * SCREEN_HEIGHT,
-                     *reinterpret_cast<uint16_t*>(vram()));
-}
-
-void rect(int x, int y, int width, int height, uint16_t color)
-{
-    if(width <= 0 || height <= 0)
-    {
-        return;
-    }
-
-    painter->rectangle(x, y, x + width - 1, y + height - 1, bn::color(color));
-}
-
-void checker(int x, int y, int width, int height, uint16_t color)
-{
-    int left = x < 0 ? 0 : x;
-    int top = y < 0 ? 0 : y;
-    int right = x + width > SCREEN_WIDTH ? SCREEN_WIDTH : x + width;
-    int bottom = y + height > SCREEN_HEIGHT ? SCREEN_HEIGHT : y + height;
-    uint16_t* screen = reinterpret_cast<uint16_t*>(vram());
-    for(int row = top; row < bottom; ++row)
-    {
-        uint16_t* target = screen + row * SCREEN_WIDTH;
-        for(int col = left + ((left - x + row - y) & 1); col < right; col += 2)
-        {
-            target[col] = color;
-        }
-    }
-}
-
-void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t color, int scale)
-{
-    if(! rows || width <= 0 || width > 8 || height <= 0 || scale <= 0)
-    {
-        return;
-    }
-
-    bn::color* pixels = vram();
-    bn::color value(color);
-    for(int row = 0; row < height; ++row)
-    {
-        for(int col = 0; col < width; ++col)
-        {
-            if(! (rows[row] & (1u << (width - 1 - col))))
-            {
-                continue;
-            }
-
-            int left = x + col * scale;
-            int top = y + row * scale;
-            for(int dy = 0; dy < scale; ++dy)
-            {
-                int py = top + dy;
-                if(py < 0 || py >= SCREEN_HEIGHT)
-                {
-                    continue;
-                }
-
-                for(int dx = 0; dx < scale; ++dx)
-                {
-                    int px = left + dx;
-                    if(px >= 0 && px < SCREEN_WIDTH)
-                    {
-                        pixels[py * SCREEN_WIDTH + px] = value;
-                    }
-                }
-            }
-        }
-    }
-}
-
-void image(int x, int y, const uint16_t* pixels, int stride, int width, int height)
-{
-    if(! pixels || width <= 0 || height <= 0 || stride < width)
-    {
-        return;
-    }
-
-    // Clip once so the inner loop only tests the opacity bit.
-    int first_col = x < 0 ? -x : 0;
-    int last_col = x + width > SCREEN_WIDTH ? SCREEN_WIDTH - x : width;
-    int first_row = y < 0 ? -y : 0;
-    int last_row = y + height > SCREEN_HEIGHT ? SCREEN_HEIGHT - y : height;
-    uint16_t* screen = reinterpret_cast<uint16_t*>(vram());
-    for(int row = first_row; row < last_row; ++row)
-    {
-        const uint16_t* source = pixels + row * stride;
-        uint16_t* target = screen + (y + row) * SCREEN_WIDTH + x;
-        for(int col = first_col; col < last_col; ++col)
-        {
-            uint16_t value = source[col];
-            if(value & 0x8000)
-            {
-                target[col] = value;
-            }
-        }
-    }
-}
-
-void screen_image(const uint16_t* pixels)
-{
-    if(pixels)
-    {
-        bn::memory::copy(*pixels, SCREEN_WIDTH * SCREEN_HEIGHT, *reinterpret_cast<uint16_t*>(vram()));
     }
 }
 

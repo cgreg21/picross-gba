@@ -36,7 +36,13 @@ enum ExtraField : int {
     EXTRA_HINTS = 10,            // uint8 free, uint8 expedition (hints used)
     EXTRA_CURSOR = 12,           // x, y free, x, y expedition
     EXTRA_OPTION_SIZE = 16,      // free play grid size index 0..3
-    EXTRA_OPTION_DIFFICULTY = 17 // free play difficulty 0..2
+    EXTRA_OPTION_DIFFICULTY = 17,// free play difficulty 0..2
+    EXTRA_OPTION_AUDIO = 18      // AUDIO_MUTE_* bits (0: music and sounds on)
+};
+
+enum AudioMute : uint8_t {
+    AUDIO_MUTE_MUSIC = 1,
+    AUDIO_MUTE_SOUNDS = 2
 };
 
 constexpr uint8_t EXTRA_MAGIC_VALUE = 0xE1;

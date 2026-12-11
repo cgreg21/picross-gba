@@ -185,12 +185,14 @@ void PicrossGame::shop_buy()
 
     if(done)
     {
+        sfx(picross::audio::SOUND_COIN);
         // Prices, gold and owned flags are sprites: repaint the screen.
         save();
         redraw();
     }
     else
     {
+        sfx(picross::audio::SOUND_ERROR);
         draw_shop_details();
     }
 }

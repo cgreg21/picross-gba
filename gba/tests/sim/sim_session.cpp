@@ -164,11 +164,11 @@ void check_budgets(long frame) {
     bool sram_saved = session.sram_path.empty() || save_sram(session.sram_path);
     int failures = session.runner.failures();
     std::fprintf(stderr,
-                 "sim: %ld frames, %d shots, %d scenario failures, %ld frames with platform errors; "
+                 "sim: %ld frames, %d shots, %d scenario failures, %ld frames with platform errors, %d sounds; "
                  "peaks: %d/%d sprites, %d/%d sprite tiles, %d/%d sprite palettes\n",
                  session.runner.frames(), session.runner.shots(), failures, session.error_frames,
-                 session.peak_sprites, MAX_SPRITES, session.peak_tiles, MAX_SPRITE_TILES, session.peak_palettes,
-                 MAX_SPRITE_PALETTES);
+                 state().sounds, session.peak_sprites, MAX_SPRITES, session.peak_tiles, MAX_SPRITE_TILES,
+                 session.peak_palettes, MAX_SPRITE_PALETTES);
     session.finished = true;
     std::exit(failures == 0 && session.error_frames == 0 && sram_saved ? 0 : 1);
 }

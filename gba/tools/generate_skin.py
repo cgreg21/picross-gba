@@ -96,7 +96,7 @@ def backdrop(sheet):
 def array(name, values):
     rows = [", ".join(f"0x{value:04X}" for value in values[index:index + 12])
             for index in range(0, len(values), 12)]
-    return f"static const uint16_t {name}[{len(values)}] = {{\n" + ",\n".join(rows) + "\n};\n"
+    return f"alignas(4) static const uint16_t {name}[{len(values)}] = {{\n" + ",\n".join(rows) + "\n};\n"
 
 
 def main():

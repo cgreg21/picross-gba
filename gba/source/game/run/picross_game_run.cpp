@@ -29,6 +29,10 @@ void PicrossGame::run()
             ++screen_ticks;
         }
 
+        Screen before = screen;
+        uint8_t old_selection = selection;
+        uint8_t old_page = page;
+        sounded = false;
         switch(screen)
         {
 
@@ -67,6 +71,7 @@ void PicrossGame::run()
             break;
         }
 
+        menu_sound(before, old_selection, old_page);
         bt::update();
     }
 }
@@ -186,4 +191,5 @@ void PicrossGame::forging_notice()
     ui::label_center(BOARD_LEFT + BOARD_WIDTH / 2, 70, "FORGING PUZZLE...", INK);
     ui::label_center(BOARD_LEFT + BOARD_WIDTH / 2, 82, "Please wait", INK_MUTED);
     bt::update();
+    picross::audio::hush();
 }

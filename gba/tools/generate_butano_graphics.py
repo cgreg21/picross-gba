@@ -59,7 +59,7 @@ def generate_title_background():
     output.write_text(
         "#ifndef PICROSS_TITLE_BACKGROUND_H\n#define PICROSS_TITLE_BACKGROUND_H\n"
         "#include <stdint.h>\n"
-        "static const uint16_t picross_title_background[240 * 160] = {\n"
+        "alignas(4) static const uint16_t picross_title_background[240 * 160] = {\n"
         + ",\n".join(rows)
         + "\n};\n#endif\n"
     )

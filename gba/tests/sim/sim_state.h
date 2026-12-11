@@ -33,6 +33,8 @@ struct State {
     uint16_t keys = 0;
     std::vector<uint8_t> sram = std::vector<uint8_t>(SRAM_SIZE, 0xFF);
     std::vector<uint16_t> invalid_colors; // values above 0x7FFF since the last frame
+    int sounds = 0;                       // sound effects played (audio enabled)
+    bool music = false;                   // background theme enabled
     Font font;
     Banner banner;
 };

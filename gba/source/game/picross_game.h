@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include "picross.h"
+#include "picross_audio.h"
 #include "picross_save.h"
 #include "picross_ui.h"
 
@@ -22,6 +23,7 @@ private:
     enum Screen : uint8_t { TITLE, OPTIONS, STATS, RULES, CREDITS, HUB, SHOP, PLAY, PAUSE, WIN, CLEARED, DEFEAT };
     enum Mode : uint8_t { FREE, RUN };
     enum Stroke : uint8_t { STROKE_NONE, STROKE_FILL, STROKE_CROSS, STROKE_UNCROSS };
+    enum Prestart : uint8_t { PRESTART_NONE, PRESTART_CHOICE, PRESTART_REVEAL };
 
     struct Layout
     {
@@ -49,6 +51,7 @@ private:
     uint32_t nonce = 0;
     uint8_t option_size = 0;
     uint8_t option_difficulty = 0;
+    uint8_t audio_mute = 0;     // AUDIO_MUTE_* bits
 
     // Current puzzle
     Mode mode = FREE;
@@ -77,6 +80,13 @@ private:
     bool stroke_pushed = false;
     bool defeated = false;
 
+    // Start help (play/picross_game_prestart.cpp): one row and one column
+    // revealed before a fresh puzzle, as in the web version.
+    Prestart prestart = PRESTART_NONE;
+    uint8_t reveal_row = 0;
+    uint8_t reveal_col = 0;
+    uint8_t reveal_index = 0;
+
     // Board view cache
     Layout layout{};
     uint8_t drawn[MAX][MAX]{};
@@ -101,6 +111,7 @@ private:
     uint16_t repeat = 0;
     uint16_t screen_ticks = 0;  // frames since the current screen was shown
     uint32_t ticks = 0;
+    bool sounded = false;       // a sound effect was played this frame
 
     // run/picross_game_run.cpp
     void read_input();
@@ -108,6 +119,11 @@ private:
     void redraw();
     int navigate(int count);
     void forging_notice();
+
+    // run/picross_game_sound.cpp
+    void sfx(picross::audio::Sound sound);
+    void menu_sound(Screen before, uint8_t old_selection, uint8_t old_page);
+    void apply_audio();
 
     // persist/picross_game_persist.cpp
     void load_all();
@@ -126,7 +142,7 @@ private:
     // play/picross_game_puzzle.cpp
     void start_free(bool resume);
     void start_floor(bool resume);
-    void begin_puzzle(uint32_t seed);
+    void begin_puzzle(uint32_t seed, bool fresh);
     void reset_board(bool counters);
     void restart_puzzle();
     uint32_t elapsed_seconds() const;
@@ -168,6 +184,13 @@ private:
     void draw_play();
     void input_play();
     void move_cursor();
+
+    // play/picross_game_prestart.cpp
+    void draw_prestart();
+    void draw_prestart_button(int index);
+    void input_prestart();
+    void start_reveal();
+    void reveal_next();
 
     // screens/*.cpp
     void draw_frame(const char* title);

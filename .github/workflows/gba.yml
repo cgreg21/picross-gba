@@ -155,6 +155,8 @@ jobs:
             gba/tests/e2e/*.cpp gba/tests/scenario/*.cpp gba/source/core/*.cpp \
             -lmgba -o /tmp/mgba-e2e
       - name: Run playthrough scenario in mGBA
+        env:
+          MGBA_E2E_TRACE: "1"
         run: /tmp/mgba-e2e dist/picross-gba.gba gba/tests/scenario/playthrough.txt mgba-shots
       - name: Upload mGBA screenshots
         if: always()

@@ -117,12 +117,22 @@ int main(int argc, char** argv) {
     }
     core->reset(core);
 
+    const bool trace = std::getenv("MGBA_E2E_TRACE") != nullptr;
+    uint32_t last_hash = 0;
     picross::scenario::SramReader reader = [core](uint8_t* data, int size) { read_sram(core, data, size); };
     while (true) {
         uint16_t keys = runner.begin_frame(reader);
         if (runner.done()) break;
         core->setKeys(core, keys);
         core->runFrame(core);
+        if (trace) {
+            // Logs every visible screen change, to spot frames where the game lags behind input.
+            uint32_t hash = 2166136261u;
+            for (color_t pixel : pixels) hash = (hash ^ static_cast<uint32_t>(pixel)) * 16777619u;
+            if (hash != last_hash) std::fprintf(stderr, "trace: frame %ld keys %03x screen %08x\n", runner.frames(),
+                                                keys, hash);
+            last_hash = hash;
+        }
         if (runner.wants_frame()) to_rgb24(pixels, rgb);
         runner.end_frame(rgb.data(), static_cast<int>(width), static_cast<int>(height));
     }

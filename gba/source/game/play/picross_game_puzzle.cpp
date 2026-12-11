@@ -21,7 +21,8 @@ void PicrossGame::start_free(bool resume)
     mode = FREE;
     uint8_t index = 0;
     bool valid = slot_valid(FREE, &index);
-    if(! resume || ! valid || ! load_slot())
+    bool resumed = resume && valid && load_slot();
+    if(! resumed)
     {
         puzzle_index = valid ? static_cast<uint8_t>(index + 1) : 0;
         grid_size = GRID_SIZES[option_size];
@@ -29,7 +30,7 @@ void PicrossGame::start_free(bool resume)
         reset_board(true);
     }
 
-    begin_puzzle(core::picross_puzzle_seed(puzzle_index, grid_size, difficulty));
+    begin_puzzle(core::picross_puzzle_seed(puzzle_index, grid_size, difficulty), ! resumed);
 }
 
 void PicrossGame::start_floor(bool resume)
@@ -52,14 +53,18 @@ void PicrossGame::start_floor(bool resume)
         reset_board(true);
     }
 
-    begin_puzzle(core::picross_campaign_seed(nonce, expedition.floor, grid_size, difficulty));
+    begin_puzzle(core::picross_campaign_seed(nonce, expedition.floor, grid_size, difficulty), ! resumed);
 }
 
-void PicrossGame::begin_puzzle(uint32_t seed)
+void PicrossGame::begin_puzzle(uint32_t seed, bool fresh)
 {
     if(grid_size >= 15)
     {
         forging_notice();
+    }
+    else
+    {
+        picross::audio::hush();
     }
 
     core::picross_prepare_puzzle(grid_size, seed, difficulty, solution, row_counts, row_clues, col_counts,
@@ -73,6 +78,7 @@ void PicrossGame::begin_puzzle(uint32_t seed)
     // Lines without any filled cell ("0" clues) start crossed out.
     core::picross_mark_completed_lines(&board[0][0], grid_size, MAX, UNKNOWN, MARKED, EMPTY, row_counts,
             row_clues, col_counts, col_clues);
+    prestart = fresh ? PRESTART_CHOICE : PRESTART_NONE;
     save();
     show(PLAY);
 }
@@ -100,6 +106,7 @@ void PicrossGame::restart_puzzle()
     reset_board(false);
     core::picross_mark_completed_lines(&board[0][0], grid_size, MAX, UNKNOWN, MARKED, EMPTY, row_counts,
             row_clues, col_counts, col_clues);
+    prestart = PRESTART_CHOICE;
     save();
     show(PLAY);
 }

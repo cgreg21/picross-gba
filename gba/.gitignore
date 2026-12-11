@@ -4,3 +4,4 @@ build/
 *.sav
 source/picross_skin_data.h
 tools/__pycache__/
+audio/

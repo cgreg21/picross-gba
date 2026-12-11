@@ -13,8 +13,8 @@ SOURCES := source source/core source/butano source/game source/game/ui source/ga
 INCLUDES := include source source/core source/butano source/game source/game/ui source/game/screens source/game/play source/game/persist source/game/run ../butano/common/include
 DATA :=
 GRAPHICS := graphics ../butano/common/graphics
-AUDIO :=
-AUDIOBACKEND := null
+AUDIO := audio
+AUDIOBACKEND := maxmod
 AUDIOTOOL :=
 DMGAUDIO :=
 DMGAUDIOBACKEND := null
@@ -25,8 +25,8 @@ USERFLAGS := -fno-tree-loop-distribute-patterns
 USERCXXFLAGS :=
 USERASFLAGS :=
 USERLDFLAGS :=
-USERLIBDIRS := $(DEVKITPRO)/libgba
-USERLIBS = -lgba
+USERLIBDIRS :=
+USERLIBS :=
 DEFAULTLIBS :=
 STACKTRACE :=
 USERBUILD :=
@@ -44,10 +44,13 @@ endif
 ASSET_SOURCES := source/picross_cell_filled.cpp source/picross_cell_filled_solved.cpp \
                  source/picross_cell_cross.cpp source/picross_cell_cross_error.cpp
 
-$(BUILD): $(ASSET_SOURCES) source/picross_title_background.h source/picross_skin_data.h graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp graphics/picross_cursor.bmp
+$(BUILD): $(ASSET_SOURCES) source/picross_title_background.h source/picross_skin_data.h audio/picross_theme.mod graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp graphics/picross_cursor.bmp
 
 source/picross_title_background.h: assets/dwarf-forge-banner.png tools/generate_butano_graphics.py
 	python3 tools/generate_butano_graphics.py
+
+audio/picross_theme.mod: tools/generate_audio.py tools/audio_music.py tools/audio_mod.py tools/audio_sfx.py
+	python3 tools/generate_audio.py
 
 source/picross_skin_data.h: assets/dwarf-picross-sheet.png tools/generate_skin.py
 	python3 tools/generate_skin.py

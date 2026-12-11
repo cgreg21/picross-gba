@@ -11,6 +11,7 @@
 - Hold A or B while moving to fill or cross several cells.
 - 16-step undo and redo history for board edits.
 - Smart hint (Select).
+- Start help from the browser version: WITH HELP reveals one row and one column before the timer starts.
 
 ### Expedition mode
 - Floor-by-floor runs with hearts, iron wards, runes and a boss every fifth floor.
@@ -29,9 +30,8 @@
 - SRAM persistence for the free play and expedition boards (cursor, timer, hints), campaign profile, stats and options.
 - ROM build via devkitPro, Butano and Python/Pillow in GitHub Actions, publishing `dist/picross-gba.gba`.
 - Host simulator with a scripted full-game playthrough (screenshots and SRAM checks).
+- Generated fantasy background music and UI sound effects with Music / Sound options.
 
 ## Planned
 
-- Sound effects and music.
-- Pre-start hint and countdown flow from the browser version.
 - Remove the legacy asset conversions that the new interface no longer uses (cell sprites, panel textures).

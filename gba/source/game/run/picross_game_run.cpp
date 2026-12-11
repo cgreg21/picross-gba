@@ -190,5 +190,6 @@ void PicrossGame::forging_notice()
     ui::parchment_panel(BOARD_LEFT + 22, 58, BOARD_WIDTH - 44, 44);
     ui::label_center(BOARD_LEFT + BOARD_WIDTH / 2, 70, "FORGING PUZZLE...", INK);
     ui::label_center(BOARD_LEFT + BOARD_WIDTH / 2, 82, "Please wait", INK_MUTED);
+    bt::update();
     picross::audio::hush();
 }

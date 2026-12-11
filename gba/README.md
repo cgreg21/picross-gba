@@ -95,6 +95,10 @@ clues and digits use the navy, gold and parchment palette from
 `source/game/picross_game_style.h`; labels use Butano's 8 × 8 sprite font.
 `tools/run_sim.py` regenerates the header when it is missing or outdated.
 
+To avoid flashes, drawing goes to an EWRAM back buffer
+(`source/butano/picross_bitmap.cpp`): each frame only the changed line spans
+are copied to the visible bitmap right after VBlank, together with sprites.
+
 ## Audio
 
 `tools/generate_audio.py` synthesizes every sound at build time into the

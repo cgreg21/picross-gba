@@ -1,18 +1,20 @@
 #include "picross_game.h"
 #include "picross_butano.h"
+#include "picross_skin.h"
 #include "picross_game_style.h"
 
 namespace bt = picross::butano;
+namespace skin = picross::skin;
 namespace ui = picross::ui;
 using namespace picross::style;
 
 namespace {
 
 constexpr int BUTTON_COUNT = 7;
-constexpr int BUTTON_X = 154;
-constexpr int BUTTON_W = 80;
+constexpr int BUTTON_X = 150;
+constexpr int BUTTON_W = 85;
 constexpr int BUTTON_H = 17;
-constexpr int ART_CENTER = 76;
+constexpr int ART_CENTER = 74;
 
 const char* const BUTTONS[BUTTON_COUNT] = {
     "CONTINUE", "NEW GAME", "EXPEDITION", "OPTIONS", "STATS", "RULES", "CREDITS"
@@ -27,25 +29,23 @@ int button_y(int index)
 
 void PicrossGame::draw_frame(const char* title)
 {
-    bt::background();
+    skin::backdrop();
     ui::big_center(bt::SCREEN_WIDTH / 2, 6, title, GOLD, SHADOW, 2);
 }
 
 void PicrossGame::draw_title()
 {
-    bt::background();
-    bt::banner(4, 6);
-    ui::big_center(ART_CENTER, 66, "DWARF", GOLD, SHADOW, 3);
-    ui::big_center(ART_CENTER, 92, "PICROSS", GOLD, SHADOW, 3);
+    skin::backdrop();
+    skin::draw_center(ART_CENTER, 6, skin::LOGO);
     ui::label_center(ART_CENTER, 121, "Puzzles from the deep", TEXT);
     ui::label_center(ART_CENTER, 146, "A: SELECT", MUTED);
 
-    ui::wood_panel(150, 4, 88, 152);
+    ui::wood_panel(146, 4, 92, 152);
     bool can_continue = slot_valid(FREE, nullptr);
     for(int index = 0; index < BUTTON_COUNT; ++index)
     {
         draw_title_button(index);
-        ui::label(BUTTON_X + 11, button_y(index) + 5, BUTTONS[index], index || can_continue ? TEXT : MUTED);
+        ui::label(BUTTON_X + 10, button_y(index) + 5, BUTTONS[index], index || can_continue ? TEXT : MUTED);
     }
 }
 

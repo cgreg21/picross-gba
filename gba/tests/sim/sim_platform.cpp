@@ -113,6 +113,16 @@ void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t co
     }
 }
 
+void image(int x, int y, const uint16_t* pixels, int stride, int width, int height) {
+    if (!pixels || width <= 0 || height <= 0 || stride < width) return;
+    for (int row = 0; row < height; ++row) {
+        for (int col = 0; col < width; ++col) {
+            uint16_t value = pixels[row * stride + col];
+            if (value & 0x8000) sim::fill(x + col, y + row, 1, 1, value & 0x7FFF);
+        }
+    }
+}
+
 } // namespace picross::butano
 
 namespace picross::save {

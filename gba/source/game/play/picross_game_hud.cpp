@@ -43,9 +43,9 @@ void PicrossGame::draw_hud()
     int level = static_cast<int>(difficulty);
     ui::label_center(CENTER, 42, DIFFICULTY_NAMES[level], DIFFICULTY_COLORS[level]);
 
-    ui::separator(4, 53, 48, WOOD_DARK);
+    ui::separator(4, 53, 48, PANEL_DARK);
     ui::label_center(CENTER, 57, "TIME", MUTED);
-    ui::separator(4, 80, 48, WOOD_DARK);
+    ui::separator(4, 80, 48, PANEL_DARK);
 
     if(mode == FREE)
     {
@@ -67,7 +67,7 @@ void PicrossGame::draw_hud()
 
 void PicrossGame::draw_hud_values()
 {
-    bt::rect(4, 84, 48, 36, WOOD);
+    bt::rect(4, 84, 48, 36, PANEL);
     if(mode == FREE)
     {
         value_right(85, mistakes, mistakes ? RED : TEXT);
@@ -79,7 +79,7 @@ void PicrossGame::draw_hud_values()
         int left = CENTER - (count * 9 - 2) / 2;
         for(int index = 0; index < count; ++index)
         {
-            ui::icon(left + index * 9, 86, ui::ICON_HEART, index < expedition.hearts ? RED : WOOD_DARK);
+            ui::icon(left + index * 9, 86, index < expedition.hearts ? ui::ICON_HEART : ui::ICON_HEART_EMPTY, RED);
         }
 
         ui::icon(5, 97, ui::ICON_SHIELD, STEEL);
@@ -101,14 +101,14 @@ void PicrossGame::draw_hud_values()
     }
 
     int percent = filled ? marked * 100 / filled : 100;
-    bt::rect(4, 124, 48, 7, WOOD_DARK);
+    bt::rect(4, 124, 48, 7, PANEL_DARK);
     bt::rect(5, 125, 46 * percent / 100, 5, GOLD);
 
     char text[8];
     char* end = ui::format_uint(text, percent);
     end[0] = '%';
     end[1] = 0;
-    bt::rect(4, 134, 48, 5, WOOD);
+    bt::rect(4, 134, 48, 5, PANEL);
     ui::small_text(CENTER - ui::small_width(text, 1) / 2, 134, text, MUTED, 1);
 }
 
@@ -123,6 +123,6 @@ void PicrossGame::draw_timer()
     drawn_seconds = static_cast<uint16_t>(seconds);
     char text[8];
     ui::format_time(text, seconds);
-    bt::rect(4, 67, 48, 10, WOOD);
+    bt::rect(4, 67, 48, 10, PANEL);
     ui::small_text(CENTER - ui::small_width(text, 2) / 2, 67, text, TEXT, 2);
 }

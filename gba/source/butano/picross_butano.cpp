@@ -221,4 +221,34 @@ void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t co
     }
 }
 
+void image(int x, int y, const uint16_t* pixels, int stride, int width, int height)
+{
+    if(! pixels || width <= 0 || height <= 0 || stride < width)
+    {
+        return;
+    }
+
+    bn::color* screen = vram();
+    for(int row = 0; row < height; ++row)
+    {
+        int py = y + row;
+        if(py < 0 || py >= SCREEN_HEIGHT)
+        {
+            continue;
+        }
+
+        const uint16_t* source = pixels + row * stride;
+        bn::color* target = screen + py * SCREEN_WIDTH;
+        for(int col = 0; col < width; ++col)
+        {
+            uint16_t value = source[col];
+            int px = x + col;
+            if((value & 0x8000) && px >= 0 && px < SCREEN_WIDTH)
+            {
+                target[px] = bn::color(value & 0x7FFF);
+            }
+        }
+    }
+}
+
 } // namespace picross::butano

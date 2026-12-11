@@ -1,8 +1,10 @@
 #include "picross_game.h"
 #include "picross_butano.h"
+#include "picross_skin.h"
 #include "picross_game_style.h"
 
 namespace bt = picross::butano;
+namespace skin = picross::skin;
 namespace ui = picross::ui;
 using namespace picross::style;
 
@@ -152,13 +154,15 @@ void PicrossGame::draw_result()
 
     if(screen == DEFEAT)
     {
-        ui::label_center(CENTER, 95, "Out of hearts...", MUTED);
+        skin::draw_center(CENTER, 88, skin::FACE_HURT);
+        ui::label_center(CENTER, 113, "Out of hearts...", MUTED);
     }
     else
     {
         char letter[2] = {rank(mistakes, hints), 0};
         ui::label(RESULT_LEFT, 95, "RANK", MUTED);
         ui::big_text(RESULT_RIGHT - ui::big_width(letter, 2), 90, letter, GOLD, SHADOW, 2);
+        skin::draw_center(CENTER, 88, screen == WIN ? skin::TROPHY : skin::CHEST);
     }
 
     if(screen == WIN && result_best)

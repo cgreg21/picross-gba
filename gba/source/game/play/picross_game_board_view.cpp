@@ -74,15 +74,15 @@ void PicrossGame::draw_board()
 
     if(int f = l.frame)
     {
-        bt::rect(block_x - f, block_y - f, block_w + f * 2, block_h + f * 2, WOOD_DARK);
+        bt::rect(block_x - f, block_y - f, block_w + f * 2, block_h + f * 2, PANEL_DARK);
         if(f >= 3)
         {
-            bt::rect(block_x - 2, block_y - 2, block_w + 4, block_h + 4, WOOD_LIGHT);
+            bt::rect(block_x - 2, block_y - 2, block_w + 4, block_h + 4, PANEL_LIGHT);
         }
 
         if(f >= 2)
         {
-            bt::rect(block_x - 1, block_y - 1, block_w + 2, block_h + 2, WOOD_DARK);
+            bt::rect(block_x - 1, block_y - 1, block_w + 2, block_h + 2, PANEL_DARK);
         }
     }
 

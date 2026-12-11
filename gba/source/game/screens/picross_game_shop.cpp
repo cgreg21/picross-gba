@@ -1,9 +1,11 @@
 #include "picross_game.h"
 #include "picross_butano.h"
+#include "picross_skin.h"
 #include "picross_game_style.h"
 
 namespace bt = picross::butano;
 namespace core = picross::core;
+namespace skin = picross::skin;
 namespace ui = picross::ui;
 using namespace picross::style;
 
@@ -27,6 +29,11 @@ const char* const ITEM_DETAILS[ROW_COUNT] = {
     "BOOST: +1 RUNE FOR HINTS", "BOOST: WARD BLOCKS A MISTAKE", "BOOST: +50% GOLD NEXT FLOOR", "RETURN TO CAMP"
 };
 
+// Sheet artwork shown in front of each item (BACK has none).
+constexpr skin::Image ITEM_IMAGES[BACK_ROW] = {
+    skin::PICK, skin::COMPASS, skin::HEART_BIG, skin::RUNE_BIG, skin::WARD_BIG, skin::ORE
+};
+
 constexpr uint16_t RELIC_COSTS[RELIC_COUNT] = {120, 150, 180};
 constexpr uint16_t BOOST_COSTS[3] = {25, 35, 30};
 
@@ -39,9 +46,9 @@ int row_y(int index)
 
 void PicrossGame::draw_shop()
 {
-    bt::background();
+    skin::backdrop();
     ui::parchment_panel(4, 4, 232, 152);
-    ui::big_text(14, 10, "SHOP", WOOD, PARCH_DARK, 2);
+    ui::big_text(14, 10, "SHOP", PANEL, PARCH_DARK, 2);
 
     char text[8];
     ui::format_uint(text, profile.gold);
@@ -53,7 +60,7 @@ void PicrossGame::draw_shop()
     {
         draw_shop_row(index);
         int y = row_y(index) + 3;
-        ui::label(ROW_X + 12, y, ITEM_NAMES[index], INK);
+        ui::label(ROW_X + (index == BACK_ROW ? 14 : 30), y, ITEM_NAMES[index], INK);
         if(index == BACK_ROW)
         {
             continue;
@@ -84,6 +91,10 @@ void PicrossGame::draw_shop()
 void PicrossGame::draw_shop_row(int index)
 {
     ui::row(ROW_X, row_y(index), ROW_W, ROW_H, index == selection);
+    if(index != BACK_ROW)
+    {
+        skin::draw_center(ROW_X + 20, row_y(index) + 1, ITEM_IMAGES[index]);
+    }
 }
 
 void PicrossGame::draw_shop_details()

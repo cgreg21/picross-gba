@@ -1,5 +1,6 @@
 #include "picross_ui.h"
 #include "picross_ui_font.h"
+#include "picross_skin.h"
 #include "picross_butano.h"
 #include "picross_game_style.h"
 
@@ -124,6 +125,16 @@ void number(int x, int y, uint8_t value, NumberFont font, uint16_t color)
 
 void icon(int x, int y, Icon value, uint16_t color)
 {
+    // Sheet artwork (9x9, centered on the 7x7 glyph cell) for all but the arrow.
+    constexpr skin::Image PICTURES[] = {
+        skin::HEART, skin::WARD, skin::COIN, skin::HEART, skin::RUNE, skin::HEART_EMPTY
+    };
+    if(value != ICON_ARROW)
+    {
+        skin::draw(x - 1, y - 1, PICTURES[value]);
+        return;
+    }
+
     int width;
     int height;
     if(const uint8_t* rows = icon_glyph(value, &width, &height))
@@ -134,33 +145,21 @@ void icon(int x, int y, Icon value, uint16_t color)
 
 void wood_panel(int x, int y, int width, int height)
 {
-    bt::rect(x, y, width, height, WOOD_DARK);
-    bt::rect(x + 1, y + 1, width - 2, height - 2, WOOD);
-    bt::rect(x + 2, y + 1, width - 4, 1, WOOD_LIGHT);
+    skin::frame(x, y, width, height, skin::FRAME_PANEL);
 }
 
 void parchment_panel(int x, int y, int width, int height)
 {
-    bt::rect(x, y, width, height, WOOD_DARK);
-    bt::rect(x + 1, y + 1, width - 2, height - 2, WOOD);
-    bt::rect(x + 3, y + 3, width - 6, height - 6, PARCH_EDGE);
-    bt::rect(x + 4, y + 4, width - 8, height - 8, PARCHMENT);
+    skin::frame(x, y, width, height, skin::FRAME_PARCHMENT);
 }
 
 void button(int x, int y, int width, int height, bool selected)
 {
+    // Labels stay light, so the selection is the gold framed navy plate.
+    skin::frame(x, y, width, height, selected ? skin::FRAME_PANEL : skin::FRAME_BUTTON);
     if(selected)
     {
-        bt::rect(x, y, width, height, GOLD);
-        bt::rect(x + 1, y + 1, width - 2, height - 2, GOLD_DARK);
-        bt::rect(x + 2, y + 2, width - 4, height - 4, WOOD_LIGHT);
-        icon(x + 3, y + (height - 7) / 2, ICON_ARROW, GOLD);
-    }
-    else
-    {
-        bt::rect(x, y, width, height, WOOD_DARK);
-        bt::rect(x + 1, y + 1, width - 2, height - 2, WOOD_MID);
-        bt::rect(x + 1, y + 1, width - 2, 1, WOOD_LIGHT);
+        icon(x + 4, y + (height - 7) / 2, ICON_ARROW, GOLD);
     }
 }
 
@@ -168,9 +167,8 @@ void row(int x, int y, int width, int height, bool selected)
 {
     if(selected)
     {
-        bt::rect(x, y, width, height, GOLD_DARK);
-        bt::rect(x + 1, y + 1, width - 2, height - 2, HILITE);
-        icon(x + 3, y + (height - 7) / 2, ICON_ARROW, GOLD_DARK);
+        skin::frame(x, y, width, height, skin::FRAME_BUTTON_ON);
+        icon(x + 4, y + (height - 7) / 2, ICON_ARROW, PANEL);
     }
     else
     {

@@ -23,14 +23,17 @@ int number_width(uint8_t value, NumberFont font);
 int number_height(NumberFont font);
 void number(int x, int y, uint8_t value, NumberFont font, uint16_t color);
 
-enum Icon : uint8_t { ICON_HEART, ICON_SHIELD, ICON_COIN, ICON_ARROW, ICON_RUNE };
+enum Icon : uint8_t { ICON_HEART, ICON_SHIELD, ICON_COIN, ICON_ARROW, ICON_RUNE, ICON_HEART_EMPTY };
+// Sheet icons are 9x9 drawn one pixel up and left of (x, y); color only
+// applies to the arrow glyph.
 void icon(int x, int y, Icon value, uint16_t color);
 
+// Sheet frames (navy panel with gold border, parchment).
 void wood_panel(int x, int y, int width, int height);
 void parchment_panel(int x, int y, int width, int height);
-// Menu button plate on wood (bitmap only, labels are drawn separately).
+// Menu button plate (bitmap only, labels are drawn separately).
 void button(int x, int y, int width, int height, bool selected);
-// Selectable row on parchment.
+// Selectable row on parchment (yellow plate when selected).
 void row(int x, int y, int width, int height, bool selected);
 void separator(int x, int y, int width, uint16_t color);
 

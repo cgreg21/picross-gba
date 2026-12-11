@@ -84,10 +84,15 @@ This is an independent native port. The original browser project is not modified
 
 ## Graphics
 
-The interface (board, panels, buttons, icons and large digits) is drawn in the
-16-bit bitmap layer with the parchment and wood palette from
-`source/game/picross_game_style.h`; labels use Butano's 8 × 8 sprite font. The
-title screen uses the original forge banner and a background generated from it.
+The interface skin comes from the Dwarf Picross sprite sheet
+`assets/dwarf-picross-sheet.png`. `tools/generate_skin.py` cuts it at build
+time into RGB555 pictures (logo, icons, shop items, trophy, chest, dwarf face),
+9-slice frames (navy panel with gold border, parchment, buttons) and a stone
+backdrop, written to the generated `source/picross_skin_data.h`.
+`source/game/ui/picross_skin.h` paints them into the 16-bit bitmap layer. Board,
+clues and digits use the navy, gold and parchment palette from
+`source/game/picross_game_style.h`; labels use Butano's 8 × 8 sprite font.
+`tools/run_sim.py` regenerates the header when it is missing or outdated.
 
 ## Original Picross graphics
 
@@ -110,5 +115,5 @@ The original UI textures from `cgreg21/picross` are preserved in `assets/`:
 
 The build converts each source with its original 9-slice border into a 96 × 96
 RGB555 sprite; these panel sprites are legacy and unused by the new interface.
-The original forge banner is cropped to 144 × 54 pixels for the title screen.
+The original forge banner is cropped to 144 × 54 pixels (legacy, unused).
 Python 3 and Pillow are required at build time.

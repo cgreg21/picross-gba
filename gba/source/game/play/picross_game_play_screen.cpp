@@ -1,12 +1,13 @@
 #include "picross_game.h"
 #include "picross_butano.h"
+#include "picross_skin.h"
 
 namespace bt = picross::butano;
 namespace core = picross::core;
 
 void PicrossGame::draw_play()
 {
-    bt::background();
+    picross::skin::backdrop();
     compute_layout();
     draw_hud();
     draw_board();

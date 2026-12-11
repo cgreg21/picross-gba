@@ -18,6 +18,8 @@ TESTS = GBA / "tests"
 BUILD = GBA / "build" / "sim"
 FONT = REPO / "butano" / "common" / "graphics" / "common_variable_8x8_font.bmp"
 BANNER = GBA / "graphics" / "picross_banner.bmp"
+SKIN = SOURCE / "picross_skin_data.h"
+SKIN_INPUTS = (GBA / "assets" / "dwarf-picross-sheet.png", GBA / "tools" / "generate_skin.py")
 FLAGS = ["-std=c++17", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-DPICROSS_HOST"]
 
 
@@ -56,7 +58,15 @@ def compile_one(command):
     return subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
+def generate_skin():
+    """Regenerates the skin header when it is missing or older than its inputs."""
+    if SKIN.exists() and all(SKIN.stat().st_mtime >= path.stat().st_mtime for path in SKIN_INPUTS):
+        return
+    subprocess.run([sys.executable, str(GBA / "tools" / "generate_skin.py")], check=True)
+
+
 def build(main):
+    generate_skin()
     compiler = os.environ.get("CXX", "g++")
     objects = BUILD / "obj"
     shutil.rmtree(objects, ignore_errors=True)

@@ -3,7 +3,8 @@
 
 #include <stdint.h>
 
-// Parchment and forge-wood palette shared by every screen (BGR555 colors).
+// Parchment, navy and gold palette of the sprite sheet (BGR555 colors).
+// PARCHMENT and PANEL match the centers of the skin frames.
 namespace picross::style {
 
 constexpr uint16_t rgb(int r, int g, int b)
@@ -13,15 +14,15 @@ constexpr uint16_t rgb(int r, int g, int b)
 
 constexpr uint16_t INK = rgb(30, 34, 58);
 constexpr uint16_t INK_MUTED = rgb(120, 100, 76);
-constexpr uint16_t PARCHMENT = rgb(240, 222, 180);
-constexpr uint16_t PARCH_DARK = rgb(214, 188, 140);
-constexpr uint16_t PARCH_ALT = rgb(228, 208, 162);
-constexpr uint16_t PARCH_EDGE = rgb(170, 130, 82);
+constexpr uint16_t PARCHMENT = rgb(252, 216, 156);
+constexpr uint16_t PARCH_DARK = rgb(222, 180, 118);
+constexpr uint16_t PARCH_ALT = rgb(240, 200, 138);
+constexpr uint16_t PARCH_EDGE = rgb(170, 120, 60);
 constexpr uint16_t HILITE = rgb(255, 236, 160);
-constexpr uint16_t WOOD = rgb(92, 56, 30);
-constexpr uint16_t WOOD_MID = rgb(112, 70, 38);
-constexpr uint16_t WOOD_LIGHT = rgb(140, 90, 48);
-constexpr uint16_t WOOD_DARK = rgb(52, 30, 16);
+constexpr uint16_t PANEL = rgb(18, 37, 85);
+constexpr uint16_t PANEL_MID = rgb(58, 52, 150);
+constexpr uint16_t PANEL_LIGHT = rgb(96, 92, 190);
+constexpr uint16_t PANEL_DARK = rgb(8, 16, 42);
 constexpr uint16_t GOLD = rgb(248, 196, 72);
 constexpr uint16_t GOLD_DARK = rgb(176, 112, 24);
 constexpr uint16_t ORANGE = rgb(255, 140, 26);

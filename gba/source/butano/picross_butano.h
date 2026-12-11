@@ -45,6 +45,9 @@ void rect(int x, int y, int width, int height, uint16_t color);
 // width <= 8; every pattern pixel becomes a scale x scale block.
 void glyph(int x, int y, const uint8_t* rows, int width, int height,
            uint16_t color, int scale);
+// Copies a width x height block of an image `stride` pixels wide (pass an
+// offset pointer for sub-blocks). Only pixels with bit 15 set are drawn.
+void image(int x, int y, const uint16_t* pixels, int stride, int width, int height);
 
 } // namespace picross::butano
 

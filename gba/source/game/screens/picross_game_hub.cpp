@@ -1,9 +1,11 @@
 #include "picross_game.h"
 #include "picross_butano.h"
+#include "picross_skin.h"
 #include "picross_game_style.h"
 
 namespace bt = picross::butano;
 namespace core = picross::core;
+namespace skin = picross::skin;
 namespace ui = picross::ui;
 using namespace picross::style;
 
@@ -65,9 +67,9 @@ int PicrossGame::hub_actions(uint8_t* actions) const
 
 void PicrossGame::draw_hub()
 {
-    bt::background();
+    skin::backdrop();
     ui::parchment_panel(4, 4, 134, 152);
-    ui::big_center(71, 10, "EXPEDITION", WOOD, PARCH_DARK, 2);
+    ui::big_center(71, 10, "EXPEDITION", PANEL, PARCH_DARK, 2);
     draw_hub_info();
 
     ui::wood_panel(142, 4, 94, 152);
@@ -112,7 +114,7 @@ void PicrossGame::draw_hub_info()
     ui::label(INFO_X, 113, expedition.between_floors ? "Ready to descend" : "Floor in progress", INK_MUTED);
     for(int index = 0; index < expedition.max_hearts; ++index)
     {
-        ui::icon(INFO_X + index * 9, 126, ui::ICON_HEART, index < expedition.hearts ? RED : PARCH_EDGE);
+        ui::icon(INFO_X + index * 10, 126, index < expedition.hearts ? ui::ICON_HEART : ui::ICON_HEART_EMPTY, RED);
     }
 
     char text[8];

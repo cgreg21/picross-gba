@@ -123,6 +123,10 @@ void image(int x, int y, const uint16_t* pixels, int stride, int width, int heig
     }
 }
 
+void screen_image(const uint16_t* pixels) {
+    if (pixels) image(0, 0, pixels, sim::WIDTH, sim::WIDTH, sim::HEIGHT);
+}
+
 } // namespace picross::butano
 
 namespace picross::save {

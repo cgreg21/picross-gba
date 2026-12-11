@@ -73,7 +73,7 @@ void frame(int x, int y, int width, int height, FrameKind kind)
 
 void backdrop()
 {
-    bt::image(0, 0, skin_backdrop, bt::SCREEN_WIDTH, bt::SCREEN_WIDTH, bt::SCREEN_HEIGHT);
+    bt::screen_image(skin_backdrop);
 }
 
 } // namespace picross::skin

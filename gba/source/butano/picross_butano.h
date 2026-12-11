@@ -48,6 +48,8 @@ void glyph(int x, int y, const uint8_t* rows, int width, int height,
 // Copies a width x height block of an image `stride` pixels wide (pass an
 // offset pointer for sub-blocks). Only pixels with bit 15 set are drawn.
 void image(int x, int y, const uint16_t* pixels, int stride, int width, int height);
+// Fast copy of a full screen (240x160) opaque image; bit 15 is ignored.
+void screen_image(const uint16_t* pixels);
 
 } // namespace picross::butano
 

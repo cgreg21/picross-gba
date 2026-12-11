@@ -76,7 +76,9 @@ bn::sprite_palette_item text_palette(uint16_t color)
 
 bn::color* vram()
 {
-    return painter->page().data();
+    // Not painter->page(): Butano's page() casts the address of its static
+    // _page() function instead of calling it, so it points into ROM.
+    return bn::hw::bitmap_bg::sp_direct_vram();
 }
 
 }
@@ -228,26 +230,32 @@ void image(int x, int y, const uint16_t* pixels, int stride, int width, int heig
         return;
     }
 
-    bn::color* screen = vram();
-    for(int row = 0; row < height; ++row)
+    // Clip once so the inner loop only tests the opacity bit.
+    int first_col = x < 0 ? -x : 0;
+    int last_col = x + width > SCREEN_WIDTH ? SCREEN_WIDTH - x : width;
+    int first_row = y < 0 ? -y : 0;
+    int last_row = y + height > SCREEN_HEIGHT ? SCREEN_HEIGHT - y : height;
+    uint16_t* screen = reinterpret_cast<uint16_t*>(vram());
+    for(int row = first_row; row < last_row; ++row)
     {
-        int py = y + row;
-        if(py < 0 || py >= SCREEN_HEIGHT)
-        {
-            continue;
-        }
-
         const uint16_t* source = pixels + row * stride;
-        bn::color* target = screen + py * SCREEN_WIDTH;
-        for(int col = 0; col < width; ++col)
+        uint16_t* target = screen + (y + row) * SCREEN_WIDTH + x;
+        for(int col = first_col; col < last_col; ++col)
         {
             uint16_t value = source[col];
-            int px = x + col;
-            if((value & 0x8000) && px >= 0 && px < SCREEN_WIDTH)
+            if(value & 0x8000)
             {
-                target[px] = bn::color(value & 0x7FFF);
+                target[col] = value;
             }
         }
+    }
+}
+
+void screen_image(const uint16_t* pixels)
+{
+    if(pixels)
+    {
+        bn::memory::copy(*pixels, SCREEN_WIDTH * SCREEN_HEIGHT, *reinterpret_cast<uint16_t*>(vram()));
     }
 }
 

@@ -20,7 +20,8 @@ DMGAUDIO :=
 DMGAUDIOBACKEND := null
 ROMTITLE := PICROSS GBA
 ROMCODE := PCRS
-USERFLAGS :=
+# Butano links without libc: keep GCC from turning loops into strlen calls.
+USERFLAGS := -fno-tree-loop-distribute-patterns
 USERCXXFLAGS :=
 USERASFLAGS :=
 USERLDFLAGS :=

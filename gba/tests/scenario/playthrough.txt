@@ -1,0 +1,199 @@
+# Dwarf Picross full-game playthrough.
+# Runs in the host simulator (gba/tools/run_sim.py) and drives every screen.
+# SRAM offsets come from gba/source/butano/picross_save.h:
+#   free board 0, campaign 105 (gold 107, best floor 109, run active 114),
+#   stats 122 (magic 122, solved 124), run board 151, extra 256.
+# Puzzle generation blocks the game loop on hardware (keys pressed meanwhile
+# are lost), so every puzzle start is followed by a long wait.
+
+# --- Title (blank save: NEW GAME is selected) ---
+wait 20
+shot title
+
+# --- Menus ---
+press DOWN 2          # OPTIONS
+press A
+wait 5
+shot options
+press B
+press DOWN 3          # STATS
+press A
+wait 5
+shot stats
+press B
+press DOWN 4          # RULES
+press A
+wait 5
+shot rules-1
+press A
+wait 5
+shot rules-2
+press B
+press DOWN 5          # CREDITS
+press A
+wait 5
+shot credits
+press B
+
+# --- Free play on every grid size ---
+press DOWN 2          # OPTIONS: 10x10 MED
+press A
+press RIGHT
+press DOWN
+press RIGHT
+wait 5
+shot options-10-med
+press B
+press A               # NEW GAME
+wait 90
+shot play-10
+press START
+wait 5                # the pause veil takes a few frames
+press DOWN 2          # MAIN MENU (a save exists: CONTINUE is selected)
+press A
+wait 5
+expect8 0 83          # free board slot saved
+press DOWN 3          # OPTIONS: 15x15 HARD
+press A
+press RIGHT
+press DOWN
+press RIGHT
+press B
+press DOWN            # NEW GAME
+press A
+wait 180
+shot play-15
+press START
+wait 5                # the pause veil takes a few frames
+press DOWN 2
+press A
+wait 5
+press DOWN 3          # OPTIONS: 20x20 EASY
+press A
+press RIGHT
+press DOWN
+press RIGHT
+press B
+press DOWN
+press A
+wait 180
+hold B+DOWN 40        # cross stroke down the first column
+wait 5
+shot play-20
+hold DOWN 30          # past the middle row: the view shows the last rows
+wait 5
+shot play-20-scrolled
+press START
+wait 5                # the pause veil takes a few frames
+press DOWN 2
+press A
+wait 5
+press DOWN 3          # OPTIONS: back to 5x5 EASY
+press A
+press RIGHT
+press B
+press DOWN
+press A
+wait 40
+shot play-5
+
+# --- Free play actions, pause and win ---
+press A
+press RIGHT
+press B
+press DOWN
+press SELECT          # hint
+wait 5
+shot play-actions
+press L               # undo then redo
+press R
+press START
+wait 5
+shot pause
+press B
+wait 5
+solve free
+wait 40
+shot win
+expect8 122 165       # stats magic
+expect16 124 1        # one puzzle solved
+press A               # next puzzle
+wait 40
+shot play-next
+press START
+wait 5                # the pause veil takes a few frames
+press DOWN 2
+press A
+wait 5
+shot title-continue
+
+# --- Expedition ---
+press DOWN 2          # EXPEDITION
+press A
+wait 5
+shot hub
+expect16 107 80       # starting gold
+press DOWN            # CLAN: prospector -> warden
+press A
+wait 5
+shot hub-clan
+press UP              # START RUN
+press A
+wait 40
+shot run-floor-1
+press START
+wait 5                # the pause veil takes a few frames
+press B
+solve run
+wait 40
+shot cleared
+expect16 107 97       # 80 + 17 floor reward
+expect8 109 2         # best floor
+press A
+wait 5
+shot hub-between
+press DOWN            # SHOP
+press A
+wait 5
+shot shop
+press DOWN 3          # RUNE HINT
+press A
+wait 5
+shot shop-bought
+expect16 107 72       # 97 - 25
+press B
+wait 5
+press A               # DESCEND
+wait 40
+shot run-floor-2
+press SELECT          # spend the rune
+wait 5
+shot run-rune
+mistake run 4         # warden has 4 hearts
+wait 40
+shot defeat
+press A
+wait 5
+shot hub-after-defeat
+expect8 114 0         # run over
+expect16 124 2        # free win + floor 1
+
+# --- Erase all data ---
+press DOWN 3          # BACK
+press A
+wait 5
+press DOWN 3          # OPTIONS
+press A
+press DOWN 2          # ERASE DATA
+press A
+wait 5
+shot erase-confirm
+press A
+wait 5
+shot erased
+expect16 107 80       # fresh profile
+expect16 124 0        # stats cleared
+press B
+wait 5
+shot title-fresh
+end

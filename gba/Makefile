@@ -9,8 +9,8 @@ else
 endif
 LIBBUTANO := ../butano/butano
 PYTHON := python3
-SOURCES := source
-INCLUDES := include ../butano/common/include
+SOURCES := source source/core source/butano source/game source/game/ui source/game/screens source/game/play source/game/persist source/game/run
+INCLUDES := include source source/core source/butano source/game source/game/ui source/game/screens source/game/play source/game/persist source/game/run ../butano/common/include
 DATA :=
 GRAPHICS := graphics ../butano/common/graphics
 AUDIO :=
@@ -20,7 +20,8 @@ DMGAUDIO :=
 DMGAUDIOBACKEND := null
 ROMTITLE := PICROSS GBA
 ROMCODE := PCRS
-USERFLAGS :=
+# Butano links without libc: keep GCC from turning loops into strlen calls.
+USERFLAGS := -fno-tree-loop-distribute-patterns
 USERCXXFLAGS :=
 USERASFLAGS :=
 USERLDFLAGS :=
@@ -43,10 +44,13 @@ endif
 ASSET_SOURCES := source/picross_cell_filled.cpp source/picross_cell_filled_solved.cpp \
                  source/picross_cell_cross.cpp source/picross_cell_cross_error.cpp
 
-$(BUILD): $(ASSET_SOURCES) source/picross_title_background.h graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp graphics/picross_cursor.bmp
+$(BUILD): $(ASSET_SOURCES) source/picross_title_background.h source/picross_skin_data.h graphics/picross_banner.bmp graphics/picross_panel_stone.bmp graphics/picross_panel_bronze.bmp graphics/picross_panel_iron.bmp graphics/picross_panel_gold.bmp graphics/picross_cursor.bmp
 
 source/picross_title_background.h: assets/dwarf-forge-banner.png tools/generate_butano_graphics.py
 	python3 tools/generate_butano_graphics.py
+
+source/picross_skin_data.h: assets/dwarf-picross-sheet.png tools/generate_skin.py
+	python3 tools/generate_skin.py
 
 graphics/picross_banner.bmp: assets/dwarf-forge-banner.png assets/dwarf-stone-panel.png \
                                 assets/dwarf-bronze-active.png assets/dwarf-iron-button.png \

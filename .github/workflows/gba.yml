@@ -20,9 +20,31 @@ jobs:
         run: |
           set -euo pipefail
           g++ -std=c++17 -Wall -Wextra -Werror -Igba/source \
-            gba/tests/picross_test.cpp gba/source/picross.cpp \
+            gba/tests/core/*.cpp gba/source/core/*.cpp \
             -o /tmp/picross-tests
           /tmp/picross-tests
+      - name: Checkout Butano font for the simulator
+        uses: actions/checkout@v4
+        with:
+          repository: GValiente/butano
+          ref: d8e7e19c2af7bcde1f3dc6e0c1f305b343552633
+          path: butano
+          sparse-checkout: common
+      - name: Generate title artwork for the simulator
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+          python3 gba/tools/generate_butano_graphics.py
+      - name: Run playthrough scenario in the host simulator
+        run: python3 gba/tools/run_sim.py
+      - name: Upload simulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sim-screenshots
+          path: gba/build/sim/shots
+          if-no-files-found: warn
 
   build:
     runs-on: ubuntu-latest
@@ -97,10 +119,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  emulator-smoke-test:
+  emulator-e2e:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download GBA ROM
         uses: actions/download-artifact@v4
         with:
@@ -124,6 +147,22 @@ jobs:
         run: /tmp/mgba-smoke dist/picross-gba.gba
       - name: Run official Butano reference ROM in mGBA core
         run: /tmp/mgba-smoke reference/reference.gba
+      - name: Build mGBA e2e harness
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -O1 -Wall -Wextra -Werror \
+            -Igba/source -Igba/source/butano -Igba/tests/scenario \
+            gba/tests/e2e/*.cpp gba/tests/scenario/*.cpp gba/source/core/*.cpp \
+            -lmgba -o /tmp/mgba-e2e
+      - name: Run playthrough scenario in mGBA
+        run: /tmp/mgba-e2e dist/picross-gba.gba gba/tests/scenario/playthrough.txt mgba-shots
+      - name: Upload mGBA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgba-screenshots
+          path: mgba-shots
+          if-no-files-found: warn
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

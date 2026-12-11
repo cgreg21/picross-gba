@@ -146,6 +146,9 @@ bool picross_campaign_apply_mistakes(CampaignRun *run, uint8_t mistakes, bool *d
 bool picross_campaign_complete_floor(CampaignProfile *profile, CampaignRun *run,
                                      uint8_t size, Difficulty difficulty,
                                      CampaignReward *reward);
+void picross_campaign_floor_config(uint8_t floor, uint8_t *size, Difficulty *difficulty);
+uint32_t picross_campaign_seed(uint32_t nonce, uint8_t floor, uint8_t size,
+                               Difficulty difficulty);
 
 
 

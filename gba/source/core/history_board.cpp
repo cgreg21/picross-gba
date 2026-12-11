@@ -78,8 +78,10 @@ CellActionResult picross_apply_cell_action(uint8_t *cell, bool fill_action,
         *cell = marked_value;
         return CellActionResult::changed;
     }
-    if (*cell == empty_value) return CellActionResult::unchanged;
-    *cell = empty_value;
+    // Marks are always correct (wrong fills become mistakes), so a cross never
+    // erases them; crossing a crossed cell clears it again.
+    if (*cell == marked_value) return CellActionResult::unchanged;
+    *cell = *cell == empty_value ? unknown_value : empty_value;
     return CellActionResult::changed;
 }
 

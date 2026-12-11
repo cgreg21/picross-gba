@@ -1,49 +1,84 @@
 #include "bn_core.h"
 #include "bn_keypad.h"
 #include "bn_color.h"
-#include "bn_sp_direct_bitmap_bg_ptr.h"
-#include "bn_sp_direct_bitmap_bg_painter.h"
-#include "bn_sprite_items_picross_banner.h"
-#include "bn_sprite_items_picross_cursor.h"
-#include "bn_sprite_item.h"
-#include "bn_fixed.h"
+#include "bn_memory.h"
+#include "bn_optional.h"
+#include "bn_vector.h"
 #include "bn_sprite_ptr.h"
 #include "bn_sprite_text_generator.h"
 #include "bn_sprite_palette_item.h"
-#include "bn_bpp_mode.h"
-#include "bn_vector.h"
+#include "bn_sp_direct_bitmap_bg_ptr.h"
+#include "bn_sp_direct_bitmap_bg_painter.h"
+#include "bn_sprite_items_picross_banner.h"
 #include "common_variable_8x8_sprite_font.h"
 #include "picross_butano.h"
+#include "picross_title_background.h"
 
 namespace {
-bn::optional<bn::sp_direct_bitmap_bg_ptr> background;
-bn::optional<bn::sprite_ptr> banner_left;
-bn::optional<bn::sprite_ptr> banner_middle;
-bn::optional<bn::sprite_ptr> banner_right;
-bn::optional<bn::sprite_ptr> cursor_sprite;
-bn::vector<bn::sprite_ptr, 128> text_sprites;
 
-void hide_banner()
+constexpr int MAX_TEXT_PALETTES = 15;
+constexpr int GLYPH_INDEX = 14;
+constexpr int SHADOW_INDEX = 12;
+
+// Dark text (on parchment) gets a light shadow, light text (on wood) a dark one.
+constexpr uint16_t LIGHT_SHADOW = (214 >> 3) | ((188 >> 3) << 5) | ((140 >> 3) << 10);
+constexpr uint16_t DARK_SHADOW = (24 >> 3) | ((14 >> 3) << 5) | ((8 >> 3) << 10);
+
+bn::optional<bn::sp_direct_bitmap_bg_ptr> bitmap;
+bn::optional<bn::sp_direct_bitmap_bg_painter> painter;
+bn::optional<bn::sprite_text_generator> generator;
+bn::vector<bn::sprite_ptr, 125> text_sprites;
+bn::vector<bn::sprite_ptr, 3> banner_sprites;
+
+// Palette storage must outlive the sprites that reference it.
+bn::color palette_colors[MAX_TEXT_PALETTES][16];
+uint16_t palette_keys[MAX_TEXT_PALETTES];
+int palette_count = 0;
+
+uint16_t shadow_color(uint16_t color)
 {
-    if(cursor_sprite) cursor_sprite->set_visible(false);
-    if(banner_left) banner_left->set_visible(false);
-    if(banner_middle) banner_middle->set_visible(false);
-    if(banner_right) banner_right->set_visible(false);
+    int sum = (color & 31) + ((color >> 5) & 31) + ((color >> 10) & 31);
+    return sum < 40 ? LIGHT_SHADOW : DARK_SHADOW;
 }
 
-void draw_text(int x, int y, const char* value, uint16_t color)
+bn::sprite_palette_item text_palette(uint16_t color)
 {
-    bn::color colors[16];
-    colors[0] = bn::color(0);
-    for(int index = 1; index < 16; ++index)
+    int index = 0;
+    while(index < palette_count && palette_keys[index] != color)
     {
-        colors[index] = bn::color(color);
+        ++index;
     }
 
-    bn::sprite_palette_item palette(bn::span<const bn::color>(colors), bn::bpp_mode::BPP_4);
-    bn::sprite_text_generator generator(common::variable_8x8_sprite_font, palette);
-    generator.generate_top_left(x - 120, y - 80, value, text_sprites);
+    if(index == palette_count)
+    {
+        if(palette_count == MAX_TEXT_PALETTES)
+        {
+            index = MAX_TEXT_PALETTES - 1;
+        }
+        else
+        {
+            ++palette_count;
+        }
+
+        palette_keys[index] = color;
+        palette_colors[index][0] = bn::color(0);
+        for(int entry = 1; entry < 16; ++entry)
+        {
+            palette_colors[index][entry] = bn::color(color);
+        }
+
+        palette_colors[index][GLYPH_INDEX] = bn::color(color);
+        palette_colors[index][SHADOW_INDEX] = bn::color(shadow_color(color));
+    }
+
+    return bn::sprite_palette_item(bn::span<const bn::color>(palette_colors[index]), bn::bpp_mode::BPP_4);
 }
+
+bn::color* vram()
+{
+    return painter->page().data();
+}
+
 }
 
 namespace picross::butano {
@@ -51,62 +86,13 @@ namespace picross::butano {
 void init(void)
 {
     bn::core::init();
-    background = bn::sp_direct_bitmap_bg_ptr::create();
-    background->set_priority(0);
-    background->set_visible(true);
-    bn::sp_direct_bitmap_bg_painter painter(*background);
-    painter.fill(bn::color(0));
-}
 
-void text_begin(void)
-{
-    text_sprites.clear();
-}
-
-void text(int x, int y, const char* value, uint16_t color)
-{
-    if(!value) return;
-    draw_text(x, y, value, color);
-}
-
-void number(int x, int y, int value, uint16_t color)
-{
-    static constexpr uint8_t digits[10][5] = {
-        {7, 5, 5, 5, 7}, {2, 6, 2, 2, 7}, {7, 1, 7, 4, 7},
-        {7, 1, 7, 1, 7}, {5, 5, 7, 1, 1}, {7, 4, 7, 1, 7},
-        {7, 4, 7, 5, 7}, {7, 1, 1, 1, 1}, {7, 5, 7, 5, 7},
-        {7, 5, 7, 1, 7}
-    };
-    if(value < 0) return;
-
-    int reversed[8];
-    int count = 0;
-    do
-    {
-        reversed[count++] = value % 10;
-        value /= 10;
-    } while(value > 0 && count < 8);
-
-    bn::sp_direct_bitmap_bg_painter painter(*background);
-    bn::span<bn::color> page = painter.page();
-    for(int index = count - 1; index >= 0; --index)
-    {
-        const uint8_t* glyph = digits[reversed[index]];
-        for(int row = 0; row < 5; ++row)
-        {
-            int py = y + row;
-            if(py < 0 || py >= 160) continue;
-            for(int col = 0; col < 3; ++col)
-            {
-                int px = x + col;
-                if(px >= 0 && px < 240 && (glyph[row] & (1u << (2 - col))))
-                {
-                    page[py * 240 + px] = bn::color(color);
-                }
-            }
-        }
-        x += 4;
-    }
+    // The bitmap must stay behind sprites (same priority as their default).
+    bitmap = bn::sp_direct_bitmap_bg_ptr::create();
+    bitmap->set_priority(3);
+    painter.emplace(*bitmap);
+    painter->fill(bn::color(0));
+    generator.emplace(common::variable_8x8_sprite_font, text_palette(0x7FFF));
 }
 
 void update(void)
@@ -114,180 +100,123 @@ void update(void)
     bn::core::update();
 }
 
-uint16_t keys_down(void)
+uint16_t keys_held(void)
 {
     uint16_t keys = 0;
-    if(bn::keypad::a_pressed()) keys |= KEY_A;
-    if(bn::keypad::b_pressed()) keys |= KEY_B;
-    if(bn::keypad::select_pressed()) keys |= KEY_SELECT;
-    if(bn::keypad::start_pressed()) keys |= KEY_START;
-    if(bn::keypad::right_pressed()) keys |= KEY_RIGHT;
-    if(bn::keypad::left_pressed()) keys |= KEY_LEFT;
-    if(bn::keypad::up_pressed()) keys |= KEY_UP;
-    if(bn::keypad::down_pressed()) keys |= KEY_DOWN;
-    if(bn::keypad::r_pressed()) keys |= KEY_R;
-    if(bn::keypad::l_pressed()) keys |= KEY_L;
+    if(bn::keypad::a_held()) keys |= KEY_A;
+    if(bn::keypad::b_held()) keys |= KEY_B;
+    if(bn::keypad::select_held()) keys |= KEY_SELECT;
+    if(bn::keypad::start_held()) keys |= KEY_START;
+    if(bn::keypad::right_held()) keys |= KEY_RIGHT;
+    if(bn::keypad::left_held()) keys |= KEY_LEFT;
+    if(bn::keypad::up_held()) keys |= KEY_UP;
+    if(bn::keypad::down_held()) keys |= KEY_DOWN;
+    if(bn::keypad::r_held()) keys |= KEY_R;
+    if(bn::keypad::l_held()) keys |= KEY_L;
     return keys;
+}
+
+void sprites_clear(void)
+{
+    text_sprites.clear();
+    banner_sprites.clear();
+}
+
+void text(int x, int y, const char* value, uint16_t color)
+{
+    if(! value || ! *value)
+    {
+        return;
+    }
+
+    // Running out of sprites or tiles drops the text instead of halting the game.
+    // The top-left variant takes screen coordinates (it recenters the sprites itself).
+    int old_size = text_sprites.size();
+    generator->set_palette_item(text_palette(color));
+    if(! generator->generate_top_left_optional(x, y, value, text_sprites))
+    {
+        while(text_sprites.size() > old_size)
+        {
+            text_sprites.pop_back();
+        }
+    }
+}
+
+int text_width(const char* value)
+{
+    return value ? generator->width(value) : 0;
 }
 
 void banner(int x, int y)
 {
-    if(! banner_left)
+    // Each 64x64 frame holds a 48 px wide slice at offset (8, 5).
+    banner_sprites.clear();
+    for(int index = 0; index < 3; ++index)
     {
-        banner_left = bn::sprite_items::picross_banner.create_sprite(0, 0, 0);
-        banner_middle = bn::sprite_items::picross_banner.create_sprite(0, 0, 1);
-        banner_right = bn::sprite_items::picross_banner.create_sprite(0, 0, 2);
+        int center_x = x + 24 + index * 48 - SCREEN_WIDTH / 2;
+        int center_y = y + 27 - SCREEN_HEIGHT / 2;
+        banner_sprites.push_back(bn::sprite_items::picross_banner.create_sprite(center_x, center_y, index));
     }
-
-    banner_left->set_position(x - 120 + 24, y - 80 + 27);
-    banner_middle->set_position(x - 120 + 72, y - 80 + 27);
-    banner_right->set_position(x - 120 + 120, y - 80 + 27);
-    banner_left->set_visible(true);
-    banner_middle->set_visible(true);
-    banner_right->set_visible(true);
-}
-
-
-void hide_panels(void)
-{
-    if(cursor_sprite) cursor_sprite->set_visible(false);
-}
-
-void panel(int x, int y, int width, int height, PanelStyle style, int border)
-{
-    if(width <= 0 || height <= 0) return;
-
-    uint16_t edge = 0x294A;
-    uint16_t fill = 0x4A52;
-    uint16_t highlight = 0x6318;
-    uint16_t shadow = 0x2108;
-
-    switch(style)
-    {
-    case PanelStyle::bronze:
-        edge = 0x18C5; fill = 0x2D2A; highlight = 0x45B0; shadow = 0x1083;
-        break;
-    case PanelStyle::iron:
-        edge = 0x318C; fill = 0x4A52; highlight = 0x6739; shadow = 0x2108;
-        break;
-    case PanelStyle::gold:
-        edge = 0x10A3; fill = 0x2D08; highlight = 0x4E10; shadow = 0x0842;
-        break;
-    case PanelStyle::stone:
-    default:
-        break;
-    }
-
-    picross::butano::rect(x, y, width, height, edge);
-    if(width > 2 && height > 2)
-        picross::butano::rect(x + 1, y + 1, width - 2, height - 2, fill);
-    if(width > 4 && height > 4)
-    {
-        picross::butano::rect(x + 2, y + 2, width - 4, 1, highlight);
-        picross::butano::rect(x + 2, y + height - 3, width - 4, 1, shadow);
-        picross::butano::rect(x + 2, y + 3, 1, height - 6, highlight);
-        picross::butano::rect(x + width - 3, y + 3, 1, height - 6, shadow);
-    }
-    (void) border;
-}
-
-void move_cursor(int x, int y, int pixels, int grid_size, int cursor_x, int cursor_y)
-{
-    if(grid_size <= 0 || pixels <= 0) return;
-    int cell = pixels / grid_size;
-    if(! cursor_sprite) cursor_sprite = bn::sprite_items::picross_cursor.create_sprite(0, 0);
-    cursor_sprite->set_position(bn::fixed(x + cursor_x * cell + cell / 2 - 120),
-                                bn::fixed(y + cursor_y * cell + cell / 2 - 80));
-    cursor_sprite->set_scale(bn::fixed(cell) / 8);
-    cursor_sprite->set_visible(true);
-}
-
-void draw_board(int x, int y, int pixels, int grid_size,
-                                           int cells_stride, int cursor_x, int cursor_y,
-                                           const uint8_t *cells, const bool *row_solved,
-                                           const bool *col_solved, int error_x, int error_y,
-                                           const uint16_t *filled, const uint16_t *filled_solved,
-                                           const uint16_t *cross, const uint16_t *cross_error,
-                                           uint16_t line_color, uint16_t stone_color,
-                                           uint16_t cell_color, uint16_t transparent)
-{
-    if(! cells || ! row_solved || ! col_solved || grid_size <= 0 ||
-       grid_size > cells_stride || grid_size > 20 || pixels <= 0) return;
-
-    int cell = pixels / grid_size;
-    rect(x - 1, y - 1, pixels + 2, pixels + 2, line_color);
-    rect(x, y, pixels, pixels, stone_color);
-
-    for(int row = 0; row < grid_size; ++row)
-    {
-        for(int col = 0; col < grid_size; ++col)
-        {
-            int draw_x = x + col * cell + 1;
-            int draw_y = y + row * cell + 1;
-            int width = cell - 1;
-            int height = cell - 1;
-            int value = cells[row * cells_stride + col];
-
-            rect(draw_x, draw_y, width, height, cell_color);
-
-            const uint16_t *asset = nullptr;
-            if(value == 1)
-            {
-                asset = row_solved[row] && col_solved[col] ? filled_solved : filled;
-            }
-            else if(value == 2)
-            {
-                asset = error_x == col && error_y == row ? cross_error : cross;
-            }
-
-            if(asset)
-            {
-                blit_scaled(draw_x, draw_y, width, height, asset,
-                                            96, 96, transparent);
-            }
-        }
-    }
-
-    move_cursor(x, y, pixels, grid_size, cursor_x, cursor_y);
 }
 
 void clear(uint16_t color)
 {
-    hide_banner();
-    bn::sp_direct_bitmap_bg_painter painter(*background);
-    painter.fill(bn::color(color));
+    painter->fill(bn::color(color));
+}
+
+void background(void)
+{
+    bn::memory::copy(picross_title_background[0], SCREEN_WIDTH * SCREEN_HEIGHT,
+                     *reinterpret_cast<uint16_t*>(vram()));
 }
 
 void rect(int x, int y, int width, int height, uint16_t color)
 {
-    if(width <= 0 || height <= 0) return;
-    bn::sp_direct_bitmap_bg_painter painter(*background);
-    painter.rectangle(x, y, x + width - 1, y + height - 1, bn::color(color));
+    if(width <= 0 || height <= 0)
+    {
+        return;
+    }
+
+    painter->rectangle(x, y, x + width - 1, y + height - 1, bn::color(color));
 }
 
-void plot(int x, int y, uint16_t color)
+void glyph(int x, int y, const uint8_t* rows, int width, int height, uint16_t color, int scale)
 {
-    if(x < 0 || x >= 240 || y < 0 || y >= 160) return;
-    bn::sp_direct_bitmap_bg_painter painter(*background);
-    painter.plot(x, y, bn::color(color));
-}
+    if(! rows || width <= 0 || width > 8 || height <= 0 || scale <= 0)
+    {
+        return;
+    }
 
-void blit_scaled(int x, int y, int width, int height,
-                                            const uint16_t *pixels, int source_width,
-                                            int source_height, uint16_t transparent)
-{
-    if(!pixels || width <= 0 || height <= 0 || source_width <= 0 || source_height <= 0) return;
-    bn::sp_direct_bitmap_bg_painter painter(*background);
-    bn::span<bn::color> page = painter.page();
-    for(int dy = 0; dy < height; ++dy) {
-        int py = y + dy;
-        if(py < 0 || py >= 160) continue;
-        int sy = dy * source_height / height;
-        for(int dx = 0; dx < width; ++dx) {
-            int px = x + dx;
-            if(px < 0 || px >= 240) continue;
-            uint16_t pixel = pixels[sy * source_width + dx * source_width / width] & 0x7FFF;
-            if(pixel != transparent) page[py * 240 + px] = bn::color(pixel);
+    bn::color* pixels = vram();
+    bn::color value(color);
+    for(int row = 0; row < height; ++row)
+    {
+        for(int col = 0; col < width; ++col)
+        {
+            if(! (rows[row] & (1u << (width - 1 - col))))
+            {
+                continue;
+            }
+
+            int left = x + col * scale;
+            int top = y + row * scale;
+            for(int dy = 0; dy < scale; ++dy)
+            {
+                int py = top + dy;
+                if(py < 0 || py >= SCREEN_HEIGHT)
+                {
+                    continue;
+                }
+
+                for(int dx = 0; dx < scale; ++dx)
+                {
+                    int px = left + dx;
+                    if(px >= 0 && px < SCREEN_WIDTH)
+                    {
+                        pixels[py * SCREEN_WIDTH + px] = value;
+                    }
+                }
+            }
         }
     }
 }

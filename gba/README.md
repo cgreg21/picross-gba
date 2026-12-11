@@ -22,51 +22,82 @@ The ROM is generated at `gba/picross-gba.gba` and published in the repository as
 | Button | Action |
 | --- | --- |
 | D-pad | Move cursor |
-| A | Fill cell |
-| B | Mark cell empty |
+| A | Fill cell (hold and move to fill several cells) |
+| B | Cross cell (hold and move to cross several cells) |
 | L | Undo last move |
 | R | Redo last move |
-| Start | Pause / resume |
-| Select | Smart hint (uses a campaign free hint when a campaign run is active) |
-| Select + B | Restart board |
+| Start | Pause menu (resume, restart, main menu or camp) |
+| Select | Smart hint (costs a rune during an expedition) |
 
-## Title screen
+## Menus
 
-- Left / Right: select grid size.
-- Up / Down: select menu item (New game, Continue, Expedition, Stats, Rules, Options, Credits).
-- Start: open the selected item.
+Up / Down selects an item, A opens it and B goes back.
 
-The Stats screen shows total solved puzzles, the current win streak and the best time per grid size and difficulty. The Rules screen summarises the rules and controls. Both return with B.
+- Title: Continue, New game, Expedition, Options, Stats, Rules and Credits.
+- Options: grid size and difficulty used by New game (Left / Right or A), and
+  Erase data (press A twice).
+- Stats: solved puzzles, win streak, best floor, boss sigils and the best time
+  per grid size and difficulty.
+- Rules: two pages (A or Left / Right turns the page).
+- Expedition camp: start or continue a run, choose a clan, visit the shop or
+  abandon the current run.
 
 ## Current implementation
 
 - The game loop, puzzle engine, input handling and renderer are implemented in C++ using Butano.
 - Native 240 × 160 display managed by Butano.
-- Selectable 5 × 5, 10 × 10, 15 × 15 and 20 × 20 grids.
+- Selectable 5 × 5, 10 × 10, 15 × 15 and 20 × 20 grids; 20 × 20 boards scroll
+  vertically so the clues stay readable.
 - Three heuristic puzzle difficulty levels.
-- Automatic error marking and completed-line crossing.
-- Forge-themed HUD showing the current floor, resolved-cell percentage and mistake count.
-- Selected row and column clues are highlighted; completed clues turn green.
+- Wrong fills are marked as errors and counted as mistakes; completed lines are crossed automatically.
+- HUD with puzzle or floor number, grid size, difficulty, timer, mistakes and
+  hints (hearts, wards and runes during an expedition) and progress.
+- Selected row and column clues are highlighted; completed clues are dimmed.
 - 16-step undo and redo history for board edits.
-- Title, pause and victory screens.
-- SRAM persistence for the board, mistakes and progress counter.
-- Smart hint (Select), lifetime stats (solved count, streak, best times) and in-game rules screen.
+- Expedition mode: floors with hearts, boss floors, gold, clans, relics and boosts.
+- Pause menu and result screens with rank, new best time and expedition rewards.
+- SRAM persistence for both boards (cursor, timer, hints), the expedition profile, stats and options.
 - Not yet ported: sound and the pre-start hint/countdown flow.
 
 This is an independent native port. The original browser project is not modified.
 
+## Testing
+
+- Core tests (puzzle engine, no GBA needed):
+
+  ```sh
+  g++ -std=c++17 -Wall -Wextra -Werror -Isource tests/core/*.cpp source/core/*.cpp -o core-tests
+  ./core-tests
+  ```
+
+- Host simulator: `python3 tools/run_sim.py` builds the game against a PC
+  implementation of the platform layer (`tests/sim/`), plays
+  `tests/scenario/playthrough.txt` and writes PNG shots to `build/sim/shots`.
+  Options: `--script`, `--out`, `--sram`, `--no-run`. It needs the Butano
+  checkout (font) and the generated title artwork.
+- Scenario commands: `wait N`, `press KEYS [COUNT]`, `hold KEYS N`, `shot NAME`,
+  `solve free|run`, `mistake free|run [N]`, `expect8 OFFSET VALUE`,
+  `expect16 OFFSET VALUE` and `end` (SRAM offsets from `source/butano/picross_save.h`).
+- GitHub Actions runs the core tests and the simulator, builds the ROM, then plays
+  the same scenario on the ROM in headless mGBA (`tests/e2e/mgba_e2e.cpp`).
+  Screenshots are uploaded as the `sim-screenshots` and `mgba-screenshots` artifacts.
+
+## Graphics
+
+The interface (board, panels, buttons, icons and large digits) is drawn in the
+16-bit bitmap layer with the parchment and wood palette from
+`source/game/picross_game_style.h`; labels use Butano's 8 × 8 sprite font. The
+title screen uses the original forge banner and a background generated from it.
 
 ## Original Picross graphics
 
-The four original cell sprites are kept in `assets/` and converted during the
-GBA build with grit into native 16-bit bitmap data:
+The four original cell sprites are kept in `assets/` and still converted during
+the GBA build with grit, although the new interface no longer uses them:
 
 - `picross-cell-filled.png`: filled cell
 - `picross-cell-filled-solved.png`: filled cell on completed lines
 - `picross-cell-cross.png`: empty/crossed cell
 - `picross-cell-cross-error.png`: incorrect fill feedback
-
-The renderer scales these source sprites to the current GBA grid cell size.
 
 ## Original dwarf UI textures
 
@@ -78,8 +109,6 @@ The original UI textures from `cgreg21/picross` are preserved in `assets/`:
 - `dwarf-gold-button.png`: gold call-to-action source (1024 × 1024).
 
 The build converts each source with its original 9-slice border into a 96 × 96
-RGB555 sprite. The stone panel is rendered behind the board and title screen;
-bronze and iron textures mark the selected grid size and difficulty; the gold
-texture is used for the title action and pause/victory overlays. The original forge banner is cropped to 144 × 54 pixels for the title screen.
-All five generated sprites occupy about 87.2 KiB in the ROM. Python 3 and Pillow
-are required at build time.
+RGB555 sprite; these panel sprites are legacy and unused by the new interface.
+The original forge banner is cropped to 144 × 54 pixels for the title screen.
+Python 3 and Pillow are required at build time.

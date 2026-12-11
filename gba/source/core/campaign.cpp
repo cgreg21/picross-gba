@@ -105,4 +105,16 @@ bool picross_campaign_complete_floor(CampaignProfile *profile, CampaignRun *run,
     return true;
 }
 
+void picross_campaign_floor_config(uint8_t floor, uint8_t *size, Difficulty *difficulty) {
+    if (size) *size = floor < 5 ? 5 : floor < 10 ? 10 : floor < 15 ? 15 : 20;
+    if (difficulty)
+        *difficulty = floor % 5 == 0 ? Difficulty::hard
+                    : floor < 4 ? Difficulty::easy : Difficulty::medium;
+}
+
+uint32_t picross_campaign_seed(uint32_t nonce, uint8_t floor, uint8_t size,
+                               Difficulty difficulty) {
+    return picross_puzzle_seed(nonce * 2654435761u + floor, size, difficulty);
+}
+
 } // namespace picross::core

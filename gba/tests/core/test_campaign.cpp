@@ -65,3 +65,25 @@ void test_campaign(void) {
     assert(profile.equipped_relic == CampaignRelic::mithril_pickaxe);
     assert(picross_campaign_buy_boost(&profile, &run, CampaignBoost::lucky_ore));
 }
+
+void test_campaign_floor_config(void) {
+    using namespace picross::core;
+    uint8_t size = 0;
+    Difficulty difficulty = Difficulty::medium;
+    picross_campaign_floor_config(1, &size, &difficulty);
+    assert(size == 5 && difficulty == Difficulty::easy);
+    picross_campaign_floor_config(4, &size, &difficulty);
+    assert(size == 5 && difficulty == Difficulty::medium);
+    picross_campaign_floor_config(5, &size, &difficulty);
+    assert(size == 10 && difficulty == Difficulty::hard);
+    picross_campaign_floor_config(14, &size, &difficulty);
+    assert(size == 15 && difficulty == Difficulty::medium);
+    picross_campaign_floor_config(21, &size, &difficulty);
+    assert(size == 20 && difficulty == Difficulty::medium);
+    picross_campaign_floor_config(2, NULL, NULL);
+
+    uint32_t a = picross_campaign_seed(1, 1, 5, Difficulty::easy);
+    assert(a == picross_campaign_seed(1, 1, 5, Difficulty::easy));
+    assert(a != picross_campaign_seed(2, 1, 5, Difficulty::easy));
+    assert(a != picross_campaign_seed(1, 2, 5, Difficulty::easy));
+}

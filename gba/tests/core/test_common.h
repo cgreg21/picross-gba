@@ -41,6 +41,7 @@ void test_smart_hint(void);
 void test_puzzle_seed(void);
 
 void test_campaign(void);
+void test_campaign_floor_config(void);
 void test_player_stats(void);
 
 #endif

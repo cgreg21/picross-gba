@@ -1,155 +1,189 @@
-#include <stdint.h>
-#include <stdbool.h>
 #include "picross_game.h"
 #include "picross_butano.h"
 #include "picross_game_style.h"
 
-void PicrossGame::run() {
-    bool redraw = true;
-    bool update_game = false;
-    picross::butano::init();
-    picross::core::picross_campaign_profile_reset(&campaign_profile);
-    picross::save::read(save_data);
-    load();
-    load_campaign();
-    if(!picross::core::picross_stats_decode(save_data.stats, sizeof(save_data.stats), &player_stats))
-        picross::core::picross_stats_reset(&player_stats);
-    prepare_puzzle();
+namespace bt = picross::butano;
+namespace ui = picross::ui;
+using namespace picross::style;
 
-    while(1) {
-        if(screen==SCREEN_PLAY) ++elapsed_frames;
-        uint16_t keys=picross::butano::keys_down();
-        Screen previous_screen=screen;
-        update_game = false;
+namespace {
 
-        switch(screen) {
-        case SCREEN_TITLE:
-            if(keys&KEY_UP)menu_index=(menu_index+6)%7;
-            if(keys&KEY_DOWN)menu_index=(menu_index+1)%7;
-            if(keys&KEY_A) {
-                switch(menu_index) {
-                case 0:
-                    elapsed_frames=0;
-                    clear_history();
-                    grid_size=grid_sizes[size_index];
-                    prepare_puzzle();
-                    reset_board();
-                    screen=SCREEN_PLAY;
-                    break;
-                case 1:
-                    if(saved) {
-                        elapsed_frames=0;
-                        clear_history();
-                        load();
-                        prepare_puzzle();
-                        screen=SCREEN_PLAY;
-                    }
-                    break;
-                case 2: screen=SCREEN_CAMPAIGN; break;
-                case 3: screen=SCREEN_STATS; break;
-                case 4: screen=SCREEN_RULES; break;
-                case 5: screen=SCREEN_OPTIONS; break;
-                case 6: screen=SCREEN_CREDITS; break;
-                default: break;
-                }
-            }
-            if(keys&KEY_START) {
-                elapsed_frames=0;
-                menu_index=0;
-                clear_history();
-                grid_size=grid_sizes[size_index];
-                prepare_puzzle();
-                reset_board();
-                screen=SCREEN_PLAY;
-            }
-            if(keys)redraw=true;
+// D-pad auto repeat: first repeat after 14 frames, then every 4 frames.
+constexpr uint16_t REPEAT_DELAY = 14;
+constexpr uint16_t REPEAT_RATE = 4;
+
+}
+
+void PicrossGame::run()
+{
+    bt::init();
+    load_all();
+    show(TITLE);
+
+    while(true)
+    {
+        read_input();
+        ++ticks;
+        if(screen_ticks < 0xFFFF)
+        {
+            ++screen_ticks;
+        }
+
+        switch(screen)
+        {
+
+        case TITLE:
+            input_title();
             break;
-        case SCREEN_PLAY:
-            if(keys) {
-                input_game(keys);
-                update_game = true;
-            }
+
+        case OPTIONS:
+            input_options();
             break;
-        case SCREEN_OPTIONS:
-            if(keys&KEY_LEFT)size_index=(size_index+3)%4;
-            if(keys&KEY_RIGHT)size_index=(size_index+1)%4;
-            if(keys&KEY_UP) difficulty=static_cast<picross::core::Difficulty>((static_cast<uint8_t>(difficulty)+2)%3);
-            if(keys&KEY_DOWN) difficulty=static_cast<picross::core::Difficulty>((static_cast<uint8_t>(difficulty)+1)%3);
-            if(keys&(KEY_LEFT|KEY_RIGHT|KEY_UP|KEY_DOWN)) {
-                grid_size=grid_sizes[size_index];
-                prepare_puzzle();
-            }
-            if(keys&KEY_B)screen=SCREEN_TITLE;
-            if(keys)redraw=true;
+
+        case STATS:
+        case RULES:
+        case CREDITS:
+            input_info();
             break;
-        case SCREEN_CREDITS:
-            if(keys&KEY_B)screen=SCREEN_TITLE;
-            if(keys)redraw=true;
+
+        case HUB:
+            input_hub();
             break;
-        case SCREEN_STATS:
-        case SCREEN_RULES:
-            if(keys&KEY_B)screen=SCREEN_TITLE;
-            if(keys)redraw=true;
+
+        case SHOP:
+            input_shop();
             break;
-        case SCREEN_CAMPAIGN:
-            if(keys&KEY_LEFT || keys&KEY_RIGHT) {
-                int selected = static_cast<int>(campaign_profile.selected_class);
-                selected = (selected + ((keys&KEY_RIGHT) ? 1 : 2)) % 3;
-                if(picross::core::picross_campaign_select_class(&campaign_profile, campaign_active,
-                    static_cast<picross::core::CampaignClass>(selected))) save();
-                redraw = true;
-            }
-            if(keys&KEY_A) {
-                if(campaign_active) {
-                    if(campaign_run.between_floors) start_campaign_floor();
-                    else screen = SCREEN_PLAY;
-                } else if(picross::core::picross_campaign_start(&campaign_profile, &campaign_run)) {
-                    campaign_active = true;
-                    start_campaign_floor();
-                    save();
-                }
-                redraw = true;
-            }
-            if(keys&KEY_B) { screen=SCREEN_TITLE; save(); }
-            if(keys)redraw=true;
+
+        case PLAY:
+            input_play();
             break;
-        case SCREEN_PAUSE:
-            if(keys&KEY_START)screen=SCREEN_PLAY;
-            if(keys&KEY_B)screen=SCREEN_TITLE;
+
+        case PAUSE:
+            input_pause();
             break;
-        case SCREEN_WIN:
-            if(keys&(KEY_START|KEY_A))next_puzzle();
-            if(keys&KEY_B)screen=SCREEN_TITLE;
+
+        default:
+            input_result();
             break;
         }
 
-        if(screen!=previous_screen)redraw=true;
-        if(update_game && screen==SCREEN_PLAY && !redraw) draw_game_updates();
-        if(redraw) {
-            switch(screen) {
-            case SCREEN_TITLE: draw_title(); break;
-            case SCREEN_OPTIONS: draw_options(); break;
-            case SCREEN_CREDITS: draw_credits(); break;
-            case SCREEN_CAMPAIGN: draw_campaign(); break;
-            case SCREEN_STATS: draw_stats(); break;
-            case SCREEN_RULES: draw_rules(); break;
-            case SCREEN_PLAY:
-                if(previous_screen==SCREEN_TITLE)clear(BG);
-                draw_game();
-                break;
-            case SCREEN_PAUSE: draw_overlay("PAUSED","START RESUME"); break;
-            case SCREEN_WIN:
-                draw_overlay(campaign_active ? "FLOOR CLEARED" : "WELL DONE",
-                    campaign_active ? "A DESCEND  B MENU" : "START NEXT FLOOR");
-                if(campaign_active) {
-                    number(105, 100, campaign_reward.gold, GOLD);
-                    text(132, 100, "GOLD", TEXT, 1);
-                }
-                break;
-            default: break;
-            }
-            redraw=false;
-        }
-        picross::butano::update();
+        bt::update();
     }
+}
+
+void PicrossGame::read_input()
+{
+    uint16_t keys = bt::keys_held();
+    pressed = keys & ~held;
+    held = keys;
+
+    uint16_t dpad = keys & KEY_DPAD;
+    if(! dpad || (pressed & KEY_DPAD))
+    {
+        repeat = 0;
+    }
+    else if(repeat < 0xFFFF)
+    {
+        ++repeat;
+    }
+
+    moves = pressed & KEY_DPAD;
+    if(repeat >= REPEAT_DELAY && (repeat - REPEAT_DELAY) % REPEAT_RATE == 0)
+    {
+        moves |= dpad;
+    }
+}
+
+void PicrossGame::show(Screen next)
+{
+    screen = next;
+    screen_ticks = 0;
+    selection = 0;
+    page = 0;
+    confirm = false;
+    message = nullptr;
+    if(next == TITLE && ! slot_valid(FREE, nullptr))
+    {
+        selection = 1;
+    }
+
+    redraw();
+}
+
+void PicrossGame::redraw()
+{
+    bool overlay = screen == PAUSE || screen == WIN || screen == CLEARED || screen == DEFEAT;
+    if(! overlay)
+    {
+        bt::sprites_clear();
+    }
+
+    switch(screen)
+    {
+
+    case TITLE:
+        draw_title();
+        break;
+
+    case OPTIONS:
+        draw_options();
+        break;
+
+    case STATS:
+        draw_stats();
+        break;
+
+    case RULES:
+        draw_rules();
+        break;
+
+    case CREDITS:
+        draw_credits();
+        break;
+
+    case HUB:
+        draw_hub();
+        break;
+
+    case SHOP:
+        draw_shop();
+        break;
+
+    case PLAY:
+        draw_play();
+        break;
+
+    case PAUSE:
+        draw_pause();
+        break;
+
+    default:
+        draw_result();
+        break;
+    }
+}
+
+int PicrossGame::navigate(int count)
+{
+    int previous = selection;
+    if(moves & KEY_UP)
+    {
+        selection = static_cast<uint8_t>(selection ? selection - 1 : count - 1);
+    }
+    else if(moves & KEY_DOWN)
+    {
+        selection = static_cast<uint8_t>(selection + 1 < count ? selection + 1 : 0);
+    }
+
+    return selection != previous ? previous : -1;
+}
+
+void PicrossGame::forging_notice()
+{
+    // Large puzzles take a moment to generate: show a notice first.
+    bt::sprites_clear();
+    ui::parchment_panel(BOARD_LEFT + 22, 58, BOARD_WIDTH - 44, 44);
+    ui::label_center(BOARD_LEFT + BOARD_WIDTH / 2, 70, "FORGING PUZZLE...", INK);
+    ui::label_center(BOARD_LEFT + BOARD_WIDTH / 2, 82, "Please wait", INK_MUTED);
+    bt::update();
 }

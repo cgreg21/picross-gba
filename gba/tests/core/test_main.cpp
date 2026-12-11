@@ -32,6 +32,7 @@ int main(void) {
     test_smart_hint();
     test_puzzle_seed();
     test_campaign();
+    test_campaign_floor_config();
     puts("Picross core tests passed.");
     return 0;
 }

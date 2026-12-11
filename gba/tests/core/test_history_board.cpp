@@ -16,10 +16,15 @@ void test_apply_cell_action(void) {
 
     cell = 1;
     assert(picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2)
+           == picross::core::CellActionResult::unchanged);
+    assert(cell == 1);
+    cell = 0;
+    assert(picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2)
            == picross::core::CellActionResult::changed);
     assert(cell == 2);
     assert(picross::core::picross_apply_cell_action(&cell, false, true, 0, 1, 2)
-           == picross::core::CellActionResult::unchanged);
+           == picross::core::CellActionResult::changed);
+    assert(cell == 0);
     assert(picross::core::picross_apply_cell_action(NULL, true, true, 0, 1, 2)
            == picross::core::CellActionResult::unchanged);
 }

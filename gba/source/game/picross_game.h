@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include "picross.h"
+#include "picross_audio.h"
 #include "picross_save.h"
 #include "picross_ui.h"
 
@@ -49,6 +50,7 @@ private:
     uint32_t nonce = 0;
     uint8_t option_size = 0;
     uint8_t option_difficulty = 0;
+    uint8_t audio_mute = 0;     // AUDIO_MUTE_* bits
 
     // Current puzzle
     Mode mode = FREE;
@@ -101,6 +103,7 @@ private:
     uint16_t repeat = 0;
     uint16_t screen_ticks = 0;  // frames since the current screen was shown
     uint32_t ticks = 0;
+    bool sounded = false;       // a sound effect was played this frame
 
     // run/picross_game_run.cpp
     void read_input();
@@ -108,6 +111,11 @@ private:
     void redraw();
     int navigate(int count);
     void forging_notice();
+
+    // run/picross_game_sound.cpp
+    void sfx(picross::audio::Sound sound);
+    void menu_sound(Screen before, uint8_t old_selection, uint8_t old_page);
+    void apply_audio();
 
     // persist/picross_game_persist.cpp
     void load_all();

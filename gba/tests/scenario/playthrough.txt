@@ -184,7 +184,7 @@ press A
 wait 5
 press DOWN 3          # OPTIONS
 press A
-press DOWN 2          # ERASE DATA
+press DOWN 4          # ERASE DATA
 press A
 wait 5
 shot erase-confirm

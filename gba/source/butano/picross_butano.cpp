@@ -11,6 +11,7 @@
 #include "bn_sp_direct_bitmap_bg_painter.h"
 #include "bn_sprite_items_picross_banner.h"
 #include "common_variable_8x8_sprite_font.h"
+#include "picross_audio.h"
 #include "picross_butano.h"
 #include "picross_title_background.h"
 
@@ -99,6 +100,7 @@ void init(void)
 
 void update(void)
 {
+    picross::audio::tick();
     bn::core::update();
 }
 

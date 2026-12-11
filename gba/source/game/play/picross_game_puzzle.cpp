@@ -61,6 +61,10 @@ void PicrossGame::begin_puzzle(uint32_t seed)
     {
         forging_notice();
     }
+    else
+    {
+        picross::audio::hush();
+    }
 
     core::picross_prepare_puzzle(grid_size, seed, difficulty, solution, row_counts, row_clues, col_counts,
             col_clues);

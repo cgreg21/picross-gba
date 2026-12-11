@@ -190,6 +190,8 @@ void PicrossGame::load_extra()
             (static_cast<uint32_t>(read16(extra + save::EXTRA_NONCE + 2)) << 16);
     option_size = extra[save::EXTRA_OPTION_SIZE] <= 3 ? extra[save::EXTRA_OPTION_SIZE] : 0;
     option_difficulty = extra[save::EXTRA_OPTION_DIFFICULTY] <= 2 ? extra[save::EXTRA_OPTION_DIFFICULTY] : 0;
+    audio_mute = extra[save::EXTRA_OPTION_AUDIO] & (save::AUDIO_MUTE_MUSIC | save::AUDIO_MUTE_SOUNDS);
+    apply_audio();
 }
 
 void PicrossGame::store_extra()
@@ -201,6 +203,7 @@ void PicrossGame::store_extra()
     write16(extra + save::EXTRA_NONCE + 2, static_cast<uint16_t>(nonce >> 16));
     extra[save::EXTRA_OPTION_SIZE] = option_size;
     extra[save::EXTRA_OPTION_DIFFICULTY] = option_difficulty;
+    extra[save::EXTRA_OPTION_AUDIO] = audio_mute;
 }
 
 bool PicrossGame::load_slot()

@@ -83,6 +83,7 @@ void PicrossGame::apply_stroke()
     cell = next;
     if(mistake)
     {
+        sfx(picross::audio::SOUND_ERROR);
         errors[cursor_y] |= bit;
         if(mistakes < 255)
         {
@@ -94,6 +95,10 @@ void PicrossGame::apply_stroke()
         {
             core::picross_campaign_apply_mistakes(&expedition, 1, &defeated);
         }
+    }
+    else
+    {
+        sfx(next == MARKED ? picross::audio::SOUND_FILL : picross::audio::SOUND_CROSS);
     }
 
     after_change();
@@ -119,6 +124,7 @@ void PicrossGame::step_history(bool forward)
     stroke = STROKE_NONE;
     core::picross_history_push(to, to_count, HISTORY, &board[0][0], grid_size, MAX);
     core::picross_history_pop(from, from_count, HISTORY, &board[0][0], grid_size, MAX);
+    sfx(picross::audio::SOUND_MOVE);
 
     // Mistakes are permanent: their crosses survive undo and redo.
     for(int row = 0; row < grid_size; ++row)
@@ -161,6 +167,7 @@ void PicrossGame::use_hint()
 
     stroke = STROKE_NONE;
     push_undo();
+    sfx(picross::audio::SOUND_HINT);
     board[hint.row][hint.col] = hint.target;
     cursor_x = hint.col;
     cursor_y = hint.row;
@@ -210,6 +217,7 @@ void PicrossGame::finish_free()
     puzzle_active = false;
     queue_next_free();
     save();
+    sfx(picross::audio::SOUND_WIN);
     show(WIN);
 }
 
@@ -222,6 +230,7 @@ void PicrossGame::finish_floor()
     puzzle_active = false;
     clear_slot(RUN);
     save();
+    sfx(picross::audio::SOUND_WIN);
     show(CLEARED);
 }
 
@@ -236,5 +245,6 @@ void PicrossGame::lose_expedition()
     puzzle_active = false;
     clear_slot(RUN);
     save();
+    sfx(picross::audio::SOUND_LOSE);
     show(DEFEAT);
 }

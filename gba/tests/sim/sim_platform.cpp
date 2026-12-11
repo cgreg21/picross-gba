@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "picross_audio.h"
 #include "picross_butano.h"
 #include "picross_save.h"
 #include "sim_state.h"
@@ -135,6 +136,31 @@ void screen_image(const uint16_t* pixels) {
 }
 
 } // namespace picross::butano
+
+namespace picross::audio {
+
+namespace {
+bool sounds_enabled = false;
+}
+
+void configure(bool music, bool sounds) {
+    sim::state().music = music;
+    sounds_enabled = sounds;
+}
+
+void play(Sound sound) {
+    if (sounds_enabled && sound < SOUND_COUNT) ++sim::state().sounds;
+}
+
+void hush(void) {
+    // The ROM mixes two silent frames.
+    sim::session_end_frame();
+    sim::session_end_frame();
+}
+
+void tick(void) {}
+
+} // namespace picross::audio
 
 namespace picross::save {
 
